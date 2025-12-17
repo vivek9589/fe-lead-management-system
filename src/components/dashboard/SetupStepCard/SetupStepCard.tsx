@@ -21,7 +21,7 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({
       }`}
     >
       <div className="p-6 flex items-center gap-6">
-        {/* Step Number */}
+        
         <div className="flex-shrink-0">
           <div className={`w-24 h-24 rounded-xl flex flex-col items-center justify-center ${
             step.completed 
@@ -35,7 +35,6 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({
           </div>
         </div>
 
-        {/* Step Content */}
         <div className="flex-1">
           <div className="flex items-start justify-between mb-2">
             <div>
@@ -52,7 +51,6 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({
           </div>
           <p className="text-gray-600 mb-4">{step.description}</p>
           
-          {/* Action Buttons */}
           <div className="flex items-center gap-3">
             {!step.completed ? (
               <Button onClick={onAddRecord}>Add Record</Button>

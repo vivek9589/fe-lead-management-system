@@ -21,13 +21,13 @@ export const MENU_ITEMS = [
         'Email Templates'
       ]
     },
-    { 
-      id: 'contacts', 
-      icon: 'BookOpen', 
-      label: 'Manage Contacts', 
-      path: '/contacts',
-      submenu: ['All Contacts', 'Import Contacts', 'Export Contacts']
-    },
+    // { 
+    //   id: 'contacts', 
+    //   icon: 'BookOpen', 
+    //   label: 'Manage Contacts', 
+    //   path: '/contacts',
+    //   submenu: ['All Contacts', 'Import Contacts', 'Export Contacts']
+    // },
     { 
       id: 'leads', 
       icon: 'Users', 
@@ -43,41 +43,41 @@ export const MENU_ITEMS = [
         'Leads Allocated'
       ]
     },
-    { 
-      id: 'tasks', 
-      icon: 'ClipboardList', 
-      label: 'Manage Tasks', 
-      path: '/tasks',
-      submenu: ['All Tasks', 'My Tasks', 'Team Tasks', 'Completed Tasks']
-    },
-    { 
-      id: 'whatsapp', 
-      icon: 'MessageSquare', 
-      label: 'Whatsapp Module', 
-      path: '/whatsapp' 
-    },
-    { 
-      id: 'reminders', 
-      icon: 'Bell', 
-      label: 'Reminders Module', 
-      path: '/reminders' 
-    },
-    { 
-      id: 'attendance', 
-      icon: 'Clock', 
-      label: 'Time & Attendance', 
-      path: '/attendance' 
-    },
-    { 
-      id: 'connect', 
-      icon: 'Link', 
-      label: 'Connect', 
-      path: '/connect' 
-    },
-    { 
-      id: 'reports', 
-      icon: 'FileText', 
-      label: 'Reports', 
-      path: '/reports' 
-    },
+    // { 
+    //   id: 'tasks', 
+    //   icon: 'ClipboardList', 
+    //   label: 'Manage Tasks', 
+    //   path: '/tasks',
+    //   submenu: ['All Tasks', 'My Tasks', 'Team Tasks', 'Completed Tasks']
+    // },
+    // { 
+    //   id: 'whatsapp', 
+    //   icon: 'MessageSquare', 
+    //   label: 'Whatsapp Module', 
+    //   path: '/whatsapp' 
+    // },
+    // { 
+    //   id: 'reminders', 
+    //   icon: 'Bell', 
+    //   label: 'Reminders Module', 
+    //   path: '/reminders' 
+    // },
+    // { 
+    //   id: 'attendance', 
+    //   icon: 'Clock', 
+    //   label: 'Time & Attendance', 
+    //   path: '/attendance' 
+    // },
+    // { 
+    //   id: 'connect', 
+    //   icon: 'Link', 
+    //   label: 'Connect', 
+    //   path: '/connect' 
+    // },
+    // { 
+    //   id: 'reports', 
+    //   icon: 'FileText', 
+    //   label: 'Reports', 
+    //   path: '/reports' 
+    // },
   ];

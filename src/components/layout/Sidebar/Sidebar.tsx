@@ -20,7 +20,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside className={`bg-white border-r border-gray-200 transition-all duration-300 flex flex-col ${
       collapsed ? 'w-20' : 'w-64'
     }`}>
-      {/* Logo */}
+      
       <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
         {!collapsed && (
           <div className="flex items-center gap-2">
@@ -41,7 +41,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-4 px-2">
         {MENU_ITEMS.map((item) => (
           <SidebarMenuItem
@@ -54,7 +53,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ))}
       </nav>
 
-      {/* Bottom Section */}
       {!collapsed && (
         <div className="border-t border-gray-200 p-4">
           <div className="bg-blue-50 rounded-lg p-3">

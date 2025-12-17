@@ -9,7 +9,8 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
   completedSteps, 
   totalSteps 
 }) => {
-  const percentage = Math.round((completedSteps / totalSteps) * 100);
+  // const percentage = Math.round((completedSteps / totalSteps) * 100);
+  const percentage = 50;
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
