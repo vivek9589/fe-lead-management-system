@@ -1,35 +1,31 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React, { useState } from 'react';
+import { Sidebar } from './components/layout/Sidebar';
+import { Header } from './components/layout/Header';
+import { Dashboard } from './pages/admin/Dashboard';
 
-function App() {
-  const [count, setCount] = useState(0)
+const App: React.FC = () => {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeMenu, setActiveMenu] = useState('master');
+
+  const handleMenuClick = (menuId: string) => {
+    setActiveMenu(activeMenu === menuId ? '' : menuId);
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div className="flex h-screen bg-gray-50">
+      <Sidebar 
+        collapsed={sidebarCollapsed}
+        activeMenu={activeMenu}
+        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+        onMenuClick={handleMenuClick}
+      />
+      
+      <main className="flex-1 overflow-auto">
+        <Header userName="Test" />
+        <Dashboard />
+      </main>
+    </div>
+  );
+};
 
-export default App
+export default App;
