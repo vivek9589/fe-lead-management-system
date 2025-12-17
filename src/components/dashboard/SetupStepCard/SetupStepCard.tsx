@@ -2,6 +2,7 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import type { SetupStep } from '../../../types';
 import { Button } from '../../common/Button';
+import { COLORS } from '../../../constants/color';
 
 interface SetupStepCardProps {
   step: SetupStep;
@@ -26,7 +27,7 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({
           <div className={`w-24 h-24 rounded-xl flex flex-col items-center justify-center ${
             step.completed 
               ? 'bg-gradient-to-br from-green-500 to-emerald-600' 
-              : 'bg-gradient-to-br from-indigo-600 to-blue-600'
+              : `${COLORS.primary.gradient}`
           }`}>
             <div className="text-white text-2xl font-bold">Step {step.step}</div>
             <div className="text-white text-xs font-medium mt-1">
@@ -38,7 +39,7 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({
         <div className="flex-1">
           <div className="flex items-start justify-between mb-2">
             <div>
-              <h3 className="text-xl font-semibold text-indigo-600 mb-1">{step.title}</h3>
+              <h3 className={`text-xl font-semibold ${COLORS.primary.text} mb-1`}>{step.title}</h3>
               <p className="text-sm text-gray-500">{step.subtitle}</p>
             </div>
             {step.completed && (
@@ -49,7 +50,7 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({
               </div>
             )}
           </div>
-          <p className="text-gray-600 mb-4">{step.description}</p>
+          <p className={`${COLORS.secondary.text} mb-4`}>{step.description}</p>
           
           <div className="flex items-center gap-3">
             {!step.completed ? (

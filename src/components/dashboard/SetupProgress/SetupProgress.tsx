@@ -1,4 +1,5 @@
 import React from 'react';
+import { COLORS } from '../../../constants/color';
 
 interface SetupProgressProps {
   completedSteps: number;
@@ -17,11 +18,11 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-lg font-semibold text-gray-900">Setup Progress</h2>
-          <p className="text-sm text-gray-600">{completedSteps} of {totalSteps} steps completed</p>
+          <p className={`text-sm ${COLORS.secondary.text}`}>{completedSteps} of {totalSteps} steps completed</p>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-bold text-indigo-600">{percentage}%</div>
-          <div className="text-sm text-gray-600">Complete</div>
+          <div className={`text-2xl font-bold ${COLORS.primary.text}`}>{percentage}%</div>
+          <div className={`text-sm ${COLORS.secondary.text}`}>Complete</div>
         </div>
       </div>
       <div className="w-full bg-gray-200 rounded-full h-3">

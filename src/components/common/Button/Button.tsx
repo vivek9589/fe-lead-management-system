@@ -1,4 +1,5 @@
 import React from 'react';
+import { COLORS } from '../../../constants/color';
 
 interface ButtonProps {
   children: React.ReactNode;
@@ -16,9 +17,9 @@ export const Button: React.FC<ButtonProps> = ({
   const baseStyles = 'px-6 py-2.5 rounded-lg font-medium transition-colors';
   
   const variants = {
-    primary: 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm',
-    secondary: 'bg-gray-100 text-gray-600 hover:bg-gray-200',
-    ghost: 'text-gray-600 hover:text-indigo-600'
+    primary: `${COLORS.primary.bg} text-white ${COLORS.primary.bgHover} shadow-sm`,
+    secondary: `${COLORS.secondary.bg} ${COLORS.secondary.text} hover:bg-gray-200`,
+    ghost: `${COLORS.secondary.text} ${COLORS.primary.textHover}`
   };
 
   return (

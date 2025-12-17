@@ -1,8 +1,8 @@
 import React from 'react';
-import { HelpCircle } from 'lucide-react';
 import { SetupProgress } from '../../../components/dashboard/SetupProgress';
 import { SetupStepCard } from '../../../components/dashboard/SetupStepCard';
 import { SETUP_STEPS } from '../../../constants/setupSteps';
+import { COLORS } from '../../../constants/color';
 
 export const Dashboard: React.FC = () => {
   const completedSteps = SETUP_STEPS.filter(step => step.completed).length;
@@ -13,7 +13,7 @@ export const Dashboard: React.FC = () => {
         
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Complete Your Setup</h1>
-          <p className="text-gray-600">Follow these steps to get your Lead Management System up and running</p>
+          <p className={`${COLORS.secondary.text}`}>Follow these steps to get your Lead Management System up and running</p>
         </div>
 
         <SetupProgress 

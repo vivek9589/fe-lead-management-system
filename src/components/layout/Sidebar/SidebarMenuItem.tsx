@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { ICON_MAP } from '../../../utils/iconMap';
 import type { MenuItem } from '../../../types';
+import { COLORS } from '../../../constants/color';
 
 interface SidebarMenuItemProps {
   item: MenuItem;
@@ -24,8 +25,8 @@ export const SidebarMenuItem: React.FC<SidebarMenuItemProps> = ({
         onClick={onClick}
         className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
           isActive 
-            ? 'bg-indigo-50 text-indigo-600' 
-            : 'text-gray-700 hover:bg-gray-100'
+            ? `${COLORS.primary.bgLight} ${COLORS.primary.text}` 
+            : `text-gray-700 ${COLORS.secondary.bgHover}`
         }`}
       >
         <Icon size={20} />
@@ -47,7 +48,7 @@ export const SidebarMenuItem: React.FC<SidebarMenuItemProps> = ({
           {item.submenu.map((subItem, idx) => (
             <button
               key={idx}
-              className="w-full text-left px-3 py-2 text-sm text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+              className={`w-full text-left px-3 py-2 text-sm ${COLORS.secondary.text} hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors`}
             >
               {subItem}
             </button>

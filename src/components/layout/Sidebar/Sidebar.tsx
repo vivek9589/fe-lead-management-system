@@ -2,6 +2,7 @@ import React from 'react';
 import { Menu, X, HelpCircle } from 'lucide-react';
 import { SidebarMenuItem } from './SidebarMenuItem';
 import { MENU_ITEMS } from '../../../constants/menuItems';
+import { COLORS } from '../../../constants/color';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -35,7 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
         <button 
           onClick={onToggle}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          className={`p-2 ${COLORS.secondary.bgHover} rounded-lg transition-colors`}
         >
           {collapsed ? <Menu size={20} /> : <X size={20} />}
         </button>
