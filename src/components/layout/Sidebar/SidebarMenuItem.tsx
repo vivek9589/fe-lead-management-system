@@ -1,33 +1,54 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { ICON_MAP } from '../../../utils/iconMap';
+import { useLocation } from 'react-router-dom';
 import type { MenuItem } from '../../../types';
 import { COLORS } from '../../../constants/color';
+import { ICON_MAP } from '../../../utils/iconMap';
 
 interface SidebarMenuItemProps {
   item: MenuItem;
   isActive: boolean;
   isCollapsed: boolean;
-  onClick: () => void;
+  onMenuClick: (menuId: string, path: string) => void;
+  onSubMenuClick: (path: string) => void;
 }
 
 export const SidebarMenuItem: React.FC<SidebarMenuItemProps> = ({ 
   item, 
   isActive, 
   isCollapsed,
-  onClick 
+  onMenuClick,
+  onSubMenuClick,
 }) => {
-  const Icon = ICON_MAP[item.icon];
+  const location = useLocation();
+  const Icon = ICON_MAP[item.icon ?? 'default'];
+  const [isSubmenuOpen, setIsSubmenuOpen] = useState(isActive);
+
+  // Handle main menu click
+  const handleClick = () => {
+    if (item.submenu) {
+      setIsSubmenuOpen(!isSubmenuOpen);
+    } else {
+      onMenuClick(item.id, item.path);
+    }
+  };
+
+  // Check if submenu item is active
+  const isSubMenuActive = (path: string) => {
+    return location.pathname === path || location.pathname.startsWith(path + '/');
+  };
 
   return (
     <div className="mb-1">
+      {/* Main Menu Item */}
       <button
-        onClick={onClick}
+        onClick={handleClick}
         className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
           isActive 
             ? `${COLORS.primary.bgLight} ${COLORS.primary.text}` 
             : `text-gray-700 ${COLORS.secondary.bgHover}`
         }`}
+        title={isCollapsed ? item.label : ''}
       >
         <Icon size={20} />
         {!isCollapsed && (
@@ -36,21 +57,26 @@ export const SidebarMenuItem: React.FC<SidebarMenuItemProps> = ({
             {item.submenu && (
               <ChevronRight 
                 size={16} 
-                className={`transition-transform ${isActive ? 'rotate-90' : ''}`} 
+                className={`transition-transform ${isSubmenuOpen ? 'rotate-90' : ''}`} 
               />
             )}
           </>
         )}
       </button>
       
-      {!isCollapsed && item.submenu && isActive && (
+      {!isCollapsed && item.submenu && isSubmenuOpen && (
         <div className="ml-9 mt-1 space-y-1">
-          {item.submenu.map((subItem, idx) => (
+          {item.submenu.map((subItem) => (
             <button
-              key={idx}
-              className={`w-full text-left px-3 py-2 text-sm ${COLORS.secondary.text} hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors`}
+              key={subItem.id}
+              onClick={() => onSubMenuClick(subItem.path)}
+              className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-colors ${
+                isSubMenuActive(subItem.path)
+                  ? `${COLORS.primary.bgLight} ${COLORS.primary.text} font-medium`
+                  : `${COLORS.secondary.text} ${COLORS.secondary.bgHover}`
+              }`}
             >
-              {subItem}
+              {subItem.label}
             </button>
           ))}
         </div>

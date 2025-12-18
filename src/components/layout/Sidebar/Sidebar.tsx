@@ -1,22 +1,61 @@
 import React from 'react';
 import { Menu, X, HelpCircle } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarMenuItem } from './SidebarMenuItem';
-import { MENU_ITEMS } from '../../../constants/menuItems';
+import { ADMIN_MENU_ITEMS, SALES_MENU_ITEMS } from '../../../constants/menuItems';
 import { COLORS } from '../../../constants/color';
+// import { useAuth } from '../../../hooks/useAuth';
 
 interface SidebarProps {
   collapsed: boolean;
-  activeMenu: string;
   onToggle: () => void;
-  onMenuClick: (menuId: string) => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ 
   collapsed, 
-  activeMenu, 
   onToggle,
-  onMenuClick 
 }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  // const { user } = useAuth();
+
+  // Determine menu items based on user role
+  // const menuItems = user?.role === 'admin' ? ADMIN_MENU_ITEMS : SALES_MENU_ITEMS;
+  const menuItems =  ADMIN_MENU_ITEMS ;
+
+  // Get active menu based on current path
+  const getActiveMenu = () => {
+    const currentPath = location.pathname;
+    
+    // Check main menu items
+    for (const item of menuItems) {
+      if (currentPath === item.path || currentPath.startsWith(item.path + '/')) {
+        return item.id;
+      }
+      
+      // Check submenu items
+      if (item.submenu) {
+        for (const subItem of item.submenu) {
+          if (currentPath === subItem.path || currentPath.startsWith(subItem.path + '/')) {
+            return item.id;
+          }
+        }
+      }
+    }
+    
+    return menuItems[0]?.id || 'dashboard';
+  };
+
+  const activeMenu = getActiveMenu();
+
+  const handleMenuClick = (menuId: string, path: string) => {
+    navigate(path);
+  };
+
+  const handleSubMenuClick = (path: string) => {
+    navigate(path);
+  };
+
   return (
     <aside className={`bg-white border-r border-gray-200 transition-all duration-300 flex flex-col ${
       collapsed ? 'w-20' : 'w-64'
@@ -37,30 +76,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button 
           onClick={onToggle}
           className={`p-2 ${COLORS.secondary.bgHover} rounded-lg transition-colors`}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? <Menu size={20} /> : <X size={20} />}
         </button>
       </div>
 
+      {/* Navigation Menu */}
       <nav className="flex-1 overflow-y-auto py-4 px-2">
-        {MENU_ITEMS.map((item) => (
+        {menuItems.map((item) => (
           <SidebarMenuItem
             key={item.id}
             item={item}
             isActive={activeMenu === item.id}
             isCollapsed={collapsed}
-            onClick={() => onMenuClick(item.id)}
+            onMenuClick={handleMenuClick}
+            onSubMenuClick={handleSubMenuClick}
           />
         ))}
       </nav>
 
+      {/* Help Section */}
       {!collapsed && (
         <div className="border-t border-gray-200 p-4">
-          <div className="bg-blue-50 rounded-lg p-3">
+          <div className="bg-blue-50 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-colors">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-blue-900">Knowledge Base</span>
               <HelpCircle size={16} className="text-blue-600" />
             </div>
+            <p className="text-xs text-blue-600 mt-1">Get help & support</p>
           </div>
         </div>
       )}

@@ -1,10 +1,10 @@
 export interface MenuItem {
-    id: string;
-    icon: string;
-    label: string;
-    path: string;
-    submenu?: string[];
-  }
+  id: string;
+  label: string;
+  path: string;
+  icon?: string;        
+  submenu?: MenuItem[];
+}
   
   export interface SetupStep {
     step: number;

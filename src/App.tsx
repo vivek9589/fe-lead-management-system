@@ -1,31 +1,18 @@
-import React, { useState } from 'react';
-import { Sidebar } from './components/layout/Sidebar';
-import { Header } from './components/layout/Header';
-import { Dashboard } from './pages/admin/Dashboard';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { AdminLayout } from './layouts/AdminLayout/AdminLayout';
 
-const App: React.FC = () => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [activeMenu, setActiveMenu] = useState('master');
-
-  const handleMenuClick = (menuId: string) => {
-    setActiveMenu(activeMenu === menuId ? '' : menuId);
-  };
-
+function App() {
   return (
-    <div className="flex h-screen bg-gray-50">
-      <Sidebar 
-        collapsed={sidebarCollapsed}
-        activeMenu={activeMenu}
-        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
-        onMenuClick={handleMenuClick}
-      />
-      
-      <main className="flex-1 overflow-auto">
-        <Header userName="Test" />
-        <Dashboard />
-      </main>
-    </div>
+    <Routes>
+      <Route path="/" element={<Navigate to="/admin/dashboard" />} />
+
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route path="dashboard" element={<div>Dashboard</div>} />
+        <Route path="pipeline" element={<div>Pipeline</div>} />
+        <Route path="settings" element={<div>Settings</div>} />
+      </Route>
+    </Routes>
   );
-};
+}
 
 export default App;
