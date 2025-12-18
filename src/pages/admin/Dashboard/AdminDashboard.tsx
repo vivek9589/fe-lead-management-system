@@ -4,7 +4,7 @@ import { SetupStepCard } from '../../../components/dashboard/SetupStepCard';
 import { SETUP_STEPS } from '../../../constants/setupSteps';
 import { COLORS } from '../../../constants/color';
 
-export const Dashboard: React.FC = () => {
+export const AdminDashboard: React.FC = () => {
   const completedSteps = SETUP_STEPS.filter(step => step.completed).length;
 
   return (
