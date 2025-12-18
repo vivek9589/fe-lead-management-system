@@ -11,8 +11,8 @@ export const BarChart: React.FC<BarChartProps> = ({ title, data }) => {
   const yAxisLabels = [roundedMax, roundedMax / 2, 0];
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full flex flex-col">
-      <h3 className="text-sm font-medium text-gray-800 mb-6">{title}</h3>
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 h-full flex flex-col">
+      <h3 className="text-xs font-medium text-gray-800 mb-6">{title}</h3>
       
       <div className="flex-1 flex gap-3">
        

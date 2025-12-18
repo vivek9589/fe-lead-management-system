@@ -1,17 +1,17 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AdminLayout } from '../layouts/AdminLayout/AdminLayout';
-// import { AdminLayout } from '../layouts/AdminLayout';
-// import { AdminDashboard } from '../pages/admin/Dashboard';
-// import { PipelinePage } from '../pages/admin/Pipeline';
-// import { GeneralSettings } from '../pages/admin/Settings/GeneralSettings';
-// import { UserManagement } from '../pages/admin/Settings/UserManagement';
+import { AdminDashboard } from '../pages/admin/Dashboard/AdminDashboard';
 
-export const AdminRoutes: React.FC = () => {
+export const AdminRoutes = () => {
   return (
     <Routes>
       <Route element={<AdminLayout />}>
+        <Route path="dashboard" element={<AdminDashboard />} />
+        <Route path="pipeline" element={<div>Pipeline</div>} />
+        <Route path="settings" element={<div>Settings</div>} />
 
+        {/* default */}
+        <Route index element={<Navigate to="dashboard" replace />} />
       </Route>
     </Routes>
   );

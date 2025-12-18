@@ -35,10 +35,10 @@ export const DonutChart: React.FC<DonutChartProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full flex flex-col">
-      <h3 className="text-sm font-medium text-gray-800 mb-4">{title}</h3>
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 h-full flex flex-col">
+      <h3 className="text-xs font-medium text-gray-800 mb-4">{title}</h3>
       <div className="flex-1 flex flex-col items-center justify-center min-h-0">
-        <div className="relative w-56 h-56">
+        <div className="relative w-48 h-48">
           <svg viewBox="0 0 200 200" className="w-full h-full transform -rotate-90">
             {data.map((item, index) => {
               const percentage = (item.count / total) * 360;
@@ -57,8 +57,8 @@ export const DonutChart: React.FC<DonutChartProps> = ({
             })}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <p className="text-2xl font-bold text-gray-900 leading-tight">{centerText}</p>
-            <p className="text-sm text-gray-500 mt-1">{centerSubtext}</p>
+            <p className="text-xl font-bold text-gray-900 leading-tight">{centerText}</p>
+            <p className="text-xs text-gray-500 mt-1">{centerSubtext}</p>
           </div>
         </div>
       </div>
@@ -71,7 +71,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                 className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                 style={{ backgroundColor: item.color }}
               ></div>
-              <span className="text-sm text-gray-700 truncate">{item.source}</span>
+              <span className="text-xs text-gray-700 truncate">{item.source}</span>
             </div>
           ))}
         </div>

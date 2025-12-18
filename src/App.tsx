@@ -1,17 +1,13 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { AdminLayout } from './layouts/AdminLayout/AdminLayout';
-import { AdminDashboard } from './pages/admin/Dashboard/AdminDashboard';
+import { AdminRoutes } from './routes/AdminRoutes';
+import { SalesRoutes } from './routes/SalesRoutes';
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/admin/dashboard" />} />
-
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route path="dashboard" element={<AdminDashboard/>} />
-        <Route path="pipeline" element={<div>Pipeline</div>} />
-        <Route path="settings" element={<div>Settings</div>} />
-      </Route>
+      
+      {/* <Route path="/admin/*" element={<AdminRoutes />} /> */}
+      <Route path="/sales/*" element={<SalesRoutes />} />
     </Routes>
   );
 }
