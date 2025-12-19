@@ -74,7 +74,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div>
               <div className="font-bold text-gray-900">Brain Inventory</div>
-              <div className="text-xs text-gray-500">Lead Management System</div>
+
             </div>
           </div>
         )}
