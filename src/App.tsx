@@ -5,8 +5,8 @@ import { LoginPage } from './pages/auth/Login';
 import { Register } from './pages/auth/Registration';
 import { ForgotPasswordPage } from './pages/auth/Forget-Password';
 import { Pipeline } from './pages/Lead Pages';
+import { SalesRoutes } from './routes/SalesRoutes';
 
-// import { AuthLayout } from './layouts/AuthLayout';
 
 
 
@@ -28,6 +28,9 @@ function App() {
 
 
 
+      
+      {/* <Route path="/admin/*" element={<AdminRoutes />} /> */}
+      <Route path="/sales/*" element={<SalesRoutes />} />
     </Routes>
   );
 }

@@ -1,39 +1,76 @@
-import React from 'react';
-import { SetupProgress } from '../../../components/dashboard/SetupProgress';
-import { SetupStepCard } from '../../../components/dashboard/SetupStepCard';
-import { SETUP_STEPS } from '../../../constants/setupSteps';
-import { COLORS } from '../../../constants/color';
+import React, { useState } from 'react';
+import { StatsCard } from '../../../components/dashboard/StatsCard';
+import { BarChart } from '../../../components/dashboard/BarChart';
+import { DonutChart } from '../../../components/dashboard/DonutChart';
+import {
+  LEAD_STATS,
+  LEADS_BY_OWNER,
+  LEADS_BY_SOURCE,
+  CONVERTED_LEADS_BY_OWNER,
+  CONVERTED_LEADS_BY_SOURCE,
+} from '../../../constants/dashboardData';
+import { LeadsOverviewHeader } from '../../../components/dashboard/LeadsOverviewHeader/LeadsOverviewHeader';
 
 export const AdminDashboard: React.FC = () => {
-  const completedSteps = SETUP_STEPS.filter(step => step.completed).length;
+  const [createdDate, setCreatedDate] = useState('All');
+  const [opportunityOwner, setOpportunityOwner] = useState('All');
 
   return (
-    <div className="p-6">
+    <div className="p-2 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Complete Your Setup</h1>
-          <p className={`${COLORS.secondary.text}`}>Follow these steps to get your Lead Management System up and running</p>
-        </div>
-
-        <SetupProgress 
-          completedSteps={completedSteps} 
-          totalSteps={SETUP_STEPS.length} 
+      <LeadsOverviewHeader
+          createdDate={createdDate}
+          opportunityOwner={opportunityOwner}
+          onCreatedDateChange={setCreatedDate}
+          onOwnerChange={setOpportunityOwner}
         />
 
-        
-        <div className="space-y-4">
-          {SETUP_STEPS.map((step) => (
-            <SetupStepCard
-              key={step.step}
-              step={step}
-              onAddRecord={() => console.log(`Add record for step ${step.step}`)}
-              onViewRecords={() => console.log(`View records for step ${step.step}`)}
-            />
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
+          <StatsCard title="# Of Leads" value={LEAD_STATS.totalLeads} variant="default" />
+          <StatsCard
+            title="#Of Converted Leads"
+            value={LEAD_STATS.convertedLeads}
+            variant="success"
+          />
+          <StatsCard
+            title="% Of Leads Converted"
+            value={`${LEAD_STATS.conversionRate}%`}
+            variant="info"
+          />
         </div>
 
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+       
+          <div className="min-h-[400px]">
+            <BarChart title="# Of Leads by Lead Owner" data={LEADS_BY_OWNER} />
+          </div>
 
+          <div className="min-h-[400px]">
+            <DonutChart
+              title="# Of Leads by Lead Source"
+              data={LEADS_BY_SOURCE}
+              centerText={`${LEAD_STATS.totalLeads} # of`}
+              centerSubtext="leads"
+            />
+          </div>
+
+          <div className="min-h-[400px]">
+            <BarChart
+              title="# Of Converted Leads by Lead Owner"
+              data={CONVERTED_LEADS_BY_OWNER}
+            />
+          </div>
+
+          <div className="min-h-[400px]">
+            <DonutChart
+              title="# Of Converted Leads by Lead Source"
+              data={CONVERTED_LEADS_BY_SOURCE}
+              centerText={`${LEAD_STATS.convertedLeads} # of`}
+              centerSubtext="converted leads"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

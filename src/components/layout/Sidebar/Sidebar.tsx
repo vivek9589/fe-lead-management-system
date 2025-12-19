@@ -22,7 +22,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Determine menu items based on user role
   // const menuItems = user?.role === 'admin' ? ADMIN_MENU_ITEMS : SALES_MENU_ITEMS;
-  const menuItems =  ADMIN_MENU_ITEMS ;
+  const menuItems =  SALES_MENU_ITEMS ;
 
   // Get active menu based on current path
   const getActiveMenu = () => {
