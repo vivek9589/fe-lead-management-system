@@ -2,7 +2,7 @@ import React from 'react';
 import { Menu, X, HelpCircle } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarMenuItem } from './SidebarMenuItem';
-import { ADMIN_MENU_ITEMS } from '../../../constants/menuItems';
+import { ADMIN_MENU_ITEMS, SALES_MENU_ITEMS } from '../../../constants/menuItems';
 import { COLORS } from '../../../constants/color';
 import Bi_BlackLogo from '../../../../public/bi22222.png'
 // import { useAuth } from '../../../hooks/useAuth';
