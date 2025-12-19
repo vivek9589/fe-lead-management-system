@@ -2,8 +2,9 @@ import React from 'react';
 import { Menu, X, HelpCircle } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarMenuItem } from './SidebarMenuItem';
-import { ADMIN_MENU_ITEMS, SALES_MENU_ITEMS } from '../../../constants/menuItems';
+import { ADMIN_MENU_ITEMS } from '../../../constants/menuItems';
 import { COLORS } from '../../../constants/color';
+import Bi_BlackLogo from '../../../../public/bi22222.png'
 // import { useAuth } from '../../../hooks/useAuth';
 
 interface SidebarProps {
@@ -64,11 +65,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
         {!collapsed && (
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-xl">L</span>
+            <div className="w-10 h-10 bg-gradient-to-br rounded-lg flex items-center justify-center">
+              <img
+                src={Bi_BlackLogo}
+                alt="Logo"
+                className="block dark:block object-contain"
+              />
             </div>
             <div>
-              <div className="font-bold text-gray-900">Leadmanage.in</div>
+              <div className="font-bold text-gray-900">Brain Inventory</div>
               <div className="text-xs text-gray-500">Lead Management System</div>
             </div>
           </div>
