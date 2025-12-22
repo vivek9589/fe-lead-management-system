@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import RightSideScreen from '../../../../public/right-side-screen.png';
+import RightSideScreen from '../../../../public/bgimage.jpg';
 
 interface RegistrationFormData {
   name: string;
@@ -126,7 +126,7 @@ const RegistrationPage: React.FC = () => {
           <div className="text-center mb-8">
               <div className="inline-flex items-center justify-center mb-4">
                 <img
-                  src="/bi22222.png"
+                  src="/bilogo.png"
                   alt="Logo"
                   className="w-15 h-15 object-contain"
                 />

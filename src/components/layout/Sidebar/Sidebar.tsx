@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarMenuItem } from './SidebarMenuItem';
 import { ADMIN_MENU_ITEMS } from '../../../constants/menuItems';
 import { COLORS } from '../../../constants/color';
-import Bi_BlackLogo from '../../../../public/bi22222.png'
+import Bi_BlackLogo from '../../../../public/bilogo.png'
 // import { useAuth } from '../../../hooks/useAuth';
 
 interface SidebarProps {
