@@ -40,7 +40,7 @@ export const AdminDashboard: React.FC = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
        
           <div className="min-h-[400px]">
             <BarChart title="# Of Leads by Lead Owner" data={LEADS_BY_OWNER} />

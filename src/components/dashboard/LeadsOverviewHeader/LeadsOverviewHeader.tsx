@@ -1,5 +1,6 @@
 import React from 'react';
 import { Cloud } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 
 interface LeadsOverviewHeaderProps {
   createdDate: string;
@@ -30,33 +31,35 @@ export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Created Date
           </label>
-          <select
-            value={createdDate}
-            onChange={(e) => onCreatedDateChange(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-          >
-            <option>All</option>
-            <option>Today</option>
-            <option>This Week</option>
-            <option>This Month</option>
-            <option>This Year</option>
-          </select>
+          <Select value={createdDate} onValueChange={onCreatedDateChange}>
+            <SelectTrigger className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+              <SelectValue placeholder="Select Date Range" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All">All</SelectItem>
+              <SelectItem value="Today">Today</SelectItem>
+              <SelectItem value="This Week">This Week</SelectItem>
+              <SelectItem value="This Month">This Month</SelectItem>
+              <SelectItem value="This Year">This Year</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Opportunity Owner
           </label>
-          <select
-            value={opportunityOwner}
-            onChange={(e) => onOwnerChange(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-          >
-            <option>All</option>
-            <option>Gabrielle</option>
-            <option>Ori</option>
-            <option>Dafna</option>
-          </select>
+          <Select value={opportunityOwner} onValueChange={onOwnerChange}>
+            <SelectTrigger className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+              <SelectValue placeholder="Select Owner" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All">All</SelectItem>
+              <SelectItem value="Gabrielle">Gabrielle</SelectItem>
+              <SelectItem value="Ori">Ori</SelectItem>
+              <SelectItem value="Dafna">Dafna</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
     </div>

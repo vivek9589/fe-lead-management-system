@@ -2,7 +2,7 @@ import React from 'react';
 import { Menu, X, HelpCircle } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarMenuItem } from './SidebarMenuItem';
-import { ADMIN_MENU_ITEMS, SALES_MENU_ITEMS } from '../../../constants/menuItems';
+import { ADMIN_MENU_ITEMS } from '../../../constants/menuItems';
 import { COLORS } from '../../../constants/color';
 import Bi_BlackLogo from '../../../../public/bi22222.png'
 // import { useAuth } from '../../../hooks/useAuth';
@@ -22,7 +22,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Determine menu items based on user role
   // const menuItems = user?.role === 'admin' ? ADMIN_MENU_ITEMS : SALES_MENU_ITEMS;
-  const menuItems =  SALES_MENU_ITEMS ;
+  const menuItems =  ADMIN_MENU_ITEMS ;
 
   // Get active menu based on current path
   const getActiveMenu = () => {

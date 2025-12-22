@@ -22,12 +22,12 @@ export const ADMIN_MENU_ITEMS: MenuItem[] = [
       {
         id: 'users',
         label: 'Users',
-        path: '/admin/settings',
+        path: '/admin/settings/users',
       },
       {
         id: 'profile',
         label: 'Profile',
-        path: '/admin/settings',
+        path: '/admin/settings/profile',
       },
     ],
   },

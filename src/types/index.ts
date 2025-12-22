@@ -16,8 +16,24 @@ export interface MenuItem {
   }
   
   export interface User {
-    name: string;
-    avatar?: string;
-    role: string;
-    isOnline: boolean;
-  }
+  id: string;
+  name: string;
+  email?: string;
+  role?: 'Administrator' | 'Sales User';
+  status?: 'active' | 'inactive';
+  avatar?: string;
+  avatarColor?: string;
+  createdAt?: string;
+  lastLogin?: string;
+}
+
+export interface InviteUserRequest {
+  email: string;
+  role?: string;
+}
+
+export interface InviteUserResponse {
+  success: boolean;
+  message: string;
+  user?: User;
+}
