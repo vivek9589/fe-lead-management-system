@@ -1,5 +1,5 @@
 
-import { Building2, Mail, Phone, DollarSign, User } from 'lucide-react';
+import { Building2, Mail, User } from 'lucide-react';
 import { cn } from '../../utils/utils';
 import type { Lead } from '../../types/lead';
 

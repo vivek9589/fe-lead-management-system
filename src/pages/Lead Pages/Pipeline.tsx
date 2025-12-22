@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../components/ui/select';
-import { Plus, Search, Filter, Users } from 'lucide-react';
+import { Plus, Search, Users } from 'lucide-react';
 import type { Lead, LeadStatus } from '../../types/lead';
 import { useAuth } from '../../contexts/AuthContexts';
 import { useLeads } from '../../contexts/LeadContext';

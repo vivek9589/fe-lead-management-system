@@ -11,7 +11,7 @@ export const Header: React.FC<HeaderProps> = ({ userName }) => {
     <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6">
       <div className="flex items-center gap-2">
         <Home size={20} className="text-gray-400" />
-        <span className={`${COLORS.secondary.text}`}>Welcome ! {userName}</span>
+        <span className={`${COLORS.secondary.text}`}>Welcome {userName} !</span>
       </div>
       
       <div className="flex items-center gap-4">

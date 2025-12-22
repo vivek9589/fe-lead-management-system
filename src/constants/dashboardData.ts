@@ -8,6 +8,8 @@ export const LEAD_STATS = {
     { owner: 'Gabrielle', count: 100 },
     { owner: 'Ori', count: 80 },
     { owner: 'Dafna', count: 30 },
+    { owner: 'web', count: 40 },
+    { owner: 'won', count: 20 },
   ];
   
   export const LEADS_BY_SOURCE = [
@@ -22,6 +24,8 @@ export const LEAD_STATS = {
   export const CONVERTED_LEADS_BY_OWNER = [
     { owner: 'Gabrielle', count: 70 },
     { owner: 'Ori', count: 60 },
+    { owner: 'web', count: 40 },
+    { owner: 'won', count: 20 },
     { owner: 'Dafna', count: 30 },
   ];
   
