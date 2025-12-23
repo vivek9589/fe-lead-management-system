@@ -69,17 +69,12 @@ export const LoginPage: React.FC = () => {
     try {
       // Call the login API
       const response = await authService.login(formData.email, formData.password);
-      
-      // Dispatch success action with user data and token
       dispatch(loginSuccess({
         user: response.user,
         token: response.token
       }));
-
-      // Store token in localStorage for persistence
       localStorage.setItem('authToken', response.token);
-
-      // Navigate to dashboard
+      console.log(response.token)
       navigate('/admin/dashboard');
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Login failed. Please try again.';

@@ -4,6 +4,7 @@ import { AdminLayout } from '../layouts/AdminLayout/AdminLayout';
 import { AdminDashboard } from '../pages/admin/Dashboard/AdminDashboard';
 import { Pipeline } from '../pages/Lead Pages';
 import { UsersManagement } from '../pages/admin/Settings/UsersManagement';
+import { Profile } from '../pages/admin/Profile';
 
 export const AdminRoutes = () => {
   return (
@@ -14,7 +15,7 @@ export const AdminRoutes = () => {
         <Route path="settings">
           <Route index element={<Navigate to="users" replace />} />
           <Route path="users" element={<UsersManagement />} />
-          <Route path="profile" element={<h1>Profile</h1>} />
+          <Route path="profile" element={<Profile/>} />
         </Route>
 
         {/* default */}

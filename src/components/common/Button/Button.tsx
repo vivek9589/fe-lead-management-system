@@ -1,18 +1,17 @@
 import React from 'react';
 import { COLORS } from '../../../constants/color';
 
-interface ButtonProps {
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
   variant?: 'primary' | 'secondary' | 'ghost';
-  onClick?: () => void;
   className?: string;
 }
 
 export const Button: React.FC<ButtonProps> = ({ 
   children, 
   variant = 'primary', 
-  onClick,
-  className = ''
+  className = '',
+  ...props
 }) => {
   const baseStyles = 'px-6 py-2.5 rounded-lg font-medium transition-colors';
   
@@ -24,8 +23,8 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button 
-      onClick={onClick}
       className={`${baseStyles} ${variants[variant]} ${className}`}
+      {...props}
     >
       {children}
     </button>

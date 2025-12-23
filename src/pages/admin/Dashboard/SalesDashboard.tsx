@@ -15,17 +15,17 @@ export const SalesDashboard: React.FC = () => {
   return (
     <div className="p-2 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
-        
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
-      <div className="flex items-center gap-3 ">
-        <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
-          <Cloud className="text-white" size={24} />
+
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
+          <div className="flex items-center gap-3 ">
+            <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
+              <Cloud className="text-white" size={24} />
+            </div>
+            <h1 className="text-xl font-bold text-gray-900">
+              Leads Overview
+            </h1>
+          </div>
         </div>
-        <h1 className="text-xl font-bold text-gray-900">
-          Leads Overview 
-        </h1>
-      </div>
-    </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
           <StatsCard title="# Of Leads" value={LEAD_STATS.totalLeads} variant="default" />
@@ -41,10 +41,12 @@ export const SalesDashboard: React.FC = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
           <div className="min-h-[400px]">
             <BarChart title="# Of Leads by Lead Owner" data={LEADS_BY_OWNER} />
           </div>
+
           <div className="min-h-[400px]">
             <DonutChart
               title="# Of Leads by Lead Source"
@@ -53,12 +55,14 @@ export const SalesDashboard: React.FC = () => {
               centerSubtext="leads"
             />
           </div>
+
           <div className="min-h-[400px]">
             <BarChart
               title="# Of Converted Leads by Lead Owner"
               data={CONVERTED_LEADS_BY_OWNER}
             />
           </div>
+
           <div className="min-h-[400px]">
             <DonutChart
               title="# Of Converted Leads by Lead Source"
