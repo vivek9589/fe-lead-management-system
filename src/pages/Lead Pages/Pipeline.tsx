@@ -11,13 +11,17 @@ import {
 } from '../../components/ui/select';
 import { Plus, Search, Users } from 'lucide-react';
 import type { Lead, LeadStatus } from '../../types/lead';
-import { useAuth } from '../../contexts/AuthContexts';
+// import { useAuth } from '../../contexts/AuthContexts';
 import { useLeads } from '../../contexts/LeadContext';
 import { Button } from '../../components/ui/button';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../app/store'
 
 export const Pipeline = () => {
   const { leads, getLeadsByStatus } = useLeads();
-  const { user } = useAuth();
+  // const { user } = useAuth();
+  
+  const { user } = useSelector((state: RootState) => state.auth);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<'view' | 'create' | 'edit'>('view');

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Mail, CheckCircle } from 'lucide-react';
+import { authService } from '../../../services/authService';
+import { toast } from 'sonner';
 import RightSideScreen from '../../../../public/bgimage.jpg';
 
 interface ForgotPasswordFormData {
@@ -48,17 +50,32 @@ export const ForgotPasswordPage: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = () => {
-    if (!validateForm()) return;
+  const handleSubmit = async () => {
+    if (!validateForm()) {
+      toast.error('Please enter a valid email address!');
+      return;
+    }
 
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Password reset email sent to:', formData.email);
-      setIsLoading(false);
+    try {
+      const response = await authService.forgotPassword(formData.email);
+      
+      console.log('Password reset response:', response);
+      
+      toast.success('Reset link sent successfully!');
       setIsEmailSent(true);
-    }, 1500);
+      setIsLoading(false);
+      
+    } catch (error) {
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : 'Failed to send reset email. Please try again.';
+      
+      setErrors({ email: errorMessage });
+      toast.error(errorMessage);
+      setIsLoading(false);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -69,6 +86,11 @@ export const ForgotPasswordPage: React.FC = () => {
 
   const handleBackToLogin = () => {
     navigate('/login');
+  };
+
+  const handleResendEmail = () => {
+    setIsEmailSent(false);
+    handleSubmit();
   };
 
   return (
@@ -170,10 +192,11 @@ export const ForgotPasswordPage: React.FC = () => {
 
               <div className="space-y-4">
                 <button
-                  onClick={() => setIsEmailSent(false)}
-                  className="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3.5 rounded-lg transition-all duration-200"
+                  onClick={handleResendEmail}
+                  disabled={isLoading}
+                  className="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3.5 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Resend Email
+                  {isLoading ? 'Sending...' : 'Resend Email'}
                 </button>
 
                 <button
@@ -186,13 +209,12 @@ export const ForgotPasswordPage: React.FC = () => {
             </>
           )}
 
-           <p className="text-center text-xs  mt-8">
+           <p className="text-center text-xs mt-8">
             © 2024 Brain Inventory. All rights reserved.
           </p>
         </div>
       </div>
 
-      {/* Right Side - Image */}
       <div className="hidden lg:flex w-1/2 bg-white overflow-hidden">
         <img
           src={RightSideScreen}

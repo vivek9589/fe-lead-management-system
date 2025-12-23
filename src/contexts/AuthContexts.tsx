@@ -1,54 +1,63 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import type { User } from '../types/lead';
-import { mockUsers } from '../data/mockData';
+import React, { useEffect } from 'react';
+import type { ReactNode } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { restoreAuth, logout } from '../features/auth';
+import { api } from '../services/api';
+import { toast } from 'sonner';
 
-
-interface AuthContextType {
-  user: User | null;
-  isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  logout: () => void;
+interface AuthProviderProps {
+  children: ReactNode;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    const stored = localStorage.getItem('leadpro_user');
-    return stored ? JSON.parse(stored) : null;
-  });
+  useEffect(() => {
+    // Check for stored auth token on mount
+    const token = localStorage.getItem('authToken');
+    const userStr = localStorage.getItem('user');
 
-  const login = useCallback(async (email: string, password: string) => {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
-    const foundUser = mockUsers.find((u: User) => u.email.toLowerCase() === email.toLowerCase());
-    
-    if (foundUser && password === 'password123') {
-      setUser(foundUser);
-      localStorage.setItem('leadpro_user', JSON.stringify(foundUser));
-      return { success: true };
+    if (token && userStr) {
+      try {
+        const user = JSON.parse(userStr);
+        
+        // Restore auth state
+        dispatch(restoreAuth({ user, token }));
+        
+        // Set token in axios headers for all future requests
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      } catch (error) {
+        // If parsing fails, clear invalid data
+        console.error('Failed to restore auth:', error);
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('user');
+      }
     }
-    
-    return { success: false, error: 'Invalid email or password' };
-  }, []);
 
-  const logout = useCallback(() => {
-    setUser(null);
-    localStorage.removeItem('leadpro_user');
-  }, []);
+    // Setup axios interceptor for handling 401 errors (token expiration)
+    const interceptor = api.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status === 401) {
+          // Token expired or invalid
+          dispatch(logout());
+          localStorage.removeItem('authToken');
+          localStorage.removeItem('user');
+          delete api.defaults.headers.common['Authorization'];
+          toast.error('Session expired. Please login again.');
+          navigate('/login');
+        }
+        return Promise.reject(error);
+      }
+    );
 
-  return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
+    // Cleanup interceptor on unmount
+    return () => {
+      api.interceptors.response.eject(interceptor);
+    };
+  }, [dispatch, navigate]);
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+  return <>{children}</>;
 };

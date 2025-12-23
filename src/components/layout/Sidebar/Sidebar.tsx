@@ -2,11 +2,11 @@ import React from 'react';
 import { Menu, X, HelpCircle } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarMenuItem } from './SidebarMenuItem';
-import { ADMIN_MENU_ITEMS } from '../../../constants/menuItems';
+import { ADMIN_MENU_ITEMS, SALES_MENU_ITEMS } from '../../../constants/menuItems';
 import { COLORS } from '../../../constants/color';
 import Bi_BlackLogo from '../../../../public/bilogo.png'
-// import { useAuth } from '../../../hooks/useAuth';
-
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../../app/store'
 interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;
@@ -19,12 +19,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   // const { user } = useAuth();
+  
+  const { user } = useSelector((state: RootState) => state.auth);
 
-  // Determine menu items based on user role
-  // const menuItems = user?.role === 'admin' ? ADMIN_MENU_ITEMS : SALES_MENU_ITEMS;
-  const menuItems =  ADMIN_MENU_ITEMS ;
+  const menuItems = user?.role === 'ADMIN' ? ADMIN_MENU_ITEMS : SALES_MENU_ITEMS;
 
-  // Get active menu based on current path
   const getActiveMenu = () => {
     const currentPath = location.pathname;
     

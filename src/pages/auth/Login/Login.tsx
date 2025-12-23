@@ -6,6 +6,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { loginStart, loginSuccess, loginFailure } from '../../../features/auth';
 import { authService } from '../../../services/authService'
 import RightSideScreen from '../../../../public/bgimage.jpg';
+import { toast } from 'sonner';
 
 interface LoginFormData {
   email: string;
@@ -61,26 +62,37 @@ export const LoginPage: React.FC = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      toast.error('All fields are required!');
+      return;
+    }
 
     setIsLoading(true);
     dispatch(loginStart());
 
     try {
-      // Call the login API
       const response = await authService.login(formData.email, formData.password);
+      const { token, user } = response.data;
+      
       dispatch(loginSuccess({
-        user: response.user,
-        token: response.token
+        user: user,
+        token: token
       }));
-      localStorage.setItem('authToken', response.token);
-      console.log(response.token)
-      navigate('/admin/dashboard');
+      localStorage.setItem('authToken', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      
+      toast.success('Login Successful!');
+      
+      setTimeout(() => {
+        navigate('/admin/dashboard');
+      }, 500);
+      
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Login failed. Please try again.';
       
       dispatch(loginFailure(errorMessage));
       setErrors({ email: errorMessage });
+      toast.error(errorMessage || 'Login Failed!');
       setIsLoading(false);
     }
   };
