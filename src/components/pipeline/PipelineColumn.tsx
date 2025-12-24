@@ -1,16 +1,17 @@
-
-import type { Lead, LeadStatus } from '../../types/lead';
-import { cn } from '../../utils/utils';
-import { Button } from '../ui/button';
+import { useState } from 'react';
 import { LeadCard } from './LeadCard';
+import { cn } from '../../utils/utils';
 import { Plus } from 'lucide-react';
-
+import { Button } from '../../components/ui/button';
+import type { Lead, LeadStatus } from '../../types/lead';
 
 interface PipelineColumnProps {
   status: LeadStatus;
   leads: Lead[];
   onLeadClick: (lead: Lead) => void;
   onAddLead?: () => void;
+  onDragStart?: (e: React.DragEvent, lead: Lead) => void;
+  onDrop?: (status: LeadStatus) => void;
 }
 
 const statusConfig: Record<LeadStatus, { label: string; color: string; bgColor: string }> = {
@@ -36,8 +37,10 @@ const statusConfig: Record<LeadStatus, { label: string; color: string; bgColor: 
   },
 };
 
-export const PipelineColumn = ({ status, leads, onLeadClick, onAddLead }: PipelineColumnProps) => {
+export const PipelineColumn = ({ status, leads, onLeadClick, onAddLead, onDragStart, onDrop }: PipelineColumnProps) => {
+  const [isDragOver, setIsDragOver] = useState(false);
   const config = statusConfig[status];
+  console.log("leads //////.", leads)
   const totalValue = leads.reduce((sum, lead) => sum + lead.value, 0);
 
   const formatCurrency = (value: number) => {
@@ -46,8 +49,34 @@ export const PipelineColumn = ({ status, leads, onLeadClick, onAddLead }: Pipeli
     return `$${value}`;
   };
 
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    onDrop?.(status);
+  };
+
   return (
-    <div className={cn("flex flex-col rounded-xl border min-w-[300px] w-[300px]", config.bgColor)}>
+    <div
+      className={cn(
+        "flex flex-col rounded-xl border min-w-[300px] w-[300px] transition-all duration-200",
+        config.bgColor,
+        isDragOver && "ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.02]"
+      )}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       {/* Column Header */}
       <div className="p-4 border-b border-inherit">
         <div className="flex items-center justify-between mb-2">
@@ -72,30 +101,25 @@ export const PipelineColumn = ({ status, leads, onLeadClick, onAddLead }: Pipeli
             className="animate-slide-up"
             style={{ animationDelay: `${index * 50}ms` }}
           >
-            <LeadCard lead={lead} onClick={() => onLeadClick(lead)} />
+            <LeadCard
+              lead={lead}
+              onClick={() => onLeadClick(lead)}
+              onDragStart={onDragStart}
+            />
           </div>
         ))}
         
         {leads.length === 0 && (
-          <div className="text-center py-8 text-muted-foreground">
-            <p className="text-sm">No leads in this stage</p>
+          <div className={cn(
+            "text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg",
+            isDragOver ? "border-primary bg-primary/5" : "border-transparent"
+          )}>
+            <p className="text-sm">{isDragOver ? "Drop here" : "No leads in this stage"}</p>
           </div>
         )}
       </div>
 
-      {/* Add Button */}
-      {onAddLead && status === 'new' && (
-        <div className="p-3 border-t border-inherit">
-          <Button 
-            variant="outline" 
-            className="w-full border-dashed"
-            onClick={onAddLead}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add Lead
-          </Button>
-        </div>
-      )}
+
     </div>
   );
 };
