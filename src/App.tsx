@@ -13,6 +13,9 @@ import { AuthProvider } from './contexts/AuthContexts';
 import { AdminRoutes } from './routes/AdminRoutes';
 import { SalesRoutes } from './routes/SalesRoutes';
 import type { RootState } from './app/store';
+import { ResetPasswordPage } from './pages/auth/Reset-Password';
+
+
 
 
 const queryClient = new QueryClient();
@@ -58,6 +61,7 @@ const AppRoutes = () => {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forget-password" element={<ForgotPasswordPage />} />
+      <Route path="reset-password" element={<ResetPasswordPage/>}/>
       
       <Route 
         path="/admin/*" 

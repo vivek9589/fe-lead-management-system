@@ -13,31 +13,32 @@ import { Plus, Search, Users } from 'lucide-react';
 import type { Lead, LeadStatus } from '../../types/lead';
 // import { useAuth } from '../../contexts/AuthContexts';
 import { useLeads } from '../../contexts/LeadContext';
-import { Button } from '../../components/ui/button';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../app/store'
+import { QuickAddLead } from '../../components/pipeline/QuickAddLead';
 
 export const Pipeline = () => {
-  const { leads, getLeadsByStatus } = useLeads();
-  // const { user } = useAuth();
-  
+ 
   const { user } = useSelector((state: RootState) => state.auth);
+   const { leads, isLoading, error, getLeadsByStatus, updateLeadStatus } = useLeads();
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<'view' | 'create' | 'edit'>('view');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTeam, setSelectedTeam] = useState('all');
+  const [draggedLead, setDraggedLead] = useState<Lead | null>(null);
 
   const statuses: LeadStatus[] = ['new', 'qualified', 'proposition', 'won'];
-
+ 
   const filteredLeads = leads.filter(lead => {
-    const matchesSearch = 
-      lead.opportunityName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lead.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lead.contactName.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesTeam = selectedTeam === 'all' || lead.owner.toLowerCase().includes(selectedTeam.toLowerCase());
-    
+    const searchLower = searchQuery.toLowerCase();
+    const matchesSearch =
+      (lead.opportunityName?.toLowerCase() || '').includes(searchLower) ||
+      (lead.company?.toLowerCase() || '').includes(searchLower) ||
+      (lead.contactName?.toLowerCase() || '').includes(searchLower);
+
+    const matchesTeam = selectedTeam === 'all' || (lead.owner?.toLowerCase() || '').includes(selectedTeam.toLowerCase());
+
     return matchesSearch && matchesTeam;
   });
 
@@ -57,6 +58,18 @@ export const Pipeline = () => {
     setDialogOpen(true);
   };
 
+  const handleDragStart = (e: React.DragEvent, lead: Lead) => {
+    setDraggedLead(lead);
+    e.dataTransfer.setData('text/plain', lead.id);
+  };
+
+  const handleDrop = (status: LeadStatus) => {
+    if (draggedLead && draggedLead.status !== status) {
+      updateLeadStatus(draggedLead.id, status);
+    }
+    setDraggedLead(null);
+  };
+
   const totalValue = filteredLeads.reduce((sum, lead) => sum + lead.value, 0);
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -67,20 +80,62 @@ export const Pipeline = () => {
     }).format(value);
   };
 
+  // if (isLoading) {
+  //   return (
+  //     <div className="p-8 h-screen flex items-center justify-center">
+  //       <div className="text-center">
+  //         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+  //         <p className="text-muted-foreground">Loading leads...</p>
+  //       </div>
+  //     </div>
+  //   );
+  // }
+
+  // if (error) {
+  //   return (
+  //     <div className="p-8 h-screen flex items-center justify-center">
+  //       <div className="text-center">
+  //         <p className="text-destructive mb-2">Error loading leads</p>
+  //         <p className="text-muted-foreground text-sm">{error}</p>
+  //       </div>
+  //     </div>
+  //   );
+  // }
+
   return (
-    <div className="p-8 h-screen flex flex-col">
+    <div className="p-2 h-screen flex flex-col">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-        <div>
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
+        <div className='flex justify-between items-center p-2'>
           <h1 className="text-3xl font-bold text-foreground mb-2">
-            {user?.role === 'admin' ? 'CRM Pipeline' : 'My Pipeline'}
+            {user?.role === 'ADMIN' ? ' SALES_USER' : 'LEAD'}
           </h1>
           <p className="text-muted-foreground">
             {filteredLeads.length} opportunities • {formatCurrency(totalValue)} total pipeline
           </p>
         </div>
-        
-        <div className="flex items-center gap-3">
+
+        <div className="flex justify-between items-center gap-3">
+          <div className='flex justify-between gap-2'>
+            <QuickAddLead />
+
+
+
+            <Select value={selectedTeam} onValueChange={setSelectedTeam}>
+              <SelectTrigger className="w-44">
+                <Users className="w-4 h-4 mr-2" />
+                <SelectValue placeholder="Team" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Team Members</SelectItem>
+                <SelectItem value="gabrielle">Gabrielle</SelectItem>
+                <SelectItem value="ori">Ori</SelectItem>
+                <SelectItem value="dafna">Dafna</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -90,24 +145,7 @@ export const Pipeline = () => {
               className="pl-10 w-64"
             />
           </div>
-          
-          <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-            <SelectTrigger className="w-44 bg-black text-white">
-              <Users className="w-4 h-4 mr-2" />
-              <SelectValue placeholder="Team" />
-            </SelectTrigger>
-            <SelectContent className="bg-black text-white">
-              <SelectItem className="hover:bg-gray-700 text-white" value="all">All Team Members</SelectItem>
-              <SelectItem className="hover:bg-gray-700 text-white" value="gabrielle">Gabrielle</SelectItem>
-              <SelectItem className="hover:bg-gray-700 text-white" value="ori">Ori</SelectItem>
-              <SelectItem className="hover:bg-gray-700 text-white" value="dafna">Dafna</SelectItem>
-            </SelectContent>
-          </Select>
-          
-          <Button className='bg-black text-white' variant="gradient" onClick={handleAddLead}>
-            <Plus className="w-4 h-4 mr-2" />
-            New Lead
-          </Button>
+
         </div>
       </div>
 
@@ -121,6 +159,8 @@ export const Pipeline = () => {
               leads={getFilteredLeadsByStatus(status)}
               onLeadClick={handleLeadClick}
               onAddLead={status === 'new' ? handleAddLead : undefined}
+              onDragStart={handleDragStart}
+              onDrop={handleDrop}
             />
           ))}
         </div>

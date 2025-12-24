@@ -1,11 +1,13 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
-
-
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import type { Lead, LeadStatus } from '../types/lead';
+import { leadService } from '../services/leadService';
 import { mockLeads } from '../data/mockData';
 
 interface LeadContextType {
   leads: Lead[];
+  isLoading: boolean;
+  error: string | null;
+  refetchLeads: () => Promise<void>;
   addLead: (lead: Omit<Lead, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateLead: (id: string, updates: Partial<Lead>) => void;
   updateLeadStatus: (id: string, status: LeadStatus) => void;
@@ -16,8 +18,9 @@ interface LeadContextType {
 const LeadContext = createContext<LeadContextType | undefined>(undefined);
 
 export const LeadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [leads, setLeads] = useState<Lead[]>(mockLeads);
-
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const addLead = useCallback((leadData: Omit<Lead, 'id' | 'createdAt' | 'updatedAt'>) => {
     const newLead: Lead = {
       ...leadData,
@@ -50,9 +53,42 @@ export const LeadProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return leads.filter(lead => lead.status === status);
   }, [leads]);
 
+  const fetchLeads = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const response = await leadService.getAllLeads();
+
+      const leadsData = Array.isArray(response)
+        ? response
+        : Array.isArray(response)
+          ? response
+          : [];
+
+      setLeads(leadsData);
+
+
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch leads';
+      console.error('Error fetching leads:', errorMessage);
+      setError(errorMessage);
+      setLeads(mockLeads);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchLeads();
+  }, [fetchLeads]);
+  console.log(' setLeads1(leadsData);///////>', leads)
+
   return (
     <LeadContext.Provider value={{
       leads,
+      isLoading,
+      error,
+      refetchLeads: fetchLeads,
       addLead,
       updateLead,
       updateLeadStatus,

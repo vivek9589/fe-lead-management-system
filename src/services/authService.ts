@@ -34,4 +34,26 @@ export const authService = {
       throw new Error('Failed to send reset email');
     }
   },
+
+
+  resetPassword: async (token: string, newPassword: string) => {
+    try {
+      const response = await api.put('/api/auth/reset-password', {
+        token,
+        newPassword,
+      });
+
+      if (!response.data) {
+        const error = await response.data.catch(() => ({}));
+        throw new Error(error.message || `Login failed: ${response.status}`);
+      }
+
+      return response.data;
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error('Cannot connect to server. Please check if the backend is running.');
+      }
+      throw error;
+    }
+  },
 };
