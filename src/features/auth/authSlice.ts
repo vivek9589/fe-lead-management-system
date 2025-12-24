@@ -1,5 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
+
+
 interface User {
   email: string;
   role: 'ADMIN' | 'SALES_USER';
@@ -11,14 +13,16 @@ interface AuthState {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isInitialized: boolean;
   error: string | null;
 }
 
 const initialState: AuthState = {
   user: null,
-  token: localStorage.getItem('authToken') || null,
-  isAuthenticated: !!localStorage.getItem('authToken'),
+  token: null,
+  isAuthenticated: false,
   isLoading: false,
+  isInitialized: false,
   error: null,
 };
 
@@ -36,6 +40,7 @@ const authSlice = createSlice({
       state.user = action.payload.user;
       state.token = action.payload.token;
       state.error = null;
+      state.isInitialized = true; 
     },
     loginFailure: (state, action: PayloadAction<string>) => {
       state.isLoading = false;
@@ -43,22 +48,27 @@ const authSlice = createSlice({
       state.user = null;
       state.token = null;
       state.error = action.payload;
+      state.isInitialized = true; 
     },
     logout: (state) => {
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
       state.error = null;
+      state.isInitialized = true; 
       localStorage.removeItem('authToken');
     },
     clearError: (state) => {
       state.error = null;
     },
-    // Action to restore auth state from localStorage on app load
     restoreAuth: (state, action: PayloadAction<{ user: User; token: string }>) => {
       state.isAuthenticated = true;
       state.user = action.payload.user;
       state.token = action.payload.token;
+      state.isInitialized = true;
+    },
+    initializeAuth: (state) => {
+      state.isInitialized = true;
     },
   },
 });
@@ -70,6 +80,10 @@ export const {
   logout,
   clearError,
   restoreAuth,
+  initializeAuth,
 } = authSlice.actions;
 
 export const authReducer = authSlice.reducer;
+
+
+export type { User, AuthState };

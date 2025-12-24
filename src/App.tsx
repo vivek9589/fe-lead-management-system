@@ -14,10 +14,13 @@ import { AdminRoutes } from './routes/AdminRoutes';
 import { SalesRoutes } from './routes/SalesRoutes';
 import type { RootState } from './app/store';
 
+
 const queryClient = new QueryClient();
+
 
 const RootRedirect = () => {
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
+
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
@@ -32,6 +35,51 @@ const RootRedirect = () => {
   return <Navigate to="/login" replace />;
 };
 
+const AppRoutes = () => {
+  const auth = useSelector((state: RootState) => state.auth);
+
+  if (!auth.isInitialized) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+          <p className="text-xs text-gray-400 mt-2">Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
+
+  return (
+    <Routes>
+      <Route path="/" element={<RootRedirect />} />
+      
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forget-password" element={<ForgotPasswordPage />} />
+      
+      <Route 
+        path="/admin/*" 
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <AdminRoutes />
+          </ProtectedRoute>
+        } 
+      />
+      
+      <Route 
+        path="/sales/*" 
+        element={
+          <ProtectedRoute allowedRoles={['SALES_USER']}>
+            <SalesRoutes />
+          </ProtectedRoute>
+        } 
+      />
+    </Routes>
+  );
+};
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -40,31 +88,7 @@ function App() {
           <TooltipProvider>
             <Toaster />
             <Sonner />
-            <Routes>
-              <Route path="/" element={<RootRedirect />} />
-              
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/forget-password" element={<ForgotPasswordPage />} />
-              
-              <Route 
-                path="/admin/*" 
-                element={
-                  <ProtectedRoute allowedRoles={['ADMIN']}>
-                    <AdminRoutes />
-                  </ProtectedRoute>
-                } 
-              />
-              
-              <Route 
-                path="/sales/*" 
-                element={
-                  <ProtectedRoute allowedRoles={['SALES_USER']}>
-                    <SalesRoutes />
-                  </ProtectedRoute>
-                } 
-              />
-            </Routes>
+            <AppRoutes />
           </TooltipProvider>
         </LeadProvider>
       </AuthProvider>
