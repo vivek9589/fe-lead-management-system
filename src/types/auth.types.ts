@@ -1,12 +1,23 @@
 export interface User {
     id: string;
-    name: string;
+    name?: string;
     email: string;
-    role: 'admin' | 'sales';
+    role: string;
     avatar?: string;
     team?: string;
     createdAt: string;
+    isActive?: boolean | null;
+    firstName?: string;
+    lastName?: string;
   }
+  export interface ApiUser {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role: 'ADMIN' | 'SALES_USER';
+    isActive: boolean;
+}
   
   export interface LoginCredentials {
     email: string;

@@ -25,6 +25,9 @@ export interface MenuItem {
   avatarColor?: string;
   createdAt?: string;
   lastLogin?: string;
+  isActive?: boolean | null;
+  firstName?: string;
+  lastName?: string;
 }
 
 export interface InviteUserRequest {

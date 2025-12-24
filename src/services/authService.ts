@@ -1,3 +1,4 @@
+
 import { api } from './api';
 
 export const authService = {
@@ -7,15 +8,19 @@ export const authService = {
         email,
         password,
       });
-      if (response.data.data.token) {
-        api.defaults.headers.common['Authorization'] = `Bearer ${response.data.data.token}`;
+      
+      if (response.data.token) {
+        api.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+       
+        localStorage.setItem('authToken', response.data.token);
       }
+      
       return response.data;
     } catch (error: unknown) {
       if (error instanceof Error) {
         throw error;
       }
-      throw new Error('Something went wrong');
+      throw new Error('Login failed. Please try again.');
     }
   },
 
@@ -23,8 +28,7 @@ export const authService = {
     try {
       const response = await api.put('/api/auth/forgot-password', {
         email,
-      }
-    );
+      });
 
       return response.data;
     } catch (error: unknown) {
@@ -35,7 +39,6 @@ export const authService = {
     }
   },
 
-
   resetPassword: async (token: string, newPassword: string) => {
     try {
       const response = await api.put('/api/auth/reset-password', {
@@ -43,17 +46,17 @@ export const authService = {
         newPassword,
       });
 
-      if (!response.data) {
-        const error = await response.data.catch(() => ({}));
-        throw new Error(error.message || `Login failed: ${response.status}`);
-      }
-
       return response.data;
-    } catch (error) {
-      if (error instanceof TypeError) {
-        throw new Error('Cannot connect to server. Please check if the backend is running.');
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw error;
       }
-      throw error;
+      throw new Error('Failed to reset password');
     }
+  },
+
+  logout: () => {
+    localStorage.removeItem('authToken');
+    delete api.defaults.headers.common['Authorization'];
   },
 };
