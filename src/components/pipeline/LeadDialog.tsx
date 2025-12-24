@@ -17,7 +17,8 @@ import {
 import { Building2, Mail, Phone, DollarSign, User, CheckCircle2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Lead, LeadSource, LeadStatus } from '../../types/lead';
-import { useLeads } from '../../contexts/LeadContext';
+import { useAppDispatch } from '../../app/hooks';
+import { addLead, updateLead, updateLeadStatus, deleteLead } from '../../features/lead/leadSlice';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { cn } from '../../utils/utils';
@@ -47,9 +48,8 @@ const sourceOptions: { value: LeadSource; label: string }[] = [
 ];
 
 export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) => {
-  const { addLead, updateLead, updateLeadStatus, deleteLead } = useLeads();
+  const dispatch = useAppDispatch();
   const [isEditing, setIsEditing] = useState(mode !== 'view');
-  
   const [formData, setFormData] = useState({
     company: lead?.company || '',
     contactName: lead?.contactName || '',
@@ -65,10 +65,10 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
   const handleSave = () => {
     if (mode === 'create') {
-      addLead(formData);
+      dispatch(addLead(formData));
       toast.success('Lead created successfully!');
     } else if (lead) {
-      updateLead(lead.id, formData);
+      dispatch(updateLead({ id: lead.id, updates: formData }));
       toast.success('Lead updated successfully!');
     }
     onOpenChange(false);
@@ -76,7 +76,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
   const handleStatusChange = (newStatus: LeadStatus) => {
     if (lead) {
-      updateLeadStatus(lead.id, newStatus);
+      dispatch(updateLeadStatus({ id: lead.id, status: newStatus }));
       setFormData(prev => ({ ...prev, status: newStatus }));
       toast.success(`Lead moved to ${newStatus}`);
     }
@@ -84,7 +84,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
   const handleDelete = () => {
     if (lead) {
-      deleteLead(lead.id);
+      dispatch(deleteLead(lead.id));
       toast.success('Lead deleted');
       onOpenChange(false);
     }
@@ -282,7 +282,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
               Delete
             </Button>
           )}
-          
+
           <div className="flex gap-2 ml-auto">
             {mode === 'view' && !isEditing && (
               <Button className='bg-black text-white hover:bg-gray-700' variant="outline" onClick={() => setIsEditing(true)}>

@@ -6,10 +6,9 @@ import { Building2, User, Briefcase, Mail, Phone, DollarSign, ChevronDown, Star,
 import { toast } from 'sonner';
 import { cn } from '../../utils/utils';
 import type { LeadSource, LeadStatus } from '../../types/lead';
-import { useLeads } from '../../contexts/LeadContext';
+import { useAppDispatch } from '../../app/hooks';
+import { addLead } from '../../features/lead/leadSlice';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Label } from '../ui/label';
 
 interface QuickAddLeadProps {
   defaultStatus?: LeadStatus;
@@ -25,7 +24,7 @@ const statusLabels: Record<LeadStatus, string> = {
 
 
 export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
-  const { addLead } = useLeads();
+ const dispatch = useAppDispatch();
   const [open, setOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<LeadStatus>(defaultStatus);
   
@@ -58,7 +57,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       return;
     }
 
-    addLead({
+    dispatch(addLead({
       company: formData.company,
       contactName: formData.contactName,
       opportunityName: formData.opportunityName,
@@ -69,7 +68,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       source: 'web' as LeadSource,
       owner: 'You',
       notes: '',
-    });
+    }));
 
     toast.success(`Lead added to ${statusLabels[selectedStatus]}`);
     resetForm();

@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { LeadCard } from './LeadCard';
 import { cn } from '../../utils/utils';
-import { Plus } from 'lucide-react';
-import { Button } from '../../components/ui/button';
 import type { Lead, LeadStatus } from '../../types/lead';
 
 interface PipelineColumnProps {
@@ -40,7 +38,6 @@ const statusConfig: Record<LeadStatus, { label: string; color: string; bgColor: 
 export const PipelineColumn = ({ status, leads, onLeadClick, onAddLead, onDragStart, onDrop }: PipelineColumnProps) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const config = statusConfig[status];
-  console.log("leads //////.", leads)
   const totalValue = leads.reduce((sum, lead) => sum + lead.value, 0);
 
   const formatCurrency = (value: number) => {

@@ -8,18 +8,13 @@ import { Toaster } from "./components/ui/toaster";
 import { Toaster as Sonner } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { LeadProvider } from './contexts/LeadContext';
 import { AuthProvider } from './contexts/AuthContexts';
 import { AdminRoutes } from './routes/AdminRoutes';
 import { SalesRoutes } from './routes/SalesRoutes';
 import type { RootState } from './app/store';
 import { ResetPasswordPage } from './pages/auth/Reset-Password';
 
-
-
-
 const queryClient = new QueryClient();
-
 
 const RootRedirect = () => {
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
@@ -88,13 +83,11 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <LeadProvider>
           <TooltipProvider>
             <Toaster />
             <Sonner />
-            <AppRoutes />
-          </TooltipProvider>
-        </LeadProvider>
+          <AppRoutes />
+        </TooltipProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

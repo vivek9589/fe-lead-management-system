@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { fetchLeads, updateLeadStatus as updateLeadStatusAction } from '../../features/lead/leadSlice';
 import { PipelineColumn } from '../../components/pipeline/PipelineColumn';
 import { LeadDialog } from '../../components/pipeline/LeadDialog';
 import { Input } from '../../components/ui/input';
@@ -9,27 +11,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../components/ui/select';
-import { Plus, Search, Users } from 'lucide-react';
+import { Search, Users } from 'lucide-react';
 import type { Lead, LeadStatus } from '../../types/lead';
-// import { useAuth } from '../../contexts/AuthContexts';
-import { useLeads } from '../../contexts/LeadContext';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../app/store'
 import { QuickAddLead } from '../../components/pipeline/QuickAddLead';
 
 export const Pipeline = () => {
- 
+  const dispatch = useAppDispatch();
+  const { leads, isLoading, error } = useAppSelector((state) => state.leads);
   const { user } = useSelector((state: RootState) => state.auth);
-   const { leads, isLoading, error, getLeadsByStatus, updateLeadStatus } = useLeads();
-  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<'view' | 'create' | 'edit'>('view');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTeam, setSelectedTeam] = useState('all');
   const [draggedLead, setDraggedLead] = useState<Lead | null>(null);
 
+  useEffect(() => {
+    dispatch(fetchLeads());
+  }, [dispatch]);
+
   const statuses: LeadStatus[] = ['new', 'qualified', 'proposition', 'won'];
- 
+
   const filteredLeads = leads.filter(lead => {
     const searchLower = searchQuery.toLowerCase();
     const matchesSearch =
@@ -42,21 +46,58 @@ export const Pipeline = () => {
     return matchesSearch && matchesTeam;
   });
 
+
+  const normalizeStatus = (value?: string) =>
+    value?.trim().toLowerCase();
+
   const getFilteredLeadsByStatus = (status: LeadStatus) => {
-    return filteredLeads.filter(lead => lead.status === status);
+    const normalizedStatus = normalizeStatus(status);
+
+    return filteredLeads.filter((lead) => {
+      return normalizeStatus(lead.status) === normalizedStatus;
+    });
   };
 
+  const leadsByStatus = useMemo(() => {
+    const map: Record<LeadStatus, Lead[]> = {
+      new: [],
+      qualified: [],
+      proposition: [],
+      won: [],
+    };
+
+    filteredLeads.forEach((lead) => {
+      const status = normalizeStatus(lead.status) as LeadStatus;
+      if (map[status]) {
+        map[status].push(lead);
+      }
+    });
+
+    return map;
+  }, [filteredLeads]);
+
+  useEffect(() => {
+    console.table(leads.map(l => ({ id: l.id, status: l.status })));
+  }, [leads]);
+
+  const selectedLead = useMemo(() => {
+    if (!selectedLeadId) return null;
+    return leads.find((lead) => lead.id === selectedLeadId) || null;
+  }, [selectedLeadId, leads]);
+
   const handleLeadClick = (lead: Lead) => {
-    setSelectedLead(lead);
+    setSelectedLeadId(lead.id);
     setDialogMode('view');
     setDialogOpen(true);
   };
 
+
   const handleAddLead = () => {
-    setSelectedLead(null);
+    setSelectedLeadId(null);
     setDialogMode('create');
     setDialogOpen(true);
   };
+
 
   const handleDragStart = (e: React.DragEvent, lead: Lead) => {
     setDraggedLead(lead);
@@ -65,7 +106,7 @@ export const Pipeline = () => {
 
   const handleDrop = (status: LeadStatus) => {
     if (draggedLead && draggedLead.status !== status) {
-      updateLeadStatus(draggedLead.id, status);
+      dispatch(updateLeadStatusAction({ id: draggedLead.id, status }));
     }
     setDraggedLead(null);
   };
@@ -80,27 +121,27 @@ export const Pipeline = () => {
     }).format(value);
   };
 
-  // if (isLoading) {
-  //   return (
-  //     <div className="p-8 h-screen flex items-center justify-center">
-  //       <div className="text-center">
-  //         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-  //         <p className="text-muted-foreground">Loading leads...</p>
-  //       </div>
-  //     </div>
-  //   );
-  // }
+  if (isLoading) {
+    return (
+      <div className="p-8 h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading leads...</p>
+        </div>
+      </div>
+    );
+  }
 
-  // if (error) {
-  //   return (
-  //     <div className="p-8 h-screen flex items-center justify-center">
-  //       <div className="text-center">
-  //         <p className="text-destructive mb-2">Error loading leads</p>
-  //         <p className="text-muted-foreground text-sm">{error}</p>
-  //       </div>
-  //     </div>
-  //   );
-  // }
+  if (error) {
+    return (
+      <div className="p-8 h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-destructive mb-2">Error loading leads</p>
+          <p className="text-muted-foreground text-sm">{error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-2 h-screen flex flex-col">
@@ -119,8 +160,6 @@ export const Pipeline = () => {
           <div className='flex justify-between gap-2'>
             <QuickAddLead />
 
-
-
             <Select value={selectedTeam} onValueChange={setSelectedTeam}>
               <SelectTrigger className="w-44">
                 <Users className="w-4 h-4 mr-2" />
@@ -131,10 +170,11 @@ export const Pipeline = () => {
                 <SelectItem value="gabrielle">Gabrielle</SelectItem>
                 <SelectItem value="ori">Ori</SelectItem>
                 <SelectItem value="dafna">Dafna</SelectItem>
+                <SelectItem value="tarunUpadhyay">Tarun Upadhyay</SelectItem>
+                <SelectItem value="alishaKhan">Alisha Khan</SelectItem>
               </SelectContent>
             </Select>
           </div>
-
 
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -145,7 +185,6 @@ export const Pipeline = () => {
               className="pl-10 w-64"
             />
           </div>
-
         </div>
       </div>
 
@@ -156,7 +195,7 @@ export const Pipeline = () => {
             <PipelineColumn
               key={status}
               status={status}
-              leads={getFilteredLeadsByStatus(status)}
+              leads={leadsByStatus[status]}
               onLeadClick={handleLeadClick}
               onAddLead={status === 'new' ? handleAddLead : undefined}
               onDragStart={handleDragStart}
