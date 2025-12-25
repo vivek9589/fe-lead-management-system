@@ -1,4 +1,4 @@
-import type { Lead } from "../types/lead";
+import type { CreateLeadPayload, Lead } from "../types/lead";
 import { api } from './api';
 
 export const leadService = {
@@ -47,4 +47,32 @@ export const leadService = {
       }
     }
   },
+
+  async createLead(payload: CreateLeadPayload): Promise<Lead> {
+    try {
+      const response = await api.post('/lead/create', payload, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
+      );
+
+      if (response.status !== 200 && response.status !== 201) {
+        throw new Error(`Failed to create lead: ${response.statusText}`);
+      }
+
+      return response.data.data;
+    } catch (error: any) {
+      console.error(
+        'Error creating lead:',
+        error.response?.data || error.message
+      );
+
+      throw new Error(
+        error.response?.data?.message ||
+        error.message ||
+        'Failed to create lead'
+      );
+    }
+  }
 };
