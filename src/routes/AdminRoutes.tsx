@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AdminLayout } from '../layouts/AdminLayout/AdminLayout';
 import { AdminDashboard } from '../pages/admin/Dashboard/AdminDashboard';

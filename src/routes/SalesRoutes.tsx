@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { SalesLayout } from '../layouts/SalesLayout/SalesLayout';
 import { SalesDashboard } from '../pages/admin/Dashboard';

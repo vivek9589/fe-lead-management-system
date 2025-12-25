@@ -78,7 +78,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                 className="w-3 h-3 rounded-full flex-shrink-0"
                 style={{ backgroundColor: item.color }}
               ></div>
-              <span className="text-sm text-gray-700 truncate">{item.source}</span>
+              <span className="text-xs text-gray-700 truncate">{item.source}</span>
             </div>
           ))}
         </div>

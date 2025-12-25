@@ -55,14 +55,12 @@ export const SalesDashboard: React.FC = () => {
               centerSubtext="leads"
             />
           </div>
-
           <div className="min-h-[400px]">
             <BarChart
               title="# Of Converted Leads by Lead Owner"
               data={CONVERTED_LEADS_BY_OWNER}
             />
           </div>
-
           <div className="min-h-[400px]">
             <DonutChart
               title="# Of Converted Leads by Lead Source"
