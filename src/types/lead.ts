@@ -32,3 +32,15 @@ export interface DashboardStats {
   conversionRate: number;
   totalRevenue: number;
 }
+
+export interface CreateLeadPayload {
+  company: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  opportunityName: string;
+  value: number;
+  status: string;
+  source: string;
+  owner: string;
+}
