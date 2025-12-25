@@ -27,20 +27,20 @@ export const AddressInfo: React.FC<AddressInfoProps> = ({ profile, onUpdate }) =
             label="Street Address"
             value={formData.street}
             onChange={(e) => setFormData({ ...formData, street: e.target.value })}
-            disabled={!isEditing}
+            
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Input
               label="City"
               value={formData.city}
               onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-              disabled={!isEditing}
+           
             />
             <Input
               label="State"
               value={formData.state}
               onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-              disabled={!isEditing}
+           
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -48,13 +48,13 @@ export const AddressInfo: React.FC<AddressInfoProps> = ({ profile, onUpdate }) =
               label="ZIP Code"
               value={formData.zipCode}
               onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
-              disabled={!isEditing}
+              
             />
             <Input
               label="Country"
               value={formData.country}
               onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-              disabled={!isEditing}
+              
             />
           </div>
         </div>

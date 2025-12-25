@@ -33,13 +33,11 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             label="First Name"
             value={formData.firstName}
             onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-            disabled={!isEditing}
           />
           <Input
             label="Last Name"
             value={formData.lastName}
             onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-            disabled={!isEditing}
           />
           <Input
             label="Email"
@@ -52,7 +50,6 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             label="Phone"
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            disabled={!isEditing}
           />
         </div>
 
@@ -61,7 +58,6 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
           <textarea
             value={formData.bio}
             onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-            disabled={!isEditing}
             rows={4}
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all resize-none"
           />

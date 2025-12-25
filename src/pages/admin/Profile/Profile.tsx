@@ -1,73 +1,129 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { User, MapPin, Briefcase, Globe, Loader2 } from 'lucide-react';
 import { ProfileHeader } from './ProfileHeader';
 import { PersonalInfo } from './PersonalInfo';
 import { AddressInfo } from './AddressInfo';
-import { SecuritySettings } from './SecuritySettings';
+import { CompanyInfo } from './CompanyInfo';
+import { SocialLinks } from './SocialLinks';
+import { profileService } from '../../../services/profileService';
+import { toast } from 'sonner';
 import type { AdminProfile } from '../../../types/profile';
 
-// Mock data
-const mockProfile: AdminProfile = {
-  id: '1',
-  firstName: 'John',
-  lastName: 'Doe',
-  email: 'john.doe@leadmanage.in',
-  phone: '+1 (555) 123-4567',
-  role: 'Admin',
-  department: 'Sales',
-  bio: 'Experienced sales leader with 10+ years in B2B software sales. Passionate about building high-performing teams and driving revenue growth.',
-  address: {
-    street: '123 Business Avenue',
-    city: 'San Francisco',
-    state: 'CA',
-    zipCode: '94105',
-    country: 'United States',
-  },
-  company: {
-    name: 'Lead Management Inc',
-    position: 'Sales Director',
-    joinedDate: '2020-01-15',
-  },
-  social: {
-    linkedin: 'https://linkedin.com/in/johndoe',
-    twitter: 'https://twitter.com/johndoe',
-    website: 'https://johndoe.com',
-  },
-  settings: {
-    emailNotifications: true,
-    smsNotifications: false,
-    marketingEmails: true,
-    twoFactorAuth: true,
-  },
-  stats: {
-    totalLeads: 245,
-    convertedLeads: 98,
-    activeTasks: 12,
-    completedTasks: 156,
-  },
-};
 
 export const Profile: React.FC = () => {
-  const [profile, setProfile] = useState<AdminProfile>(mockProfile);
-  const [activeTab, setActiveTab] = useState<'personal' | 'address' | 'security'>('personal');
+  const [profile, setProfile] = useState<AdminProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<'personal' | 'address' | 'company' | 'social'>('personal');
 
-  const handleUpdateProfile = (data: Partial<AdminProfile>) => {
-    setProfile((prev) => ({ ...prev, ...data }));
-    console.log('Profile updated:', data);
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
+
+  const fetchUserProfile = async () => {
+    setIsLoading(true);
+    try {
+      // Get user ID from localStorage or auth context
+      const userId = localStorage.getItem('userId') || '44'; // Default to 44 for testing
+      const response = await profileService.getUserDetails(userId);
+
+      if (response.success && response.data) {
+        const apiData = response.data;
+        
+        
+        const transformedProfile: AdminProfile = {
+          id: apiData.id,
+          firstName: apiData.firstName,
+          lastName: apiData.lastName,
+          email: apiData.email,
+          phone: apiData.phone,
+          role: apiData.role === 'ADMIN' ? 'Administrator' : 'Sales User',
+          department: apiData.department || 'Not specified',
+          bio: apiData.bio || '',
+          avatar: apiData.avatar,
+          address: apiData.address || {
+            street: '',
+            city: '',
+            state: '',
+            zipCode: '',
+            country: '',
+          },
+          company: apiData.company || {
+            name: '',
+            position: '',
+            joinedDate: '',
+          },
+          social: apiData.social || {
+            linkedin: '',
+            twitter: '',
+            website: '',
+          },
+          isActive: apiData.isActive,
+          createdAt: apiData.createdAt,
+        };
+
+        setProfile(transformedProfile);
+      }
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      toast.error('Failed to load profile');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleUpdateProfile = async (data: Partial<AdminProfile>) => {
+    try {
+      const userId = profile?.id || '44';
+      await profileService.updateUserProfile(userId, data);
+      
+      setProfile((prev) => prev ? { ...prev, ...data } : null);
+      toast.success('Profile updated successfully');
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      toast.error('Failed to update profile');
+    }
   };
 
   const handleUploadPhoto = () => {
-    console.log('Upload photo clicked');
-    // Implement photo upload logic
+    toast.info('Photo upload feature coming soon');
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin text-indigo-600 mx-auto mb-4" />
+          <p className="text-gray-600">Loading profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <p className="text-gray-600">Failed to load profile</p>
+          <button
+            onClick={fetchUserProfile}
+            className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="p-2 bg-gray-50 min-h-screen">
-      <div className="max-w-5xl mx-auto space-y-6">
-       
+    
+  <div className="p-6 bg-gray-50 min-h-screen">
+      <div className="max-w-6xl mx-auto space-y-6">
         <div>
+          
           <h1 className="text-3xl font-bold text-gray-900">Profile Settings</h1>
           <p className="text-gray-600 mt-1">Manage your account settings and preferences</p>
-        </div>
+        </div> 
 
         <ProfileHeader profile={profile} onUploadPhoto={handleUploadPhoto} />
 
@@ -76,33 +132,47 @@ export const Profile: React.FC = () => {
             <nav className="flex space-x-8 px-6" aria-label="Tabs">
               <button
                 onClick={() => setActiveTab('personal')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors flex items-center gap-2 ${
                   activeTab === 'personal'
                     ? 'border-indigo-600 text-indigo-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
+                <User size={16} />
                 Personal Info
               </button>
               <button
                 onClick={() => setActiveTab('address')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors flex items-center gap-2 ${
                   activeTab === 'address'
                     ? 'border-indigo-600 text-indigo-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
+                <MapPin size={16} />
                 Address
               </button>
               <button
-                onClick={() => setActiveTab('security')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
-                  activeTab === 'security'
+                onClick={() => setActiveTab('company')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors flex items-center gap-2 ${
+                  activeTab === 'company'
                     ? 'border-indigo-600 text-indigo-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
-                Security
+                <Briefcase size={16} />
+                Company
+              </button>
+              <button
+                onClick={() => setActiveTab('social')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors flex items-center gap-2 ${
+                  activeTab === 'social'
+                    ? 'border-indigo-600 text-indigo-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <Globe size={16} />
+                Social Links
               </button>
             </nav>
           </div>
@@ -114,8 +184,11 @@ export const Profile: React.FC = () => {
             {activeTab === 'address' && (
               <AddressInfo profile={profile} onUpdate={handleUpdateProfile} />
             )}
-            {activeTab === 'security' && (
-              <SecuritySettings profile={profile} onUpdate={handleUpdateProfile} />
+            {activeTab === 'company' && (
+              <CompanyInfo profile={profile} onUpdate={handleUpdateProfile} />
+            )}
+            {activeTab === 'social' && (
+              <SocialLinks profile={profile} onUpdate={handleUpdateProfile} />
             )}
           </div>
         </div>
