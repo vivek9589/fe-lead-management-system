@@ -43,30 +43,30 @@ export const AdminDashboard: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
        
           <div className="min-h-[400px]">
-            <BarChart title="# Of Leads by Lead Owner" data={LEADS_BY_OWNER} />
+            <BarChart title="% Of Leads by Lead Owner" data={LEADS_BY_OWNER} />
           </div>
 
           <div className="min-h-[400px]">
             <DonutChart
-              title="# Of Leads by Lead Source"
+              title="% Of Leads by Lead Source"
               data={LEADS_BY_SOURCE}
-              centerText={`${LEAD_STATS.totalLeads} # of`}
+              centerText={`${LEAD_STATS.totalLeads} % of`}
               centerSubtext="leads"
             />
           </div>
 
           <div className="min-h-[400px]">
             <BarChart
-              title="# Of Converted Leads by Lead Owner"
+              title="% Of Converted Leads by Lead Owner"
               data={CONVERTED_LEADS_BY_OWNER}
             />
           </div>
 
           <div className="min-h-[400px]">
             <DonutChart
-              title="# Of Converted Leads by Lead Source"
+              title="% Of Converted Leads by Lead Source"
               data={CONVERTED_LEADS_BY_SOURCE}
-              centerText={`${LEAD_STATS.convertedLeads} # of`}
+              centerText={`${LEAD_STATS.convertedLeads} % of`}
               centerSubtext="converted leads"
             />
           </div>

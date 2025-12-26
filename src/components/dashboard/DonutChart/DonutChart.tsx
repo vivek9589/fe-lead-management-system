@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 interface DonutChartProps {
   title: string;
@@ -13,6 +13,9 @@ export const DonutChart: React.FC<DonutChartProps> = ({
   centerText, 
   centerSubtext 
 }) => {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
+
   const total = data.reduce((sum, item) => sum + item.count, 0);
 
   const createArc = (startAngle: number, endAngle: number) => {
@@ -33,7 +36,21 @@ export const DonutChart: React.FC<DonutChartProps> = ({
     };
   };
 
-  // Calculate angles for each segment
+  const handleMouseEnter = (index: number) => {
+    setHoveredIndex(index);
+  };
+
+  const handleMouseMove = (event: React.MouseEvent<SVGPathElement>) => {
+    setTooltipPosition({
+      x: event.clientX,
+      y: event.clientY
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredIndex(null);
+  };
+
   const segments = data.map((item, index) => {
     const percentage = (item.count / total) * 360;
     const startAngle = data.slice(0, index).reduce((sum, d) => sum + (d.count / total) * 360, 0);
@@ -43,46 +60,65 @@ export const DonutChart: React.FC<DonutChartProps> = ({
       ...item,
       startAngle,
       endAngle,
+      percentage: ((item.count / total) * 100).toFixed(1)
     };
   });
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full flex flex-col">
-      <h3 className="text-base font-semibold text-gray-900 mb-6">{title}</h3>
-      
-      <div className="flex-1 flex items-center justify-center min-h-0 mb-6">
-        <div className="relative w-64 h-64">
-          <svg viewBox="0 0 200 200" className="w-full h-full transform -rotate-90">
-            {segments.map((segment, index) => (
-              <path
-                key={index}
-                d={createArc(segment.startAngle, segment.endAngle)}
-                fill={segment.color}
-                className="transition-opacity hover:opacity-80 cursor-pointer"
-              />
+    <div className="relative">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full flex flex-col">
+        <h3 className="text-base font-semibold text-gray-900 mb-6">{title}</h3>
+        
+        <div className="flex-1 flex items-center justify-center min-h-0 mb-6">
+          <div className="relative w-64 h-64">
+            <svg viewBox="0 0 200 200" className="w-full h-full transform -rotate-90">
+              {segments.map((segment, index) => (
+                <path
+                  key={index}
+                  d={createArc(segment.startAngle, segment.endAngle)}
+                  fill={segment.color}
+                  className="transition-opacity hover:opacity-80 cursor-pointer"
+                  onMouseEnter={() => handleMouseEnter(index)}
+                  onMouseMove={handleMouseMove}
+                  onMouseLeave={handleMouseLeave}
+                />
+              ))}
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <p className="text-xl font-bold text-gray-900 leading-tight">{centerText}</p>
+              <p className="text-xs text-gray-500 mt-1">{centerSubtext}</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className="border-t border-gray-200 pt-4">
+          <p className="text-sm font-semibold text-gray-700 mb-3">Stage</p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+            {data.map((item, index) => (
+              <div key={index} className="flex items-center gap-2.5">
+                <div
+                  className="w-3 h-3 rounded-full flex-shrink-0"
+                  style={{ backgroundColor: item.color }}
+                ></div>
+                <span className="text-xs text-gray-700 truncate">{item.source}</span>
+              </div>
             ))}
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <p className="text-3xl font-bold text-gray-900 leading-tight">{centerText}</p>
-            <p className="text-sm text-gray-500 mt-1">{centerSubtext}</p>
           </div>
         </div>
       </div>
-      
-      <div className="border-t border-gray-200 pt-4">
-        <p className="text-sm font-semibold text-gray-700 mb-3">Stage</p>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-          {data.map((item, index) => (
-            <div key={index} className="flex items-center gap-2.5">
-              <div
-                className="w-3 h-3 rounded-full flex-shrink-0"
-                style={{ backgroundColor: item.color }}
-              ></div>
-              <span className="text-xs text-gray-700 truncate">{item.source}</span>
-            </div>
-          ))}
+
+      {hoveredIndex !== null && (
+        <div 
+        className="fixed bg-gray-600 text-white px-2 py-1 rounded shadow-lg whitespace-nowrap z-50 pointer-events-none"
+        style={{
+            left: `${tooltipPosition.x + 15}px`,
+            top: `${tooltipPosition.y - 10}px`,
+          }}
+        >
+          <div className="text-[8px] font-semibold">{segments[hoveredIndex].source}</div>
+          <div className="text-[8px] text-gray-300">{segments[hoveredIndex].count} leads ({segments[hoveredIndex].percentage}%)</div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
