@@ -1,7 +1,5 @@
-
 import React from 'react';
-import { Camera, Mail, Phone, MapPin } from 'lucide-react';
-import { Badge } from '../../../components/common/Badge';
+import { Camera, Mail, Phone, Briefcase, Calendar, MapPin } from 'lucide-react';
 import type { AdminProfile } from '../../../types/profile';
 
 interface ProfileHeaderProps {
@@ -10,90 +8,171 @@ interface ProfileHeaderProps {
 }
 
 export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadPhoto }) => {
+  const getInitials = () => {
+    return `${profile.firstName[0]}${profile.lastName[0]}`.toUpperCase();
+  };
+
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  };
+
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
- 
-      <div className="relative bg-gradient-to-r from-indigo-600 to-blue-500 px-8 py-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-         
-          <div className="flex items-center gap-6">
-          
-            <div className="relative flex-shrink-0">
-              <div className="w-32 h-32 rounded-full bg-indigo-100 flex items-center justify-center text-5xl font-bold text-indigo-600 border-4 border-white shadow-lg">
-                {profile.avatar ? (
-                  <img 
-                    src={profile.avatar} 
-                    alt={`${profile.firstName} ${profile.lastName}`}
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                ) : (
-                  <span>
-                    {profile.firstName.charAt(0)}{profile.lastName.charAt(0)}
+  
+      <div className="h-32 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+
+      <div className="px-6 pb-6">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between -mt-16">
+          {/* Avatar */}
+          <div className="flex items-end gap-4">
+            <div className="relative">
+              {profile.avatar && profile.avatar !== '' ? (
+                <img
+                  src={profile.avatar}
+                  alt={`${profile.firstName} ${profile.lastName}`}
+                  className="w-32 h-32 rounded-xl border-4 border-white shadow-lg object-cover"
+                  onError={(e) => {
+                    // Fallback to initials if image fails to load
+                    e.currentTarget.style.display = 'none';
+                    const parent = e.currentTarget.parentElement;
+                    if (parent) {
+                      const fallback = parent.querySelector('.avatar-fallback');
+                      if (fallback) {
+                        (fallback as HTMLElement).style.display = 'flex';
+                      }
+                    }
+                  }}
+                />
+              ) : null}
+              
+              <div 
+                className={`avatar-fallback w-32 h-32 rounded-xl border-4 border-white shadow-lg bg-indigo-600 items-center justify-center ${
+                  profile.avatar && profile.avatar !== '' ? 'hidden' : 'flex'
+                }`}
+              >
+                <span className="text-4xl font-bold text-white">{getInitials()}</span>
+              </div>
+              
+              <button
+                onClick={onUploadPhoto}
+                className="absolute bottom-2 right-2 p-2 bg-white rounded-lg shadow-lg hover:bg-gray-50 transition-colors"
+              >
+                <Camera size={16} className="text-gray-700" />
+              </button>
+            </div>
+
+            <div className="mb-2">
+              <h2 className="text-2xl font-bold text-gray-900">
+                {profile.firstName} {profile.lastName}
+              </h2>
+              <div className="flex items-center gap-2 mt-1">
+                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  profile.role === 'Administrator' 
+                    ? 'bg-indigo-100 text-indigo-700' 
+                    : 'bg-blue-100 text-blue-700'
+                }`}>
+                  {profile.role}
+                </span>
+                {profile.isActive && (
+                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                    Active
                   </span>
                 )}
               </div>
-              <button
-                onClick={onUploadPhoto}
-                className="absolute bottom-0 right-0 bg-indigo-700 text-white p-3 rounded-full hover:bg-indigo-800 transition-colors shadow-lg"
-              >
-                <Camera size={20} />
-              </button>
             </div>
-            <div>
-              <h1 className="text-4xl font-bold text-white mb-2">
-                {profile.firstName} {profile.lastName}
-              </h1>
-              <p className="text-indigo-100 text-xl">{profile.company.position}</p>
-            </div>
-          </div>
-
-          <div className="mt-4 sm:mt-0">
-            <Badge variant="primary">{profile.role}</Badge>
-          </div>
-        </div>
-      </div>
-
-      <div className="px-8 pt-6 pb-4">
-       
-        <div className="flex flex-wrap gap-6 text-sm text-gray-600 mb-4">
-          <div className="flex items-center gap-2">
-            <Mail size={18} className="text-gray-400" />
-            <span>{profile.email}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Phone size={18} className="text-gray-400" />
-            <span>{profile.phone}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin size={18} className="text-gray-400" />
-            <span>{profile.address.city}, {profile.address.state}</span>
           </div>
         </div>
 
-        
-        {profile.bio && (
-          <p className="text-gray-700 leading-relaxed">{profile.bio}</p>
+        {/* Bio */}
+        {profile.bio && profile.bio.trim() !== '' && (
+          <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+            <p className="text-gray-700 text-sm leading-relaxed">{profile.bio}</p>
+          </div>
         )}
-      </div>
 
-      <div className="border-t border-gray-200">
-        <div className="grid grid-cols-2 sm:grid-cols-4">
-          <div className="text-center py-6 border-r border-gray-200">
-            <p className="text-4xl font-bold text-indigo-600">{profile.stats.totalLeads}</p>
-            <p className="text-sm text-gray-600 mt-2">Total Leads</p>
+        {/* Info Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+          {/* Email */}
+          <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+            <div className="p-2 bg-indigo-100 rounded-lg">
+              <Mail size={18} className="text-indigo-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-gray-500 font-medium">Email</p>
+              <p className="text-sm text-gray-900 truncate">{profile.email}</p>
+            </div>
           </div>
-          <div className="text-center py-6 border-r border-gray-200">
-            <p className="text-4xl font-bold text-green-600">{profile.stats.convertedLeads}</p>
-            <p className="text-sm text-gray-600 mt-2">Converted</p>
+
+          {/* Phone */}
+          <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+            <div className="p-2 bg-green-100 rounded-lg">
+              <Phone size={18} className="text-green-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-gray-500 font-medium">Phone</p>
+              <p className="text-sm text-gray-900 truncate">{profile.phone}</p>
+            </div>
           </div>
-          <div className="text-center py-6 border-r border-gray-200">
-            <p className="text-4xl font-bold text-blue-600">{profile.stats.activeTasks}</p>
-            <p className="text-sm text-gray-600 mt-2">Active Tasks</p>
-          </div>
-          <div className="text-center py-6">
-            <p className="text-4xl font-bold text-gray-600">{profile.stats.completedTasks}</p>
-            <p className="text-sm text-gray-600 mt-2">Completed</p>
-          </div>
+
+          {/* Department */}
+          {profile.department && (
+            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <Briefcase size={18} className="text-purple-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-gray-500 font-medium">Department</p>
+                <p className="text-sm text-gray-900 truncate">{profile.department}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Position */}
+          {profile.company?.position && (
+            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+              <div className="p-2 bg-orange-100 rounded-lg">
+                <Briefcase size={18} className="text-orange-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-gray-500 font-medium">Position</p>
+                <p className="text-sm text-gray-900 truncate">{profile.company.position}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Location */}
+          {profile.address?.city && (
+            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+              <div className="p-2 bg-red-100 rounded-lg">
+                <MapPin size={18} className="text-red-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-gray-500 font-medium">Location</p>
+                <p className="text-sm text-gray-900 truncate">
+                  {profile.address.city}{profile.address.country ? `, ${profile.address.country}` : ''}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Joined Date */}
+          {profile.createdAt && (
+            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <Calendar size={18} className="text-blue-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-gray-500 font-medium">Member Since</p>
+                <p className="text-sm text-gray-900 truncate">{formatDate(profile.createdAt)}</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

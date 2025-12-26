@@ -1,16 +1,55 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { MoreVertical, Pencil, Trash2, X } from 'lucide-react';
 import type { User } from '../../../types';
 import { COLORS } from '../../../constants/color';
 
 interface ManageUsersTableProps {
   users: User[];
   onBack: () => void;
+  onEdit?: (user: User) => void;
+  onDelete?: (userId: string) => void;
 }
 
 export const UsersList: React.FC<ManageUsersTableProps> = ({
   users,
   onBack,
+  onEdit,
+  onDelete,
 }) => {
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+
+  const toggleMenu = (userId: string) => {
+    setOpenMenuId(openMenuId === userId ? null : userId);
+  };
+
+  const handleEdit = (user: User) => {
+    setOpenMenuId(null);
+    if (onEdit) {
+      onEdit(user);
+    } else {
+      console.log('Edit user:', user);
+    }
+  };
+
+  const handleDeleteClick = (userId: string) => {
+    setOpenMenuId(null);
+    setDeleteConfirmId(userId);
+  };
+
+  const handleDeleteConfirm = (userId: string) => {
+    if (onDelete) {
+      onDelete(userId);
+    } else {
+      console.log('Delete user:', userId);
+    }
+    setDeleteConfirmId(null);
+  };
+
+  const handleDeleteCancel = () => {
+    setDeleteConfirmId(null);
+  };
+
   return (
     <div className="p-2 bg-gray-50 min-h-screen">
       <div className="-mx-6 -mt-6 px-6 py-3 mb-6">
@@ -37,7 +76,7 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
               <th className="px-4 py-3 text-left text-sm font-semibold">Email</th>
               <th className="px-4 py-3 text-left text-sm font-semibold">Role</th>
               <th className="px-4 py-3 text-left text-sm font-semibold">Status</th>
-              <th className="px-4 py-3 w-10"></th>
+              <th className="px-4 py-3 text-center text-sm font-semibold">Actions</th>
             </tr>
           </thead>
 
@@ -84,10 +123,42 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
                     </span>
                   </td>
 
-                  <td className="px-4 py-3 text-right">
-                    <button className="text-gray-400 hover:text-gray-600 p-1">
-                      ⋮
+                  <td className="px-4 py-3 text-center relative">
+                    <button 
+                      onClick={() => toggleMenu(user.id)}
+                      className="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-100 transition-colors"
+                    >
+                      <MoreVertical size={18} />
                     </button>
+
+                    {/* Dropdown Menu */}
+                    {openMenuId === user.id && (
+                      <>
+                        {/* Backdrop */}
+                        <div 
+                          className="fixed inset-0 z-10" 
+                          onClick={() => setOpenMenuId(null)}
+                        />
+                        
+                        {/* Menu */}
+                        <div className="absolute right-0 mt-1 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20">
+                          <button
+                            onClick={() => handleEdit(user)}
+                            className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                          >
+                            <Pencil size={14} />
+                            Edit User
+                          </button>
+                          <button
+                            onClick={() => handleDeleteClick(user.id)}
+                            className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                          >
+                            <Trash2 size={14} />
+                            Delete User
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))
@@ -95,6 +166,48 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
           </tbody>
         </table>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteConfirmId && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <div className="flex items-start gap-3 mb-4">
+              <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <Trash2 size={20} className="text-red-600" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                  Delete User
+                </h3>
+                <p className="text-sm text-gray-600">
+                  Are you sure you want to delete this user? This action cannot be undone.
+                </p>
+              </div>
+              <button
+                onClick={handleDeleteCancel}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={handleDeleteCancel}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => handleDeleteConfirm(deleteConfirmId)}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

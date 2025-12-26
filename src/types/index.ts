@@ -40,3 +40,10 @@ export interface InviteUserResponse {
   message: string;
   user?: User;
 }
+
+export interface EditUserFormData {
+  name: string;
+  email: string;
+  role: 'Administrator' | 'Sales User';
+  isActive: boolean;
+};

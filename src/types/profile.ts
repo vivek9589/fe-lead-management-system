@@ -8,6 +8,8 @@ export interface AdminProfile {
   department: string;
   avatar?: string;
   bio?: string;
+  isActive?: string;
+  createdAt?:string;
   address: {
     street: string;
     city: string;
@@ -25,16 +27,6 @@ export interface AdminProfile {
     twitter?: string;
     website?: string;
   };
-  settings: {
-    emailNotifications: boolean;
-    smsNotifications: boolean;
-    marketingEmails: boolean;
-    twoFactorAuth: boolean;
-  };
-  stats: {
-    totalLeads: number;
-    convertedLeads: number;
-    activeTasks: number;
-    completedTasks: number;
-  };
+  
+  
 }

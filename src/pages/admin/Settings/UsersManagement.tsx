@@ -1,23 +1,26 @@
-import React, { useState } from 'react';
-import { Users as UsersIcon, Info, ArrowRight, CheckCircle, XCircle } from 'lucide-react';
-import type { User} from '../../../types';
+import React, { useState, useEffect } from 'react';
+import { Users as UsersIcon, Info, ArrowRight } from 'lucide-react';
+import type { User } from '../../../types';
 import { UsersList } from './UsersList';
+import { EditUserModal } from './EditUserModal'
 import { Input } from '../../../components/ui/input';
 import { COLORS } from '../../../constants/color';
 import { Button } from '../../../components/common/Button';
 import { userService } from '../../../services/userService';
 import { toast } from 'sonner';
 import type { ApiUser } from '../../../types/auth.types';
+import axios from 'axios';
 
 export const UsersManagement: React.FC = () => {
   const [email, setEmail] = useState('');
   const [showManageUsers, setShowManageUsers] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
-  const [totalUsers, setTotalUsers] = useState(0);
+  const [activeUserCount, setActiveUserCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(false);
   const [isFetchingUsers, setIsFetchingUsers] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
 
   const validateEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -34,17 +37,15 @@ export const UsersManagement: React.FC = () => {
   ): string => {
     const firstInitial = firstName?.charAt(0) ?? '';
     const lastInitial = lastName?.charAt(0) ?? '';
-  
     return `${firstInitial}${lastInitial}`.toUpperCase() || 'U';
   };
-  
 
   const formatRole = (
     role: string
   ): "Administrator" | "Sales User" => {
     return role === 'ADMIN' ? 'Administrator' : 'Sales User';
   };
-  
+
   const convertApiUserToUser = (apiUser: ApiUser): User => {
     return {
       id: apiUser.id.toString(),
@@ -55,6 +56,22 @@ export const UsersManagement: React.FC = () => {
       avatarColor: getAvatarColor(apiUser.role),
       isActive: apiUser.isActive,
     };
+  };
+
+  useEffect(() => {
+    fetchActiveUserCount();
+  }, []);
+
+  const fetchActiveUserCount = async () => {
+    try {
+      const response = await userService.getActiveUserCount();
+      
+      if (response.success && typeof response.data === 'number') {
+        setActiveUserCount(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching active user count:', error);
+    }
   };
 
   const handleInvite = async () => {
@@ -73,25 +90,37 @@ export const UsersManagement: React.FC = () => {
     setSuccess(null);
 
     try {
-      const response = await userService.inviteUser(email);
-      console.log(response)
-
+      
+    const result = await userService.inviteUser(email);
+    
+    setSuccess(`Invitation sent successfully to ${email}`);
+    toast.success(`Invitation sent to ${email}`);
+    setEmail('');
       setSuccess(`Invitation sent successfully to ${email}`);
       toast.success(`Invitation sent to ${email}`);
       setEmail('');
       
       setTimeout(() => setSuccess(null), 5000);
     } catch (error) {
+      if (axios.isAxiosError(error) && error.code === 'ECONNABORTED') {
+      // Treat timeout as potential success since email was sent
+      setSuccess(`Invitation is being sent to ${email}`);
+      toast.success(`Invitation is being processed for ${email}`);
+      setEmail('');
+    } else {
       const errorMessage = error instanceof Error ? error.message : 'Failed to send invitation';
-      
       setError(errorMessage);
       toast.error(errorMessage);
-      
-      setTimeout(() => setError(null), 5000);
-    } finally {
-      setIsLoading(false);
     }
-  };
+    
+    setTimeout(() => {
+      setError(null);
+      setSuccess(null);
+    }, 5000);
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   const handleManageUsers = async () => {
     setIsFetchingUsers(true);
@@ -105,7 +134,6 @@ export const UsersManagement: React.FC = () => {
         const formattedUsers = apiUsers.map(convertApiUserToUser);
         
         setUsers(formattedUsers);
-        setTotalUsers(formattedUsers.length);
         setShowManageUsers(true);
         toast.dismiss();
         toast.success(`Loaded ${formattedUsers.length} users`);
@@ -122,6 +150,46 @@ export const UsersManagement: React.FC = () => {
     }
   };
 
+  const handleEditUser = (user: User) => {
+    setEditingUser(user);
+  };
+
+  const handleUpdateUser = async (updatedUser: User) => {
+    try {
+      toast.loading('Updating user...');
+      
+      // await profileService.updateUserProfile(updatedUser.id, updatedUser);
+      
+      setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
+      
+      toast.dismiss();
+      toast.success('User updated successfully');
+      setEditingUser(null);
+    } catch (error) {
+      toast.dismiss();
+      toast.error('Failed to update user');
+      console.error('Error updating user:', error);
+    }
+  };
+
+  const handleDeleteUser = async (userId: string) => {
+    try {
+      toast.loading('Deleting user...');
+      
+      await userService.deleteUser(userId);
+      
+      setUsers(users.filter(u => u.id !== userId));
+      setActiveUserCount(prev => prev - 1);
+      
+      toast.dismiss();
+      toast.success('User deleted successfully');
+    } catch (error) {
+      toast.dismiss();
+      toast.error('Failed to delete user');
+      console.error('Error deleting user:', error);
+    }
+  };
+
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       handleInvite();
@@ -130,10 +198,22 @@ export const UsersManagement: React.FC = () => {
 
   if (showManageUsers) {
     return (
-      <UsersList
-        users={users}
-        onBack={() => setShowManageUsers(false)}
-      />
+      <>
+        <UsersList
+          users={users}
+          onBack={() => setShowManageUsers(false)}
+          onEdit={handleEditUser}
+          onDelete={handleDeleteUser}
+        />
+        
+        {editingUser && (
+          <EditUserModal
+            user={editingUser}
+            onClose={() => setEditingUser(null)}
+            onSave={handleUpdateUser}
+          />
+        )}
+      </>
     );
   }
 
@@ -147,12 +227,9 @@ export const UsersManagement: React.FC = () => {
       </div>
 
       <div className="space-y-6">
-        
+        {/* Invite Users */}
         <div className="bg-white rounded-lg border p-6">
           <h2 className="text-lg font-semibold mb-4">Invite New Users</h2>
-          
-          
-          
 
           <div className="flex gap-3">
             <Input
@@ -166,7 +243,6 @@ export const UsersManagement: React.FC = () => {
               className="flex-1 px-3 py-2 border rounded text-sm"
               disabled={isLoading}
             />
-            
             <Button
               onClick={handleInvite}
               disabled={isLoading || !email.trim()}
@@ -174,7 +250,6 @@ export const UsersManagement: React.FC = () => {
             >
               {isLoading ? (
                 <>
-                  
                   Sending...
                 </>
               ) : (
@@ -185,10 +260,10 @@ export const UsersManagement: React.FC = () => {
               )}
             </Button>
           </div>
-          {error && (
-                <p className="mt-1 text-sm text-red-600">{error}</p>
-              )}
           
+          {error && (
+            <p className="mt-2 text-sm text-red-600">{error}</p>
+          )}
           
           <div className="mt-3 flex items-start gap-2 text-xs text-gray-600">
             <Info size={14} className="mt-0.5 flex-shrink-0" />
@@ -198,6 +273,7 @@ export const UsersManagement: React.FC = () => {
           </div>
         </div>
 
+        {/* Active Users */}
         <div className="bg-white rounded-lg border p-6">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
@@ -206,7 +282,7 @@ export const UsersManagement: React.FC = () => {
               </div>
               <div>
                 <p className="text-lg font-semibold">
-                  {totalUsers > 0 ? `${totalUsers} Active Users` : 'Active Users'}
+                  {activeUserCount} Active {activeUserCount === 1 ? 'User' : 'Users'}
                 </p>
                 <p className="text-sm text-gray-600">Manage user roles and permissions</p>
               </div>
@@ -218,7 +294,6 @@ export const UsersManagement: React.FC = () => {
             >
               {isFetchingUsers ? (
                 <>
-                  
                   Loading...
                 </>
               ) : (

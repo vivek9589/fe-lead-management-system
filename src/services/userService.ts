@@ -32,7 +32,7 @@ export const userService = {
 
   deleteUser: async (userId: string) => {
     try {
-      const response = await api.delete(`/sales-user/${userId}`);
+      const response = await api.delete(`/sales-user/deleteBy/${userId}`);
       return response.data;
     } catch (error: unknown) {
       if (error instanceof Error) {
@@ -51,6 +51,17 @@ export const userService = {
         throw error;
       }
       throw new Error('Failed to update user role');
+    }
+  },
+  getActiveUserCount: async () => {
+    try {
+      const response = await api.get('/sales-user/active/count');
+      return response.data;
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error('Failed to fetch active user count');
     }
   },
 };
