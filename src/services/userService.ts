@@ -32,7 +32,7 @@ export const userService = {
 
   deleteUser: async (userId: string) => {
     try {
-      const response = await api.delete(`/sales-user/${userId}`);
+      const response = await api.delete(`/sales-user/deleteBy/${userId}`);
       return response.data;
     } catch (error: unknown) {
       if (error instanceof Error) {
