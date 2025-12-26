@@ -1,11 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
-
 interface User {
   email: string;
   role: 'ADMIN' | 'SALES_USER';
   permissions: string[];
+  id?: string | number; 
 }
 
 interface AuthState {
@@ -40,7 +40,7 @@ const authSlice = createSlice({
       state.user = action.payload.user;
       state.token = action.payload.token;
       state.error = null;
-      state.isInitialized = true; 
+      state.isInitialized = true;
     },
     loginFailure: (state, action: PayloadAction<string>) => {
       state.isLoading = false;
@@ -65,10 +65,10 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
       state.user = action.payload.user;
       state.token = action.payload.token;
-      state.isInitialized = true;
+      state.isInitialized = true; 
     },
     initializeAuth: (state) => {
-      state.isInitialized = true;
+      state.isInitialized = true; 
     },
   },
 });
@@ -85,5 +85,5 @@ export const {
 
 export const authReducer = authSlice.reducer;
 
-
+// Export types
 export type { User, AuthState };

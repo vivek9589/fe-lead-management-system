@@ -91,19 +91,14 @@ export const UsersManagement: React.FC = () => {
 
     try {
       
-    const result = await userService.inviteUser(email);
-    
+    await userService.inviteUser(email);
     setSuccess(`Invitation sent successfully to ${email}`);
     toast.success(`Invitation sent to ${email}`);
     setEmail('');
-      setSuccess(`Invitation sent successfully to ${email}`);
-      toast.success(`Invitation sent to ${email}`);
-      setEmail('');
       
       setTimeout(() => setSuccess(null), 5000);
     } catch (error) {
       if (axios.isAxiosError(error) && error.code === 'ECONNABORTED') {
-      // Treat timeout as potential success since email was sent
       setSuccess(`Invitation is being sent to ${email}`);
       toast.success(`Invitation is being processed for ${email}`);
       setEmail('');

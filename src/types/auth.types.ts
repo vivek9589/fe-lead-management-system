@@ -1,15 +1,17 @@
 export interface User {
-    id: string;
-    name?: string;
-    email: string;
-    role: string;
-    avatar?: string;
-    team?: string;
-    createdAt: string;
-    isActive?: boolean | null;
-    firstName?: string;
-    lastName?: string;
-  }
+  id: string;
+  name: string;
+  email?: string;
+  role?: 'Administrator' | 'Sales User';
+  status?: 'active' | 'inactive';
+  avatar?: string;
+  avatarColor?: string;
+  createdAt?: string;
+  lastLogin?: string;
+  isActive?: boolean | null;
+  firstName?: string;
+  lastName?: string;
+}
   export interface ApiUser {
     id: number;
     firstName: string;

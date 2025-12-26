@@ -18,13 +18,7 @@ export interface Lead {
   notes?: string;
 }
 
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: 'admin' | 'sales';
-  avatar?: string;
-}
+
 
 export interface DashboardStats {
   totalLeads: number;

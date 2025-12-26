@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User, MapPin, Briefcase, Globe, Loader2 } from 'lucide-react';
+import { User as UserIcon, MapPin, Briefcase, Globe, Loader2 } from 'lucide-react';
 import { ProfileHeader } from './ProfileHeader';
 import { PersonalInfo } from './PersonalInfo';
 import { AddressInfo } from './AddressInfo';
@@ -8,6 +8,8 @@ import { SocialLinks } from './SocialLinks';
 import { profileService } from '../../../services/profileService';
 import { toast } from 'sonner';
 import type { AdminProfile } from '../../../types/profile';
+import type { RootState } from '../../../app/store';
+import { useSelector } from 'react-redux';
 
 
 export const Profile: React.FC = () => {
@@ -19,11 +21,24 @@ export const Profile: React.FC = () => {
     fetchUserProfile();
   }, []);
 
+  const { user } = useSelector((state: RootState) => state.auth);
+  const getUserId = (): string | null => {
+    if (user?.id) {
+      return String(user.id); 
+    }
+    return localStorage.getItem('userId');
+  };
   const fetchUserProfile = async () => {
     setIsLoading(true);
     try {
-      // Get user ID from localStorage or auth context
-      const userId = localStorage.getItem('userId') || '44'; // Default to 44 for testing
+      const userId = getUserId();
+      
+      if (!userId) {
+        toast.error('User ID not found. Please login again.');
+        setIsLoading(false);
+        return;
+      }
+     
       const response = await profileService.getUserDetails(userId);
 
       if (response.success && response.data) {
@@ -138,7 +153,7 @@ export const Profile: React.FC = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
-                <User size={16} />
+                <UserIcon size={16} />
                 Personal Info
               </button>
               <button
