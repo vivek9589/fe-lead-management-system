@@ -77,7 +77,6 @@ export const Pipeline = () => {
   }, [filteredLeads]);
 
   useEffect(() => {
-    console.table(leads.map(l => ({ id: l.id, status: l.status })));
   }, [leads]);
 
   const selectedLead = useMemo(() => {
@@ -136,8 +135,8 @@ export const Pipeline = () => {
     return (
       <div className="p-8 h-screen flex items-center justify-center">
         <div className="text-center">
-          <p className="text-destructive mb-2">Error loading leads</p>
-          <p className="text-muted-foreground text-sm">{error}</p>
+          <p className="text-destructive mb-2">Something wents wrong ! </p>
+          <p className="text-muted-foreground text-sm">Please wait or refresh after some time.</p>
         </div>
       </div>
     );
@@ -167,30 +166,30 @@ export const Pipeline = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Team Members</SelectItem>
-                <SelectItem value="gabrielle">Gabrielle</SelectItem>
-                <SelectItem value="ori">Ori</SelectItem>
-                <SelectItem value="dafna">Dafna</SelectItem>
-                <SelectItem value="tarunUpadhyay">Tarun Upadhyay</SelectItem>
-                <SelectItem value="alishaKhan">Alisha Khan</SelectItem>
+                {Array.from(new Set(leads.map(lead => lead.owner).filter(Boolean))).map(owner => (
+                  <SelectItem key={owner} value={owner}>
+                    {owner}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="relative">
+
+          <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search leads..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 w-64"
+              className="pl-10 w-full"
             />
           </div>
         </div>
       </div>
 
-      {/* Pipeline Columns */}
-      <div className="flex-1 overflow-x-auto pb-4">
-        <div className="flex gap-4 min-w-max">
+      <div className="flex-1 overflow-x-auto pb-4 sm:pb-4">
+        <div className="flex gap-3 sm:gap-4 lg:gap-6 min-w-max">
           {statuses.map((status) => (
             <PipelineColumn
               key={status}

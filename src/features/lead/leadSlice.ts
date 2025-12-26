@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { leadService } from '../../services/leadService';
-import type { Lead, LeadStatus } from '../../types/lead';
+import type { Lead, LeadStatus, CreateLeadPayload } from '../../types/lead';
 
 
 interface LeadState {
@@ -24,6 +24,21 @@ export const fetchLeads = createAsyncThunk('leads/fetchLeads', async (_, { rejec
     return rejectWithValue(error?.response?.data?.message || error?.message || 'Failed to fetch leads');
   }
 })
+
+export const createNewLead = createAsyncThunk(
+  'leads/createLead',
+  async (payload: CreateLeadPayload, { rejectWithValue }) => {
+    try {
+      const newLead = await leadService.createLead(payload);
+      return newLead;
+    } catch (error: any) {
+      return rejectWithValue({
+        message: error.message,
+        response: error.response?.data
+      });
+    }
+  }
+);
 
 const leadSlice = createSlice({
   name: 'leads',
@@ -72,9 +87,22 @@ const leadSlice = createSlice({
       .addCase(fetchLeads.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.error.message || 'Failed to fetch leads';
-      });
+      })
+      .addCase(createNewLead.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(createNewLead.fulfilled, (state, action) => {
+        state.isLoading = false; // missing
+        state.leads.push(action.payload);
+      })
+
+      .addCase(createNewLead.rejected, (state, action) => {
+        state.error = action.payload as string;
+      })
+
   },
 });
 
 export const { addLead, updateLead, updateLeadStatus, deleteLead } = leadSlice.actions;
-export const leadReducer  =leadSlice.reducer;
+export const leadReducer = leadSlice.reducer;

@@ -20,7 +20,6 @@ import type { Lead, LeadSource, LeadStatus } from '../../types/lead';
 import { useAppDispatch } from '../../app/hooks';
 import { addLead, updateLead, updateLeadStatus, deleteLead } from '../../features/lead/leadSlice';
 import { Label } from '../ui/label';
-import { Textarea } from '../ui/textarea';
 import { cn } from '../../utils/utils';
 
 
@@ -60,7 +59,6 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     status: lead?.status || 'new' as LeadStatus,
     source: lead?.source || 'web' as LeadSource,
     owner: lead?.owner || '',
-    notes: lead?.notes || '',
   });
 
   const handleSave = () => {
@@ -259,17 +257,6 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
               onChange={(e) => setFormData({ ...formData, owner: e.target.value })}
               disabled={!isEditing && mode === 'view'}
               placeholder="Sales rep name"
-            />
-          </div>
-
-          <div className="space-y-2 md:col-span-2">
-            <Label>Notes</Label>
-            <Textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              disabled={!isEditing && mode === 'view'}
-              placeholder="Add notes about this lead..."
-              rows={3}
             />
           </div>
         </div>

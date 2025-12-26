@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { cn } from '../../utils/utils';
 import type { LeadSource, LeadStatus } from '../../types/lead';
 import { useAppDispatch } from '../../app/hooks';
-import { addLead } from '../../features/lead/leadSlice';
+import { createNewLead } from '../../features/lead/leadSlice';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
 interface QuickAddLeadProps {
@@ -35,7 +35,6 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     contactEmail: '',
     contactPhone: '',
     value: 0,
-    rating: 0,
   });
 
   const resetForm = () => {
@@ -46,33 +45,33 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       contactEmail: '',
       contactPhone: '',
       value: 0,
-      rating: 0,
     });
     setSelectedStatus(defaultStatus);
   };
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!formData.company || !formData.opportunityName) {
       toast.error('Please fill required fields');
       return;
     }
-
-    dispatch(addLead({
-      company: formData.company,
-      contactName: formData.contactName,
-      opportunityName: formData.opportunityName,
-      contactEmail: formData.contactEmail,
-      contactPhone: formData.contactPhone,
-      value: formData.value,
-      status: selectedStatus,
-      source: 'web' as LeadSource,
-      owner: 'You',
-      notes: '',
-    }));
-
-    toast.success(`Lead added to ${statusLabels[selectedStatus]}`);
-    resetForm();
-    setOpen(false);
+    try {
+      await dispatch(createNewLead({
+        company: formData.company,
+        contactName: formData.contactName,
+        opportunityName: formData.opportunityName,
+        contactEmail: formData.contactEmail,
+        contactPhone: formData.contactPhone,
+        value: formData.value,
+        status: selectedStatus,
+        source: 'web' as LeadSource,
+        owner: 'You',
+      })).unwrap();
+      toast.success(`Lead added to ${statusLabels[selectedStatus]}`);
+      resetForm();
+      setOpen(false);
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to create lead');
+    }
   };
 
   const handleClear = () => {
@@ -187,29 +186,6 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
               className="h-9 text-sm"
             />
           </div>
-
-          {/* Rating */}
-          {/* <div className="flex items-center gap-2">
-            <Star className="w-4 h-4 text-muted-foreground shrink-0" />
-            <div className="flex gap-1">
-              {[1, 2, 3].map((star) => (
-                <button
-                  key={star}
-                  onClick={() => setFormData({ ...formData, rating: star })}
-                  className="p-1"
-                >
-                  <Star
-                    className={cn(
-                      "w-5 h-5 transition-colors",
-                      formData.rating >= star
-                        ? "fill-warning text-warning"
-                        : "text-muted-foreground/30"
-                    )}
-                  />
-                </button>
-              ))}
-            </div>
-          </div> */}
 
           {/* Actions */}
           <div className="flex items-center justify-between pt-2 border-t border-border">
