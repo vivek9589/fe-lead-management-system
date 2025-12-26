@@ -8,7 +8,7 @@ export interface AdminProfile {
   department: string;
   avatar?: string;
   bio?: string;
-  isActive?: string;
+  isActive?: boolean | null;
   createdAt?:string;
   address: {
     street: string;

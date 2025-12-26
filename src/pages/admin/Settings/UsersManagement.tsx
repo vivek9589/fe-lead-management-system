@@ -10,6 +10,7 @@ import { userService } from '../../../services/userService';
 import { toast } from 'sonner';
 import type { ApiUser } from '../../../types/auth.types';
 import axios from 'axios';
+import { profileService } from '../../../services/profileService';
 
 export const UsersManagement: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -58,6 +59,19 @@ export const UsersManagement: React.FC = () => {
     };
   };
 
+  const mapUserToApiUpdatePayload = (user: User) => {
+    const [firstName = '', lastName = ''] = user.name.split(' ');
+  
+    return {
+      firstName,
+      lastName,
+      email: user.email,
+      role: user.role === 'Administrator' ? 'ADMIN' : 'SALES_USER',
+      isActive: user.isActive,
+    };
+  };
+
+  
   useEffect(() => {
     fetchActiveUserCount();
   }, []);
@@ -153,8 +167,10 @@ export const UsersManagement: React.FC = () => {
     try {
       toast.loading('Updating user...');
       
-      // await profileService.updateUserProfile(updatedUser.id, updatedUser);
-      
+      const payload = mapUserToApiUpdatePayload(updatedUser);
+
+      await profileService.updateUserProfile(updatedUser.id, payload);
+
       setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
       
       toast.dismiss();
