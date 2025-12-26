@@ -9,8 +9,14 @@ interface ProfileHeaderProps {
 
 export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadPhoto }) => {
   const getInitials = () => {
-    return `${profile.firstName[0]}${profile.lastName[0]}`.toUpperCase();
+    const firstInitial = profile.firstName?.charAt(0) ?? '';
+    const lastInitial = profile.lastName?.charAt(0) ?? '';
+  
+    const initials = `${firstInitial}${lastInitial}`.toUpperCase();
+  
+    return initials || 'U';
   };
+  
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'N/A';
