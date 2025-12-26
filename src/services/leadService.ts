@@ -1,4 +1,4 @@
-import type { CreateLeadPayload, Lead } from "../types/lead";
+import type { CreateLeadPayload, Lead, UpdateLeadPayload } from "../types/lead";
 import { api } from './api';
 
 export const leadService = {
@@ -74,5 +74,62 @@ export const leadService = {
         'Failed to create lead'
       );
     }
+  },
+
+  async updateLead(leadId: string, payload: UpdateLeadPayload): Promise<Lead> {
+    try {
+      const response = await api.put(`/lead/update/${leadId}`, payload, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
+      );
+
+      if (response.status !== 200) {
+        throw new Error(`Failed to update lead: ${response.statusText}`);
+      }
+
+      const lead = response.data.data ?? response.data;
+
+      return {
+        ...lead,
+        createdAt: new Date(lead.createdAt),
+        updatedAt: new Date(lead.updatedAt),
+      };
+    } catch (err: any) {
+      console.error(
+        'Error updating lead:',
+        err.response?.data || err.message
+      );
+
+      throw new Error(
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to update lead'
+      );
+    }
+  },
+
+
+  async deleteLead(leadId: string): Promise<void> {
+    try {
+      const response = await api.delete(`/lead/delete/${leadId}`);
+
+      if (response.status !== 200 && response.status !== 204) {
+        throw new Error(`Failed to delete lead: ${response.statusText}`);
+      }
+    } catch (err: any) {
+      console.error(
+        'Error deleting lead:',
+        err.response?.data || err.message
+      );
+
+      throw new Error(
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to delete lead'
+      );
+    }
   }
+
 };

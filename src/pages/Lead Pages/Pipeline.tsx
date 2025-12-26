@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { fetchLeads, updateLeadStatus as updateLeadStatusAction } from '../../features/lead/leadSlice';
+import { fetchLeads, updateLeadStatus } from '../../features/lead/leadSlice';
 import { PipelineColumn } from '../../components/pipeline/PipelineColumn';
 import { LeadDialog } from '../../components/pipeline/LeadDialog';
 import { Input } from '../../components/ui/input';
@@ -16,6 +16,7 @@ import type { Lead, LeadStatus } from '../../types/lead';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../app/store'
 import { QuickAddLead } from '../../components/pipeline/QuickAddLead';
+import {toast} from 'sonner';
 
 export const Pipeline = () => {
   const dispatch = useAppDispatch();
@@ -103,9 +104,14 @@ export const Pipeline = () => {
     e.dataTransfer.setData('text/plain', lead.id);
   };
 
-  const handleDrop = (status: LeadStatus) => {
+  const handleDrop = async (status: LeadStatus) => {
     if (draggedLead && draggedLead.status !== status) {
-      dispatch(updateLeadStatusAction({ id: draggedLead.id, status }));
+      try {
+        await dispatch(updateLeadStatus({ id: draggedLead.id, status })).unwrap();
+        toast.success(`Lead moved to ${status}`);
+      } catch (error) {
+        toast.error(error as string || 'Failed to update lead status');
+      }
     }
     setDraggedLead(null);
   };
