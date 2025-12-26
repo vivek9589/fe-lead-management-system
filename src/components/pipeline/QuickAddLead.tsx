@@ -1,14 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 
-import { Building2, User, Briefcase, Mail, Phone, DollarSign, ChevronDown, Star, Trash2, Plus } from 'lucide-react';
+import { Building2, User, Briefcase, Mail, Phone, DollarSign, ChevronDown, Star, Trash2, Plus, Cross } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '../../utils/utils';
 import type { LeadSource, LeadStatus } from '../../types/lead';
-import { useAppDispatch } from '../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { createNewLead } from '../../features/lead/leadSlice';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { fetchUserProfile_2, selectFullName } from '../../features/profile/profileSlice';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../app/store';
 
 interface QuickAddLeadProps {
   defaultStatus?: LeadStatus;
@@ -24,14 +27,17 @@ const statusLabels: Record<LeadStatus, string> = {
 
 
 export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
- const dispatch = useAppDispatch();
+  const dispatch = useAppDispatch();
+  const { isSubmitting } = useAppSelector((state) => state.leads);
+  const { user } = useSelector((state: RootState) => state.auth);
   const [open, setOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<LeadStatus>(defaultStatus);
-  
+
+  // Initialize form with owner name
   const [formData, setFormData] = useState({
     company: '',
-    contactName: '',
     opportunityName: '',
+    contactName: '',
     contactEmail: '',
     contactPhone: '',
     value: 0,
@@ -40,8 +46,8 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   const resetForm = () => {
     setFormData({
       company: '',
-      contactName: '',
       opportunityName: '',
+      contactName: '',
       contactEmail: '',
       contactPhone: '',
       value: 0,
@@ -49,28 +55,34 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     setSelectedStatus(defaultStatus);
   };
 
+
+
+
   const handleAdd = async () => {
     if (!formData.company || !formData.opportunityName) {
       toast.error('Please fill required fields');
       return;
     }
+
     try {
       await dispatch(createNewLead({
+        ...formData,
         company: formData.company,
-        contactName: formData.contactName,
         opportunityName: formData.opportunityName,
+        contactName: formData.contactName,
         contactEmail: formData.contactEmail,
         contactPhone: formData.contactPhone,
         value: formData.value,
         status: selectedStatus,
         source: 'web' as LeadSource,
-        owner: 'You',
+        owner: "you",
       })).unwrap();
+
       toast.success(`Lead added to ${statusLabels[selectedStatus]}`);
       resetForm();
       setOpen(false);
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to create lead');
+    } catch (error) {
+      toast.error(error as string || 'Failed to create lead');
     }
   };
 
@@ -81,22 +93,22 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
+        <Button className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm gap-2">
           <Plus className="w-4 h-4" />
-              New Lead
+          New Lead
           <ChevronDown className="w-4 h-4" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent 
-        className="w-80 p-0 bg-card border border-border shadow-lg z-50" 
+      <PopoverContent
+        className="w-80 p-0 bg-card border border-border shadow-lg z-50"
         align="start"
         sideOffset={8}
       >
         {/* Arrow pointer */}
         <div className="absolute -top-2 left-6 w-4 h-4 bg-primary rotate-45" />
-        
+
         {/* Status selector tabs */}
-        <div className="bg-primary p-2 rounded-t-lg">
+        <div className=" transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm p-2 rounded-t-lg">
           <div className="flex gap-1">
             {(Object.keys(statusLabels) as LeadStatus[]).map((status) => (
               <button
@@ -105,7 +117,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                 className={cn(
                   "px-3 py-1.5 text-xs font-medium rounded transition-all",
                   selectedStatus === status
-                    ? "bg-primary-foreground text-primary"
+                    ? "bg-primary-foreground text-indigo-600"
                     : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
                 )}
               >
@@ -120,14 +132,14 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           {/* Company */}
           <div className="flex items-center gap-2">
             <Building2 className="w-4 h-4 text-muted-foreground shrink-0" />
-              <Input
-                value={formData.company}
-                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                // disabled={!isEditing && mode === 'view'}
-             
-                placeholder="Company name"
-              />
-           
+            <Input
+              value={formData.company}
+              onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+              // disabled={!isEditing && mode === 'view'}
+
+              placeholder="Company name"
+            />
+
           </div>
 
           {/* Contact */}
@@ -190,25 +202,17 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           {/* Actions */}
           <div className="flex items-center justify-between pt-2 border-t border-border">
             <div className="flex gap-2">
-              <Button 
-                size="sm" 
+              <Button
+                size="sm"
                 onClick={handleAdd}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                disabled={isSubmitting}
+                className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm"
               >
-                Add
-              </Button>
-              <Button 
-                size="sm" 
-                variant="outline"
-                onClick={() => {
-                  // Edit mode would open full dialog
-                  setOpen(false);
-                }}
-              >
-                Edit
+                {isSubmitting ? 'Adding...' : 'Add'}
               </Button>
             </div>
             <Button
+
               size="icon"
               variant="ghost"
               onClick={handleClear}

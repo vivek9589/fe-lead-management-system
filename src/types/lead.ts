@@ -38,3 +38,17 @@ export interface CreateLeadPayload {
   source: string;
   owner: string;
 }
+
+
+export interface UpdateLeadPayload {
+  company?: string;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  opportunityName?: string;
+  value?: number;
+  status?: string;
+  source?: string;
+  owner?: string;
+  notes?: string;
+}

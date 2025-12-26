@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -17,8 +17,8 @@ import {
 import { Building2, Mail, Phone, DollarSign, User, CheckCircle2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Lead, LeadSource, LeadStatus } from '../../types/lead';
-import { useAppDispatch } from '../../app/hooks';
-import { addLead, updateLead, updateLeadStatus, deleteLead } from '../../features/lead/leadSlice';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { createNewLead, updateLead, updateLeadStatus, deleteLead } from '../../features/lead/leadSlice';
 import { Label } from '../ui/label';
 import { cn } from '../../utils/utils';
 
@@ -48,43 +48,93 @@ const sourceOptions: { value: LeadSource; label: string }[] = [
 
 export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) => {
   const dispatch = useAppDispatch();
+  const { isSubmitting } = useAppSelector((state) => state.leads)
   const [isEditing, setIsEditing] = useState(mode !== 'view');
   const [formData, setFormData] = useState({
-    company: lead?.company || '',
-    contactName: lead?.contactName || '',
-    contactEmail: lead?.contactEmail || '',
-    contactPhone: lead?.contactPhone || '',
-    opportunityName: lead?.opportunityName || '',
-    value: lead?.value || 0,
-    status: lead?.status || 'new' as LeadStatus,
-    source: lead?.source || 'web' as LeadSource,
-    owner: lead?.owner || '',
+    company: '',
+    contactName: '',
+    contactEmail: '',
+    contactPhone: '',
+    opportunityName: '',
+    value: 0,
+    status: 'new' as LeadStatus,
+    source: 'web' as LeadSource,
+    owner: '',
   });
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleteing, setIsDeleteing] = useState(false);
 
-  const handleSave = () => {
-    if (mode === 'create') {
-      dispatch(addLead(formData));
-      toast.success('Lead created successfully!');
-    } else if (lead) {
-      dispatch(updateLead({ id: lead.id, updates: formData }));
-      toast.success('Lead updated successfully!');
-    }
-    onOpenChange(false);
-  };
-
-  const handleStatusChange = (newStatus: LeadStatus) => {
+  useEffect(() => {
     if (lead) {
-      dispatch(updateLeadStatus({ id: lead.id, status: newStatus }));
-      setFormData(prev => ({ ...prev, status: newStatus }));
-      toast.success(`Lead moved to ${newStatus}`);
+      setFormData({
+        company: lead.company || '',
+        contactName: lead.contactName || '',
+        contactEmail: lead.contactEmail || '',
+        contactPhone: lead.contactPhone || '',
+        opportunityName: lead.opportunityName || '',
+        value: lead.value || 0,
+        status: lead.status || 'new',
+        source: lead.source || 'web',
+        owner: lead.owner || '',
+      });
+    } else {
+      setFormData({
+        company: '',
+        contactName: '',
+        contactEmail: '',
+        contactPhone: '',
+        opportunityName: '',
+        value: 0,
+        status: 'new',
+        source: 'web',
+        owner: '',
+      });
     }
-  };
+    setIsEditing(mode !== 'view');
+  }, [lead, mode, open]);
 
-  const handleDelete = () => {
-    if (lead) {
-      dispatch(deleteLead(lead.id));
-      toast.success('Lead deleted');
+  const handleSave = async () => {
+    try {
+      if (mode === 'create') {
+        await dispatch(createNewLead(formData)).unwrap();
+        toast.success('Lead created successfully!');
+      } else if (lead) {
+        await dispatch(updateLead({ id: lead.id, updates: formData })).unwrap();
+        toast.success('Lead updated successfully!');
+      }
       onOpenChange(false);
+    } catch (error) {
+      toast.error(error as string || 'Failed to save lead');
+    }
+  };
+
+  const handleStatusChange = async (newStatus: LeadStatus, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (lead) {
+      try {
+        await dispatch(updateLeadStatus({ id: lead.id, status: newStatus })).unwrap();
+        setFormData(prev => ({ ...prev, status: newStatus }));
+        toast.success(`Lead moved to ${newStatus}`);
+      } catch (error) {
+        toast.error(error as string || 'Failed to update status');
+      }
+    }
+  };
+
+  const handleDelete = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!lead) return;
+
+    setIsDeleteing(true);
+    try {
+      await dispatch(deleteLead(lead.id)).unwrap();
+      toast.success('Lead deleted successfully');
+      setShowDeleteConfirm(false);
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(error as string || 'Failed to delete lead');
+    } finally {
+      setIsDeleteing(false);
     }
   };
 
@@ -112,7 +162,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             {statusOptions.map((option) => (
               <button
                 key={option.value}
-                onClick={() => handleStatusChange(option.value)}
+                onClick={(e) => handleStatusChange(option.value, e)}
                 className={cn(
                   "px-4 py-2 rounded-full text-sm font-medium transition-all",
                   formData.status === option.value
@@ -264,26 +314,58 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         {/* Actions */}
         <div className="flex items-center justify-between mt-6 pt-4 border-t">
           {mode !== 'create' && lead && (
-            <Button variant="destructive" size="sm" onClick={handleDelete}>
-              <Trash2 className="w-4 h-4 mr-2" />
-              Delete
-            </Button>
+            <>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={isDeleteing}
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                {isDeleteing ? 'Deleting...' : 'Delete'}
+              </Button>
+
+              <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Delete Lead</DialogTitle>
+                  </DialogHeader>
+                  <p>Are you sure you want to delete this lead? This action cannot be undone.</p>
+                  <div className="flex justify-end gap-2 mt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowDeleteConfirm(false)}
+                      disabled={isDeleteing}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      onClick={handleDelete}
+                      disabled={isDeleteing}
+                    >
+                      {isDeleteing ? 'Deleting...' : 'Delete'}
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </>
           )}
 
           <div className="flex gap-2 ml-auto">
             {mode === 'view' && !isEditing && (
-              <Button className='bg-black text-white hover:bg-gray-700' variant="outline" onClick={() => setIsEditing(true)}>
+              <Button className='font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm' variant="outline" onClick={() => setIsEditing(true)}>
                 Edit Lead
               </Button>
             )}
             {(isEditing || mode === 'create') && (
               <>
-                <Button className='bg-black text-white hover:bg-gray-700' variant="outline" onClick={() => onOpenChange(false)}>
+                <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
                   Cancel
                 </Button>
-                <Button className='bg-black text-white hover:bg-gray-700' variant="gradient" onClick={handleSave}>
+                <Button className='font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm' variant="gradient" onClick={handleSave} disabled={isSubmitting}>
                   <CheckCircle2 className="w-4 h-4 mr-2" />
-                  {mode === 'create' ? 'Create Lead' : 'Save Changes'}
+                  {isSubmitting ? 'Saving...' : (mode === 'create' ? 'Create Lead' : 'Save Changes')}
                 </Button>
               </>
             )}
