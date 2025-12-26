@@ -23,18 +23,9 @@ api.interceptors.request.use(
 );
 
 api.interceptors.response.use(
-  (response) => {
-    return response;
-  },
+  (response) => response,
   (error) => {
-    if (error.response) {
-      const message = error.response.data?.message || error.response.statusText;
-      throw new Error(message);
-    } else if (error.request) {
-      throw new Error('Cannot connect to server. Please check your internet connection.');
-    } else {
-      throw new Error(error.message || 'An unexpected error occurred');
-    }
+    return Promise.reject(error);
   }
 );
 

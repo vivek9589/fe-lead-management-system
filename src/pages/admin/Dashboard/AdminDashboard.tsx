@@ -1,25 +1,81 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Loader2, AlertCircle } from 'lucide-react';
 import { StatsCard } from '../../../components/dashboard/StatsCard';
 import { BarChart } from '../../../components/dashboard/BarChart';
 import { DonutChart } from '../../../components/dashboard/DonutChart';
-import {
-  LEAD_STATS,
-  LEADS_BY_OWNER,
-  LEADS_BY_SOURCE,
-  CONVERTED_LEADS_BY_OWNER,
-  CONVERTED_LEADS_BY_SOURCE,
-} from '../../../constants/dashboardData';
 import { LeadsOverviewHeader } from '../../../components/dashboard/LeadsOverviewHeader/LeadsOverviewHeader';
+import { dashboardService, type DashboardData } from '../../../services/dashboardService';
 
 export const AdminDashboard: React.FC = () => {
   const [createdDate, setCreatedDate] = useState('All');
   const [opportunityOwner, setOpportunityOwner] = useState('All');
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const fetchDashboardData = async () => {
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const data = await dashboardService.getDashboardMetrics();
+      
+      setDashboardData(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
+      console.error('Dashboard fetch error:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, [createdDate, opportunityOwner]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
+          <p className="text-gray-600">Loading dashboard data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="bg-white p-8 rounded-lg border border-red-200 max-w-md">
+          <div className="flex items-center gap-3 mb-4">
+            <AlertCircle className="w-6 h-6 text-red-600" />
+            <h2 className="text-lg font-semibold text-red-900">Error Loading Dashboard</h2>
+          </div>
+          <p className="text-gray-700 mb-4">{error}</p>
+          <button
+            onClick={fetchDashboardData}
+            className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!dashboardData) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <p className="text-gray-600">No dashboard data available</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-2 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
-        
-      <LeadsOverviewHeader
+        <LeadsOverviewHeader
           createdDate={createdDate}
           opportunityOwner={opportunityOwner}
           onCreatedDateChange={setCreatedDate}
@@ -27,30 +83,36 @@ export const AdminDashboard: React.FC = () => {
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
-          <StatsCard title="# Of Leads" value={LEAD_STATS.totalLeads} variant="default" />
+          <StatsCard 
+            title="# Of Leads" 
+            value={dashboardData.leadStats.totalLeads} 
+            variant="default" 
+          />
           <StatsCard
-            title="#Of Converted Leads"
-            value={LEAD_STATS.convertedLeads}
+            title="# Of Converted Leads"
+            value={dashboardData.leadStats.convertedLeads}
             variant="success"
           />
           <StatsCard
             title="% Of Leads Converted"
-            value={`${LEAD_STATS.conversionRate}%`}
+            value={`${dashboardData.leadStats.conversionRate}%`}
             variant="info"
           />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-       
           <div className="min-h-[400px]">
-            <BarChart title="% Of Leads by Lead Owner" data={LEADS_BY_OWNER} />
+            <BarChart 
+              title="% Of Leads by Lead Owner" 
+              data={dashboardData.leadsByOwner} 
+            />
           </div>
 
           <div className="min-h-[400px]">
             <DonutChart
               title="% Of Leads by Lead Source"
-              data={LEADS_BY_SOURCE}
-              centerText={`${LEAD_STATS.totalLeads} % of`}
+              data={dashboardData.leadsBySource}
+              centerText={`${dashboardData.leadStats.totalLeads}`}
               centerSubtext="leads"
             />
           </div>
@@ -58,15 +120,15 @@ export const AdminDashboard: React.FC = () => {
           <div className="min-h-[400px]">
             <BarChart
               title="% Of Converted Leads by Lead Owner"
-              data={CONVERTED_LEADS_BY_OWNER}
+              data={dashboardData.convertedLeadsByOwner}
             />
           </div>
 
           <div className="min-h-[400px]">
             <DonutChart
               title="% Of Converted Leads by Lead Source"
-              data={CONVERTED_LEADS_BY_SOURCE}
-              centerText={`${LEAD_STATS.convertedLeads} % of`}
+              data={dashboardData.convertedLeadsBySource}
+              centerText={`${dashboardData.leadStats.convertedLeads}`}
               centerSubtext="converted leads"
             />
           </div>

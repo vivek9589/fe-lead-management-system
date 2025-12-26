@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { api } from './api';
 
 
@@ -11,8 +12,8 @@ export const userService = {
       
       return response.data;
     } catch (error: unknown) {
-      if (error instanceof Error) {
-        throw error;
+      if (axios.isAxiosError(error)) {
+        throw error; 
       }
       throw new Error('Failed to send invitation');
     }

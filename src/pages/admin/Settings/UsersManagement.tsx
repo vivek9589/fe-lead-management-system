@@ -112,24 +112,21 @@ export const UsersManagement: React.FC = () => {
       
       setTimeout(() => setSuccess(null), 5000);
     } catch (error) {
-      if (axios.isAxiosError(error) && error.code === 'ECONNABORTED') {
-      setSuccess(`Invitation is being sent to ${email}`);
-      toast.success(`Invitation is being processed for ${email}`);
-      setEmail('');
-    } else {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to send invitation';
-      setError(errorMessage);
-      toast.error(errorMessage);
+        if (axios.isAxiosError(error)) {
+          const errorMessage =
+            error.response?.data?.error ||
+            error.response?.data?.message ||
+            'Failed to send invitation';
+      
+          toast.error(errorMessage);
+        } else {
+          toast.error('Failed to send invitation');
+        }
+    } finally {
+      setIsLoading(false);
     }
-    
-    setTimeout(() => {
-      setError(null);
-      setSuccess(null);
-    }, 5000);
-  } finally {
-    setIsLoading(false);
-  }
-};
+      
+  };
 
   const handleManageUsers = async () => {
     setIsFetchingUsers(true);
