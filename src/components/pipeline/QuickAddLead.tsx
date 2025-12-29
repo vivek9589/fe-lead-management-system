@@ -18,8 +18,7 @@ import type { LeadSource, LeadStatus } from '../../types/lead';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { createNewLead } from '../../features/lead/leadSlice';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import { fetchUserProfile_2, selectFullName } from '../../features/profile/profileSlice';
-import { useSelector } from 'react-redux';
+import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
 import type { RootState } from '../../app/store';
 
 interface QuickAddLeadProps {
@@ -38,9 +37,10 @@ const statusLabels: Record<LeadStatus, string> = {
 export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   const dispatch = useAppDispatch();
   const { isSubmitting } = useAppSelector((state) => state.leads);
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user } = useAppSelector((state: RootState) => state.auth);
   const [open, setOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<LeadStatus>(defaultStatus);
+  const [ownerName, setOwnerName] = useState('');
 
   // Initialize form with owner name
   const [formData, setFormData] = useState({
@@ -102,6 +102,25 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     setSelectedStatus(defaultStatus);
   };
 
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (user?.id) {
+        try {
+          const response = await dispatch(fetchUserProfile_2(String(user.id))).unwrap();
+          const result = response.data;
+          if (result) {
+            const fullName = `${result.firstName} ${result.lastName}`;
+            setOwnerName(fullName);
+          }
+        } catch (error) {
+          console.error('Failed to fetch user profile:', error);
+        }
+      }
+    };
+    fetchProfile();
+  }, [dispatch, user?.id]);
+
   const handleAdd = async () => {
     if (!validateForm()) {
       return;
@@ -113,7 +132,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           ...formData,
           status: selectedStatus,
           source: 'web' as LeadSource,
-          owner: 'you',
+          owner: ownerName,
         })
       ).unwrap();
 
