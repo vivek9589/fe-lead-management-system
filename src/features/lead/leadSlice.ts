@@ -27,6 +27,22 @@ export const fetchLeads = createAsyncThunk('leads/fetchLeads', async (_, { rejec
   }
 })
 
+
+// Fetch leads by owner (for regular users)
+export const fetchLeadsByOwner = createAsyncThunk(
+  'leads/fetchLeadsByOwner',
+  async (ownerId: string, { rejectWithValue }) => {
+    try {
+      const data = await leadService.getLeadsByOwner(ownerId);
+      console.log("get lead by owner ././", data)
+      return data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data?.message || error?.message);
+
+    }
+  }
+);
+
 export const createNewLead = createAsyncThunk(
   'leads/createLead',
   async (payload: CreateLeadPayload, { rejectWithValue }) => {
@@ -98,6 +114,20 @@ const leadSlice = createSlice({
       .addCase(fetchLeads.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.error.message || 'Failed to fetch leads';
+      })
+
+      // Fetch leads by owner
+      .addCase(fetchLeadsByOwner.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchLeadsByOwner.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.leads = action.payload;
+      })
+      .addCase(fetchLeadsByOwner.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
       })
 
       // create lead

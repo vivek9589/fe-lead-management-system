@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { fetchLeads, updateLeadStatus } from '../../features/lead/leadSlice';
+import { fetchLeads, fetchLeadsByOwner, updateLeadStatus } from '../../features/lead/leadSlice';
 import { PipelineColumn } from '../../components/pipeline/PipelineColumn';
 import { LeadDialog } from '../../components/pipeline/LeadDialog';
 import { Input } from '../../components/ui/input';
@@ -16,7 +16,7 @@ import type { Lead, LeadStatus } from '../../types/lead';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../app/store'
 import { QuickAddLead } from '../../components/pipeline/QuickAddLead';
-import {toast} from 'sonner';
+import { toast } from 'sonner';
 import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
 
 
@@ -31,9 +31,25 @@ export const Pipeline = () => {
   const [selectedTeam, setSelectedTeam] = useState('all');
   const [draggedLead, setDraggedLead] = useState<Lead | null>(null);
   const [ownerName, setOwnerName] = useState('');
+
+
   useEffect(() => {
-    dispatch(fetchLeads());
-  }, [dispatch]);
+
+    console.log('ROLE:', user?.role);
+    console.log('USER ID:', user?.id);
+    const fetchLeadsByRole = async () => {
+      console.log(user)
+      if (!user) return;
+
+      if (user.role === 'ADMIN') {
+        await dispatch(fetchLeads());
+      } else if (user.id) {
+        await dispatch(fetchLeadsByOwner(String(user.id)));
+      }
+    };
+
+    fetchLeadsByRole();
+  }, [dispatch, user]);
 
   const statuses: LeadStatus[] = ['new', 'qualified', 'proposition', 'won'];
 
@@ -185,20 +201,24 @@ export const Pipeline = () => {
           <div className='flex justify-between gap-10'>
             <QuickAddLead />
 
-            <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-              <SelectTrigger className="w-44">
-                <Users className="w-4 h-4 ml-0" />
-                <SelectValue placeholder="Team" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Team Members</SelectItem>
-                {Array.from(new Set(leads.map(lead => lead.owner).filter(Boolean))).map(owner => (
-                  <SelectItem key={owner} value={owner}>
-                    {owner}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {user?.role === 'ADMIN' && (
+              <Select value={selectedTeam} onValueChange={setSelectedTeam}>
+                <SelectTrigger className="w-44">
+                  <Users className="w-4 h-4 ml-0" />
+                  <SelectValue placeholder="Team" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Team Members</SelectItem>
+                  {Array.from(
+                    new Set(leads.map(lead => lead.owner).filter(Boolean))
+                  ).map(owner => (
+                    <SelectItem key={owner} value={owner}>
+                      {owner}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
 

@@ -194,7 +194,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <p className="text-center text-xs mt-8">
-            ©2025 Brain Inventory. All rights reserved.
+            © 2025 Brain Inventory. All rights reserved.
           </p>
         </div>
       </div>

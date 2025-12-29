@@ -2,6 +2,8 @@ import type { CreateLeadPayload, Lead, UpdateLeadPayload } from "../types/lead";
 import { api } from './api';
 
 export const leadService = {
+
+  
   async getAllLeads(): Promise<Lead[]> {
     try {
       const response = await api.get('/lead/getAll');
@@ -130,6 +132,39 @@ export const leadService = {
         'Failed to delete lead'
       );
     }
+  },
+
+async getLeadsByOwner(ownerId: string): Promise<Lead[]> {
+  try {
+    const response = await api.get(`/lead/getleadByOwner/${ownerId}`);
+
+    if (response.status !== 200) {
+      throw new Error('Failed to fetch leads by owner');
+    }
+
+    const responseData = response.data;
+
+    // SAME handling as getAllLeads
+    const leadsArray = responseData?.data ?? responseData;
+
+    if (!Array.isArray(leadsArray)) {
+      console.error('Expected leads array, got:', responseData);
+      throw new Error('Invalid response format');
+    }
+
+    return leadsArray.map((lead: any) => ({
+      ...lead,
+      createdAt: new Date(lead.createdAt),
+      updatedAt: new Date(lead.updatedAt),
+    }));
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message ||
+      error.message ||
+      'Failed to fetch leads by owner'
+    );
   }
+}
+
 
 };
