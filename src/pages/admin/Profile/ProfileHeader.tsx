@@ -36,7 +36,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
       <div className="px-6 pb-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between -mt-16">
           {/* Avatar */}
-          <div className="flex items-end gap-4">
+          <div className="flex items-end gap-1">
             <div className="relative">
               {profile.avatar && profile.avatar !== '' ? (
                 <img

@@ -47,6 +47,16 @@ export const PipelineColumn = ({
   const config = statusConfig[status];
   const totalValue = leads.reduce((sum, lead) => sum + lead.value, 0);
 
+
+   const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(value);
+  };
+
   return (
     <div
       className={cn(
@@ -81,7 +91,7 @@ export const PipelineColumn = ({
           </span>
         </div>
         <p className="text-sm text-muted-foreground font-medium">
-          ${totalValue}
+          {formatCurrency(totalValue)} 
         </p>
       </div>
 

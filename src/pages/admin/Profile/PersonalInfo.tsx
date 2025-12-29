@@ -9,48 +9,117 @@ interface PersonalInfoProps {
   onUpdate: (data: Partial<AdminProfile>) => void;
 }
 
+type FormErrors = {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  bio?: string;
+};
+
 export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate }) => {
   const [isEditing, setIsEditing] = React.useState(false);
+
   const [formData, setFormData] = React.useState({
-    firstName: profile.firstName,
-    lastName: profile.lastName,
-    email: profile.email,
-    phone: profile.phone,
+    firstName: profile.firstName || '',
+    lastName: profile.lastName || '',
+    email: profile.email || '',
+    phone: profile.phone || '',
     bio: profile.bio || '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdate(formData);
-    setIsEditing(false);
+  const [errors, setErrors] = React.useState<FormErrors>({});
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  // ---------------- VALIDATION ----------------
+  const validate = () => {
+    const newErrors: FormErrors = {};
+
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = 'First name is required';
+    }
+
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = 'Last name is required';
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Enter a valid email address';
+    }
+
+    if (!formData.phone.trim()) {
+      newErrors.phone = 'Phone number is required';
+    } else if (!/^\d{10,}$/.test(formData.phone)) {
+      newErrors.phone = 'Phone number must be at least 10 digits';
+    }
+
+
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validate()) return;
+
+    try {
+      setIsLoading(true);
+      await onUpdate(formData); // supports async API
+      setIsEditing(false);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
 
   return (
     <Card title="Personal Information" description="Update your personal details">
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Input
-            label="First Name"
-            value={formData.firstName}
-            onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-          />
-          <Input
-            label="Last Name"
-            value={formData.lastName}
-            onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-          />
-          <Input
-            label="Email"
-            type="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            disabled={!isEditing}
-          />
-          <Input
-            label="Phone"
-            value={formData.phone}
-            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-          />
+          <div>
+            <Input
+              label="First Name"
+              value={formData.firstName}
+              onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+            />
+            {errors.firstName && <p className="text-red-500 text-sm mt-1">{errors.firstName}</p>}
+          </div>
+
+          <div>
+            <Input
+              label="Last Name"
+              value={formData.lastName}
+              onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+            />
+            {errors.lastName && <p className="text-red-500 text-sm mt-1">{errors.lastName}</p>}
+          </div>
+
+          <div>
+            <Input
+              label="Email"
+              type="email"
+              value={formData.email}
+              disabled={!isEditing}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            />
+            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+          </div>
+
+          <div>
+            <Input
+              label="Phone"
+              value={formData.phone}
+              onChange={(e) =>
+                setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '') })
+              }
+              maxLength={10}
+            />
+            {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+          </div>
         </div>
 
         <div className="mt-6">
@@ -61,13 +130,22 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             rows={4}
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all resize-none"
           />
+
         </div>
 
         <div className="flex gap-3 mt-6">
           {isEditing ? (
             <>
-              <Button type="submit" variant="primary">Save Changes</Button>
-              <Button type="button" variant="secondary" onClick={() => setIsEditing(false)}>
+              <Button type="submit" variant="primary" disabled={isLoading}>
+                {isLoading ? 'Saving...' : 'Save Changes'}
+              </Button>
+
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={isLoading}
+                onClick={() => setIsEditing(false)}
+              >
                 Cancel
               </Button>
             </>

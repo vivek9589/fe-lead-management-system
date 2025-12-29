@@ -17,6 +17,8 @@ import { useSelector } from 'react-redux';
 import type { RootState } from '../../app/store'
 import { QuickAddLead } from '../../components/pipeline/QuickAddLead';
 import {toast} from 'sonner';
+import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
+
 
 export const Pipeline = () => {
   const dispatch = useAppDispatch();
@@ -28,7 +30,7 @@ export const Pipeline = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTeam, setSelectedTeam] = useState('all');
   const [draggedLead, setDraggedLead] = useState<Lead | null>(null);
-
+  const [ownerName, setOwnerName] = useState('');
   useEffect(() => {
     dispatch(fetchLeads());
   }, [dispatch]);
@@ -126,6 +128,24 @@ export const Pipeline = () => {
     }).format(value);
   };
 
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (user?.id) {
+        try {
+          const response = await dispatch(fetchUserProfile_2(String(user.id))).unwrap();
+          const result = response.data;
+          if (result) {
+            const name = `${result.firstName}'s`;
+            setOwnerName(name);
+          }
+        } catch (error) {
+          console.error('Failed to fetch user profile:', error);
+        }
+      }
+    };
+    fetchProfile();
+  }, [dispatch, user?.id]);
+
   if (isLoading) {
     return (
       <div className="p-8 h-screen flex items-center justify-center">
@@ -154,7 +174,7 @@ export const Pipeline = () => {
       <div className="bg-white rounded-lg border p-4 mb-3 shrink-0">
         <div className='flex justify-between items-center p-2'>
           <h1 className="text-3xl font-bold text-foreground mb-2">
-            {user?.role === 'ADMIN' ? ' SALES USER' : 'LEAD'}
+            {user?.role === 'ADMIN' ? ' SALES USER' : `${ownerName} Pipelines`}
           </h1>
           <p className="text-muted-foreground">
             {filteredLeads.length} opportunities • {formatCurrency(totalValue)} total pipeline
@@ -162,12 +182,12 @@ export const Pipeline = () => {
         </div>
 
         <div className="flex justify-between items-center gap-3">
-          <div className='flex justify-between gap-2'>
+          <div className='flex justify-between gap-10'>
             <QuickAddLead />
 
             <Select value={selectedTeam} onValueChange={setSelectedTeam}>
               <SelectTrigger className="w-44">
-                <Users className="w-4 h-4 mr-2" />
+                <Users className="w-4 h-4 ml-0" />
                 <SelectValue placeholder="Team" />
               </SelectTrigger>
               <SelectContent>

@@ -109,7 +109,7 @@ export const LoginPage: React.FC = () => {
         <img
           src="/bilogo.png"
           alt="Brain Inventory Logo"
-          className="h-24 w-auto object-contain"
+          className="h-40 w-auto object-contain"
         />
       </div>
 
@@ -117,10 +117,10 @@ export const LoginPage: React.FC = () => {
       <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-20 lg:py-12 bg-gradient-to-br from-gray-50 to-white">
         <div className="w-full max-w-md">
           <div className="mb-10 text-center">
-            <h1 className="text-sm font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl  text-center font-bold text-gray-900 mb-2">
               👋 Welcome To
             </h1>
-            <p className="text-3xl text-gray-600">InventoTrack</p>
+            <p className="text-3xl text-center text-gray-600 ml-10">InventoTrack</p>
           </div>
 
           <div className="space-y-5">
@@ -194,7 +194,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <p className="text-center text-xs mt-8">
-            © 2024 Brain Inventory. All rights reserved.
+            ©2025 Brain Inventory. All rights reserved.
           </p>
         </div>
       </div>

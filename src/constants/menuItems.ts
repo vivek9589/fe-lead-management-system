@@ -15,7 +15,7 @@ export const ADMIN_MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'settings',
-    label: 'General Setting',
+    label: 'General Settings',
     icon: 'Settings',
     path: '/admin/settings',
     submenu: [

@@ -20,7 +20,7 @@ export const SalesLayout: React.FC = () => {
           const response = await dispatch(fetchUserProfile_2(String(user.id))).unwrap();
           const result = response.data;
           if (result) {
-            const fullName = `${result.firstName} ${result.lastName}`;
+            const fullName = `${result.firstName}`;
             setOwnerName(fullName);
           }
         } catch (error) {

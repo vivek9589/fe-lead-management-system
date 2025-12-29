@@ -254,7 +254,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                 onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
                 disabled={!isEditing && mode === 'view'}
                 className="pl-10"
-                placeholder="0"
+                placeholder="enter lead amount"
               />
             </div>
           </div>
