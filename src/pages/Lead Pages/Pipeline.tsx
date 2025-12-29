@@ -149,9 +149,9 @@ export const Pipeline = () => {
   }
 
   return (
-    <div className="p-2 h-screen flex flex-col">
+    <div className="h-screen flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
+      <div className="bg-white rounded-lg border p-4 mb-3 shrink-0">
         <div className='flex justify-between items-center p-2'>
           <h1 className="text-3xl font-bold text-foreground mb-2">
             {user?.role === 'ADMIN' ? ' SALES_USER' : 'LEAD'}
@@ -194,8 +194,8 @@ export const Pipeline = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-x-auto pb-4 sm:pb-4">
-        <div className="flex gap-3 sm:gap-4 lg:gap-6 min-w-max">
+      <div className="flex-1 overflow-x-auto overflow-y-hidden">
+        <div className=" flex gap-3 sm:gap-4 lg:gap-6  px-1 pb-4 min-w-max">
           {statuses.map((status) => (
             <PipelineColumn
               key={status}

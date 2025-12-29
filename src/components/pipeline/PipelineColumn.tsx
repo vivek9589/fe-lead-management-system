@@ -35,88 +35,83 @@ const statusConfig: Record<LeadStatus, { label: string; color: string; bgColor: 
   },
 };
 
-export const PipelineColumn = ({ status, leads, onLeadClick, onAddLead, onDragStart, onDrop }: PipelineColumnProps) => {
+export const PipelineColumn = ({
+  status,
+  leads,
+  onLeadClick,
+  onAddLead,
+  onDragStart,
+  onDrop,
+}: PipelineColumnProps) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const config = statusConfig[status];
   const totalValue = leads.reduce((sum, lead) => sum + lead.value, 0);
 
-  const formatCurrency = (value: number) => {
-    if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
-    if (value >= 1000) return `$${(value / 1000).toFixed(0)}k`;
-    return `$${value}`;
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    setIsDragOver(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    onDrop?.(status);
-  };
-
   return (
     <div
       className={cn(
-        "flex flex-col rounded-xl border min-w-[300px] w-[300px] transition-all duration-200",
+        // 🔒 Fixed width & height across devices
+        "flex flex-col rounded-xl border transition-all duration-200",
+        "min-w-[280px] w-[280px] sm:min-w-[300px] sm:w-[300px]",
+        "max-h-[calc(100vh-220px)]",
         config.bgColor,
-        isDragOver && "ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.02]"
+        isDragOver &&
+          "ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.02]"
       )}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragOver(true);
+      }}
+      onDragLeave={() => setIsDragOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setIsDragOver(false);
+        onDrop?.(status);
+      }}
     >
-      {/* Column Header */}
-      <div className="p-4 border-b border-inherit">
-        <div className="flex items-center justify-between mb-2">
+      {/* Header */}
+      <div className="px-4 py-3 border-b border-inherit shrink-0">
+        <div className="flex items-center justify-between mb-1">
           <div className="flex items-center gap-2">
             <div className={cn("w-3 h-3 rounded-full", config.color)} />
             <h3 className="font-semibold text-foreground">{config.label}</h3>
           </div>
-          <span className="text-sm bg-background text-foreground px-2 py-0.5 rounded-full font-medium shadow-sm">
+          <span className="text-xs bg-background px-2 py-0.5 rounded-full font-medium">
             {leads.length}
           </span>
         </div>
         <p className="text-sm text-muted-foreground font-medium">
-          {formatCurrency(totalValue)}
+          ${totalValue}
         </p>
       </div>
 
-      {/* Cards Container */}
-      <div className="flex-1 p-3 space-y-3 overflow-y-auto max-h-[calc(100vh-320px)]">
-        {leads.map((lead, index) => (
-          <div 
-            key={lead.id} 
-            className="animate-slide-up"
-            style={{ animationDelay: `${index * 50}ms` }}
-          >
-            <LeadCard
-              lead={lead}
-              onClick={() => onLeadClick(lead)}
-              onDragStart={onDragStart}
-            />
-          </div>
+      {/* Cards */}
+      <div
+        className="
+          flex-1
+          overflow-y-auto
+          px-3 py-3
+          space-y-3
+          scrollbar-thin
+          scrollbar-thumb-muted
+          scrollbar-track-transparent
+        "
+      >
+        {leads.map((lead) => (
+          <LeadCard
+            key={lead.id}
+            lead={lead}
+            onClick={() => onLeadClick(lead)}
+            onDragStart={onDragStart}
+          />
         ))}
-        
+
         {leads.length === 0 && (
-          <div className={cn(
-            "text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg",
-            isDragOver ? "border-primary bg-primary/5" : "border-transparent"
-          )}>
-            <p className="text-sm">{isDragOver ? "Drop here" : "No leads in this stage"}</p>
+          <div className="text-center py-6 text-sm text-muted-foreground border border-dashed rounded-lg">
+            No leads
           </div>
         )}
       </div>
-
-
     </div>
   );
 };

@@ -1,8 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-
-import { Building2, User, Briefcase, Mail, Phone, DollarSign, ChevronDown, Star, Trash2, Plus, Cross } from 'lucide-react';
+import {
+  Building2,
+  User,
+  Briefcase,
+  Mail,
+  Phone,
+  DollarSign,
+  ChevronDown,
+  Trash2,
+  Plus,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '../../utils/utils';
 import type { LeadSource, LeadStatus } from '../../types/lead';
@@ -43,6 +52,43 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     value: 0,
   });
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.company.trim()) {
+      newErrors.company = 'Company is required';
+    }
+
+    if (!formData.opportunityName.trim()) {
+      newErrors.opportunityName = 'Opportunity name is required';
+    }
+
+    if (!formData.contactName.trim()) {
+      newErrors.contactName = 'Contact name is required';
+    }
+
+    // Email validation (only if entered)
+    if (formData.contactEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.contactEmail)) {
+        newErrors.contactEmail = 'Please enter a valid email address';
+      }
+    }
+
+    // Phone validation (only if entered)
+    if (formData.contactPhone) {
+      const phoneRegex = /^[0-9]{10,}$/;
+      if (!phoneRegex.test(formData.contactPhone)) {
+        newErrors.contactPhone = 'Mobile number must be at least 10 digits';
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const resetForm = () => {
     setFormData({
       company: '',
@@ -52,42 +98,31 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       contactPhone: '',
       value: 0,
     });
+    setErrors({});
     setSelectedStatus(defaultStatus);
   };
 
-
-
-
   const handleAdd = async () => {
-    if (!formData.company || !formData.opportunityName) {
-      toast.error('Please fill required fields');
+    if (!validateForm()) {
       return;
     }
 
     try {
-      await dispatch(createNewLead({
-        ...formData,
-        company: formData.company,
-        opportunityName: formData.opportunityName,
-        contactName: formData.contactName,
-        contactEmail: formData.contactEmail,
-        contactPhone: formData.contactPhone,
-        value: formData.value,
-        status: selectedStatus,
-        source: 'web' as LeadSource,
-        owner: "you",
-      })).unwrap();
+      await dispatch(
+        createNewLead({
+          ...formData,
+          status: selectedStatus,
+          source: 'web' as LeadSource,
+          owner: 'you',
+        })
+      ).unwrap();
 
       toast.success(`Lead added to ${statusLabels[selectedStatus]}`);
       resetForm();
       setOpen(false);
     } catch (error) {
-      toast.error(error as string || 'Failed to create lead');
+      toast.error((error as string) || 'Failed to create lead');
     }
-  };
-
-  const handleClear = () => {
-    resetForm();
   };
 
   return (
@@ -99,26 +134,19 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           <ChevronDown className="w-4 h-4" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent
-        className="w-80 p-0 bg-card border border-border shadow-lg z-50"
-        align="start"
-        sideOffset={8}
-      >
-        {/* Arrow pointer */}
-        <div className="absolute -top-2 left-6 w-4 h-4 bg-primary rotate-45" />
 
-        {/* Status selector tabs */}
-        <div className=" transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm p-2 rounded-t-lg">
+      <PopoverContent className="w-80 p-0 bg-card border shadow-lg" align="start">
+        <div className="bg-indigo-600 text-white p-2 rounded-t-lg">
           <div className="flex gap-1">
             {(Object.keys(statusLabels) as LeadStatus[]).map((status) => (
               <button
                 key={status}
                 onClick={() => setSelectedStatus(status)}
                 className={cn(
-                  "px-3 py-1.5 text-xs font-medium rounded transition-all",
+                  'px-3 py-1.5 text-xs font-medium rounded',
                   selectedStatus === status
-                    ? "bg-primary-foreground text-indigo-600"
-                    : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                    ? 'bg-white text-indigo-600'
+                    : 'text-white/70 hover:text-white'
                 )}
               >
                 {statusLabels[status]}
@@ -127,95 +155,135 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           </div>
         </div>
 
-        {/* Form content */}
         <div className="p-4 space-y-3">
           {/* Company */}
-          <div className="flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-muted-foreground shrink-0" />
-            <Input
-              value={formData.company}
-              onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-              // disabled={!isEditing && mode === 'view'}
-
-              placeholder="Company name"
-            />
-
+          <div>
+            <div className="flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-muted-foreground" />
+              <Input
+                value={formData.company}
+                onChange={(e) =>
+                  setFormData({ ...formData, company: e.target.value })
+                }
+                placeholder="Company name"
+              />
+            </div>
+            {errors.company && (
+              <p className="text-xs text-red-500 mt-1">{errors.company}</p>
+            )}
           </div>
 
-          {/* Contact */}
-          <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-muted-foreground shrink-0" />
-            <Input
-              value={formData.contactName}
-              onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
-              placeholder="Contact"
-              className="h-9 text-sm"
-            />
+          {/* Contact Name */}
+          <div>
+            <div className="flex items-center gap-2">
+              <User className="w-4 h-4 text-muted-foreground" />
+              <Input
+                value={formData.contactName}
+                onChange={(e) =>
+                  setFormData({ ...formData, contactName: e.target.value })
+                }
+                placeholder="Contact"
+              />
+            </div>
+            {errors.contactName && (
+              <p className="text-xs text-red-500 mt-1">{errors.contactName}</p>
+            )}
           </div>
 
-          {/* Opportunity Name */}
-          <div className="flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-muted-foreground shrink-0" />
-            <Input
-              value={formData.opportunityName}
-              onChange={(e) => setFormData({ ...formData, opportunityName: e.target.value })}
-              placeholder="Opportunity's Name"
-              className="h-9 text-sm"
-            />
+          {/* Opportunity */}
+          <div>
+            <div className="flex items-center gap-2">
+              <Briefcase className="w-4 h-4 text-muted-foreground" />
+              <Input
+                value={formData.opportunityName}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    opportunityName: e.target.value,
+                  })
+                }
+                placeholder="Opportunity Name"
+              />
+            </div>
+            {errors.opportunityName && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.opportunityName}
+              </p>
+            )}
           </div>
 
-          {/* Contact Email */}
-          <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
-            <Input
-              type="email"
-              value={formData.contactEmail}
-              onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
-              placeholder="Contact Email"
-              className="h-9 text-sm"
-            />
+          {/* Email */}
+          <div>
+            <div className="flex items-center gap-2">
+              <Mail className="w-4 h-4 text-muted-foreground" />
+              <Input
+                value={formData.contactEmail}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    contactEmail: e.target.value,
+                  })
+                }
+                placeholder="Contact Email"
+              />
+            </div>
+            {errors.contactEmail && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.contactEmail}
+              </p>
+            )}
           </div>
 
-          {/* Contact Phone */}
-          <div className="flex items-center gap-2">
-            <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
-            <Input
-              value={formData.contactPhone}
-              onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
-              placeholder="Contact Phone"
-              className="h-9 text-sm"
-            />
+          {/* Phone */}
+          <div>
+            <div className="flex items-center gap-2">
+              <Phone className="w-4 h-4 text-muted-foreground" />
+              <Input
+                value={formData.contactPhone}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    contactPhone: e.target.value,
+                  })
+                }
+                placeholder="Contact Phone"
+              />
+            </div>
+            {errors.contactPhone && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.contactPhone}
+              </p>
+            )}
           </div>
 
           {/* Value */}
           <div className="flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-muted-foreground shrink-0" />
+            <DollarSign className="w-4 h-4 text-muted-foreground" />
             <Input
               type="number"
               value={formData.value || ''}
-              onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
+              onChange={(e) =>
+                setFormData({ ...formData, value: Number(e.target.value) })
+              }
               placeholder="0.00"
-              className="h-9 text-sm"
             />
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-between pt-2 border-t border-border">
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                onClick={handleAdd}
-                disabled={isSubmitting}
-                className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm"
-              >
-                {isSubmitting ? 'Adding...' : 'Add'}
-              </Button>
-            </div>
+          <div className="flex justify-between pt-2 border-t">
             <Button
+              size="sm"
+              onClick={handleAdd}
+              disabled={isSubmitting}
+              className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm"
+            >
+              {isSubmitting ? 'Adding...' : 'Add'}
+            </Button>
 
+            <Button
               size="icon"
               variant="ghost"
-              onClick={handleClear}
+              onClick={resetForm}
               className="h-8 w-8 text-muted-foreground hover:text-destructive"
             >
               <Trash2 className="w-4 h-4" />
