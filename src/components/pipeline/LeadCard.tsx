@@ -67,11 +67,8 @@ export const LeadCard = ({ lead, onClick, onDragStart }: LeadCardProps) => {
         </div>
       </div>
 
-      <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">
-          Owner: <span className="text-foreground font-medium">{lead.owner.split(' ')[0]}</span>
-        </span>
-        <span className={cn(
+      <div className="mt-3 pt-3 border-t border-border flex items-center justify-end">
+        {/* <span className={cn(
           "text-xs px-2 py-1 rounded-full font-medium capitalize",
           lead.source === 'web' && "bg-primary/10 text-primary",
           lead.source === 'phone' && "bg-warning/10 text-warning",
@@ -79,7 +76,11 @@ export const LeadCard = ({ lead, onClick, onDragStart }: LeadCardProps) => {
           lead.source === 'partner' && "bg-accent/10 text-accent",
         )}>
           {lead.source}
+        </span> */}
+        <span className="text-xs text-muted-foreground ">
+          Owner: <span className="text-foreground font-medium">{lead.owner.split(' ')[0]}</span>
         </span>
+
       </div>
     </div>
   );
