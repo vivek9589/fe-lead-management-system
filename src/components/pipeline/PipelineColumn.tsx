@@ -33,6 +33,11 @@ const statusConfig: Record<LeadStatus, { label: string; color: string; bgColor: 
     color: 'bg-stage-won', 
     bgColor: 'bg-stage-won/5 border-stage-won/20' 
   },
+  rejected: { 
+    label: 'Rejected', 
+    color: 'bg-destructive', 
+    bgColor: 'bg-destructive/5 border-destructive/20' 
+  },
 };
 
 export const PipelineColumn = ({

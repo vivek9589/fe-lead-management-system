@@ -1,4 +1,4 @@
-export type LeadStatus = 'new' | 'qualified' | 'proposition' | 'won';
+export type LeadStatus = 'new' | 'qualified' | 'proposition' | 'won' | 'rejected';
 
 export type LeadSource = 'web' | 'phone' | 'referral' | 'partner' | 'other';
 
