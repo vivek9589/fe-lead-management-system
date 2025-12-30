@@ -230,6 +230,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                 disabled={!isEditing && mode === 'view'}
                 className="pl-10"
                 placeholder="+1 555-0100"
+                maxLength={10}
               />
             </div>
           </div>

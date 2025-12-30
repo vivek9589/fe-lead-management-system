@@ -6,6 +6,8 @@ interface User {
   role: 'ADMIN' | 'SALES_USER';
   permissions: string[];
   id?: string | number; 
+  firstName: string;
+  lastName: string;
 }
 
 interface AuthState {

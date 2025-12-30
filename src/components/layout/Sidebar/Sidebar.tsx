@@ -7,32 +7,36 @@ import { COLORS } from '../../../constants/color';
 import Bi_BlackLogo from '../../../../public/bilogo.png'
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../../app/store'
+import { LogOut } from 'lucide-react';
+import { useDispatch } from 'react-redux';
+import { logout } from '../../../features/auth/authSlice';
 interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ 
-  collapsed, 
+export const Sidebar: React.FC<SidebarProps> = ({
+  collapsed,
   onToggle,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
   // const { user } = useAuth();
-  
+  const dispatch = useDispatch();
+
   const { user } = useSelector((state: RootState) => state.auth);
 
   const menuItems = user?.role === 'ADMIN' ? ADMIN_MENU_ITEMS : SALES_MENU_ITEMS;
 
   const getActiveMenu = () => {
     const currentPath = location.pathname;
-    
+
     // Check main menu items
     for (const item of menuItems) {
       if (currentPath === item.path || currentPath.startsWith(item.path + '/')) {
         return item.id;
       }
-      
+
       // Check submenu items
       if (item.submenu) {
         for (const subItem of item.submenu) {
@@ -42,7 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }
       }
     }
-    
+
     return menuItems[0]?.id || 'dashboard';
   };
 
@@ -56,11 +60,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
     navigate(path);
   };
 
+  const handleSignOut = () => {
+    dispatch(logout());          // clear auth state
+    localStorage.clear();        // optional (token, user, etc.)
+    navigate('/login');          // redirect to login
+  };
+
   return (
-    <aside className={`bg-white border-r border-gray-200 transition-all duration-300 flex flex-col ${
-      collapsed ? 'w-20' : 'w-64'
-    }`}>
-      
+    <aside className={`bg-white border-r border-gray-200 transition-all duration-300 flex flex-col ${collapsed ? 'w-20' : 'w-64'
+      }`}>
+
       <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
         {!collapsed && (
           <div className="flex items-center gap-2">
@@ -77,7 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           </div>
         )}
-        <button 
+        <button
           onClick={onToggle}
           className={`p-2 ${COLORS.secondary.bgHover} rounded-lg transition-colors`}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -103,13 +112,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Help Section */}
       {!collapsed && (
         <div className="border-t border-gray-200 p-4">
-          <div className="bg-blue-50 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-colors">
+          <div className="bg-blue-50 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-colors mb-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-blue-900">Knowledge Base</span>
               <HelpCircle size={16} className="text-blue-600" />
             </div>
             <p className="text-xs text-blue-600 mt-1">Get help & support</p>
           </div>
+
+          {/* Sign Out */}
+          <button
+            onClick={handleSignOut}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
+                 text-gray-700 hover:text-red-600 hover:bg-red-50
+                 transition-colors"
+          >
+            <LogOut size={16} />
+            Sign Out
+          </button>
         </div>
       )}
     </aside>

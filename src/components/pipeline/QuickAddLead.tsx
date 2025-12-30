@@ -41,6 +41,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   const [open, setOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<LeadStatus>(defaultStatus);
   const [ownerName, setOwnerName] = useState('');
+  const [isEmailValid, setIsEmailValid] = useState(true);
 
   // Initialize form with owner name
   const [formData, setFormData] = useState({
@@ -53,6 +54,8 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -69,16 +72,14 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       newErrors.contactName = 'Contact name is required';
     }
 
-    // Email validation (only if entered)
-    if (formData.contactEmail) {
+    if (!formData.contactEmail) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formData.contactEmail)) {
         newErrors.contactEmail = 'Please enter a valid email address';
       }
     }
 
-    // Phone validation (only if entered)
-    if (formData.contactPhone) {
+    if (!formData.contactPhone) {
       const phoneRegex = /^[0-9]{10,}$/;
       if (!phoneRegex.test(formData.contactPhone)) {
         newErrors.contactPhone = 'Mobile number must be at least 10 digits';
@@ -122,6 +123,11 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   }, [dispatch, user?.id]);
 
   const handleAdd = async () => {
+    if (formData.contactEmail && !emailRegex.test(formData.contactEmail)) {
+      toast.error('Email is not valid. Please enter a valid email address');
+      return;
+    }
+
     if (!validateForm()) {
       return;
     }
@@ -143,6 +149,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       toast.error((error as string) || 'Failed to create lead');
     }
   };
+
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -237,12 +244,28 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
               <Mail className="w-4 h-4 text-muted-foreground" />
               <Input
                 value={formData.contactEmail}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const value = e.target.value;
+
                   setFormData({
                     ...formData,
-                    contactEmail: e.target.value,
-                  })
-                }
+                    contactEmail: value,
+                  });
+
+                  if (value && !emailRegex.test(value)) {
+                    setIsEmailValid(false);
+                    setErrors((prev) => ({
+                      ...prev,
+                      contactEmail: 'Enter valid email address',
+                    }));
+                  } else {
+                    setIsEmailValid(true);
+                    setErrors((prev) => {
+                      const { contactEmail, ...rest } = prev;
+                      return rest;
+                    });
+                  }
+                }}
                 placeholder="Contact Email"
               />
             </div>
@@ -258,6 +281,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
             <div className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-muted-foreground" />
               <Input
+                // type="number"
                 value={formData.contactPhone}
                 onChange={(e) =>
                   setFormData({
@@ -266,6 +290,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                   })
                 }
                 placeholder="Contact Phone"
+                maxLength={10}
               />
             </div>
             {errors.contactPhone && (
@@ -293,7 +318,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
             <Button
               size="sm"
               onClick={handleAdd}
-              disabled={isSubmitting}
+              disabled={isSubmitting || !isEmailValid}
               className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm"
             >
               {isSubmitting ? 'Adding...' : 'Add'}

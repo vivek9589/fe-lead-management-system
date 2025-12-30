@@ -1,12 +1,17 @@
 import React from 'react';
 import { Home, HelpCircle, Mail, Settings } from 'lucide-react';
 import { COLORS } from '../../../constants/color';
+import { useNavigate } from 'react-router-dom';
+import { useAppSelector } from '../../../hooks';
+import type { RootState } from '../../../app/store';
 
 interface HeaderProps {
   userName: string;
 }
 
 export const Header: React.FC<HeaderProps> = ({ userName }) => {
+  const navigate = useNavigate();
+  const { user } = useAppSelector((state: RootState) => state.auth);
   return (
     <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6">
       <div className="flex items-center gap-2">
@@ -15,13 +20,13 @@ export const Header: React.FC<HeaderProps> = ({ userName }) => {
       </div>
       
       <div className="flex items-center gap-4">
-        <button className={`p-2 ${COLORS.secondary.bgHover} rounded-lg transition-colors`}>
+        {/* <button className={`p-2 ${COLORS.secondary.bgHover} rounded-lg transition-colors`}>
           <HelpCircle size={20} className={`${COLORS.secondary.text}`} />
-        </button>
-        <button className={`p-2 ${COLORS.secondary.bgHover} rounded-lg transition-colors`}>
+        </button> */}
+        {/* <button className={`p-2 ${COLORS.secondary.bgHover} rounded-lg transition-colors`}>
           <Mail size={20} className={`${COLORS.secondary.text}`} />
-        </button>
-        <button className={`p-2 ${COLORS.secondary.bgHover} rounded-lg transition-colors`}>
+        </button> */}
+        <button className={`p-2 ${COLORS.secondary.bgHover} rounded-lg transition-colors`} onClick={() => navigate(`${user?.role === 'ADMIN' ? '/admin/settings/profile' : '/sales/settings/profile'}`)}>
           <Settings size={20} className={`${COLORS.secondary.text}`} />
         </button>
         

@@ -4,11 +4,9 @@ import { api } from './api';
 
 
 export const userService = {
-  inviteUser: async (email: string) => {
+  inviteUser: async (payload: { email: string; firstName: string; lastName: string }) => {
     try {
-      const response = await api.post(`/sales-user/invite`, null, {
-        params: { email }
-      });
+      const response = await api.post(`/sales-user/invite`, payload);
       
       return response.data;
     } catch (error: unknown) {

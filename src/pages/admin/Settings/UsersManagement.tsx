@@ -22,6 +22,8 @@ export const UsersManagement: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
 
   const validateEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,7 +63,7 @@ export const UsersManagement: React.FC = () => {
 
   const mapUserToApiUpdatePayload = (user: User) => {
     const [firstName = '', lastName = ''] = user.name.split(' ');
-  
+
     return {
       firstName,
       lastName,
@@ -71,7 +73,7 @@ export const UsersManagement: React.FC = () => {
     };
   };
 
-  
+
   useEffect(() => {
     fetchActiveUserCount();
   }, []);
@@ -79,7 +81,7 @@ export const UsersManagement: React.FC = () => {
   const fetchActiveUserCount = async () => {
     try {
       const response = await userService.getActiveUserCount();
-      
+
       if (response.success && typeof response.data === 'number') {
         setActiveUserCount(response.data);
       }
@@ -89,8 +91,13 @@ export const UsersManagement: React.FC = () => {
   };
 
   const handleInvite = async () => {
+    if (!firstName.trim()) {
+      setError('First name is required');
+      return;
+    }
+
     if (!email.trim()) {
-      setError('Please enter an email address');
+      setError('Email is required');
       return;
     }
 
@@ -104,29 +111,38 @@ export const UsersManagement: React.FC = () => {
     setSuccess(null);
 
     try {
-      
-    await userService.inviteUser(email);
-    setSuccess(`Invitation sent successfully to ${email}`);
-    toast.success(`Invitation sent to ${email}`);
-    setEmail('');
-      
+      const payload = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: email.trim(),
+      };
+
+      await userService.inviteUser(payload);
+
+      setSuccess(`Invitation sent successfully to ${email}`);
+      toast.success(`Invitation sent to ${email}`);
+
+      setFirstName('');
+      setLastName('');
+      setEmail('');
+
       setTimeout(() => setSuccess(null), 5000);
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-          const errorMessage =
-            error.response?.data?.error ||
-            error.response?.data?.message ||
-            'Failed to send invitation';
-      
-          toast.error(errorMessage);
-        } else {
-          toast.error('Failed to send invitation');
-        }
+      if (axios.isAxiosError(error)) {
+        const errorMessage =
+          error.response?.data?.error ||
+          error.response?.data?.message ||
+          'Failed to send invitation';
+
+        toast.error(errorMessage);
+      } else {
+        toast.error('Failed to send invitation');
+      }
     } finally {
       setIsLoading(false);
     }
-      
   };
+
 
   const handleManageUsers = async () => {
     setIsFetchingUsers(true);
@@ -134,11 +150,11 @@ export const UsersManagement: React.FC = () => {
 
     try {
       const response = await userService.getAllUsers();
-      
+
       if (response.status === 200 && response.data) {
         const apiUsers: ApiUser[] = response.data;
         const formattedUsers = apiUsers.map(convertApiUserToUser);
-        
+
         setUsers(formattedUsers);
         setShowManageUsers(true);
         toast.dismiss();
@@ -163,13 +179,13 @@ export const UsersManagement: React.FC = () => {
   const handleUpdateUser = async (updatedUser: User) => {
     try {
       toast.loading('Updating user...');
-      
+
       const payload = mapUserToApiUpdatePayload(updatedUser);
 
       await profileService.updateUserProfile(updatedUser.id, payload);
 
       setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
-      
+
       toast.dismiss();
       toast.success('User updated successfully');
       setEditingUser(null);
@@ -183,12 +199,12 @@ export const UsersManagement: React.FC = () => {
   const handleDeleteUser = async (userId: string) => {
     try {
       toast.loading('Deleting user...');
-      
+
       await userService.deleteUser(userId);
-      
+
       setUsers(users.filter(u => u.id !== userId));
       setActiveUserCount(prev => prev - 1);
-      
+
       toast.dismiss();
       toast.success('User deleted successfully');
     } catch (error) {
@@ -213,7 +229,7 @@ export const UsersManagement: React.FC = () => {
           onEdit={handleEditUser}
           onDelete={handleDeleteUser}
         />
-        
+
         {editingUser && (
           <EditUserModal
             user={editingUser}
@@ -239,7 +255,27 @@ export const UsersManagement: React.FC = () => {
         <div className="bg-white rounded-lg border p-6">
           <h2 className="text-lg font-semibold mb-4">Invite New Users</h2>
 
-          <div className="flex gap-3">
+
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+            <Input
+              value={firstName}
+              onChange={(e) => {
+                setFirstName(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="First Name *"
+              disabled={isLoading}
+            />
+
+            <Input
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              placeholder="Last Name"
+              disabled={isLoading}
+            />
+
             <Input
               value={email}
               onChange={(e) => {
@@ -251,11 +287,14 @@ export const UsersManagement: React.FC = () => {
               className="flex-1 px-3 py-2 border rounded text-sm"
               disabled={isLoading}
             />
+
+            <div>
             <Button
               onClick={handleInvite}
-              disabled={isLoading || !email.trim()}
+                disabled={isLoading || !email.trim() || !firstName.trim()}
               className={`${COLORS.primary.bg} ${COLORS.primary.bgHover} text-white px-6 rounded flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
             >
+
               {isLoading ? (
                 <>
                   Sending...
@@ -266,13 +305,13 @@ export const UsersManagement: React.FC = () => {
                   Invite
                 </>
               )}
-            </Button>
+              </Button></div>
           </div>
-          
+
           {error && (
             <p className="mt-2 text-sm text-red-600">{error}</p>
           )}
-          
+
           <div className="mt-3 flex items-start gap-2 text-xs text-gray-600">
             <Info size={14} className="mt-0.5 flex-shrink-0" />
             <span>

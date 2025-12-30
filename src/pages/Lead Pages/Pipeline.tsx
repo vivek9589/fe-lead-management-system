@@ -173,17 +173,6 @@ export const Pipeline = () => {
     );
   }
 
-  if (error) {
-    return (
-      <div className="p-8 h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-destructive mb-2">Something wents wrong ! </p>
-          <p className="text-muted-foreground text-sm">Please wait or refresh after some time.</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="h-screen flex flex-col overflow-hidden">
       {/* Header */}
