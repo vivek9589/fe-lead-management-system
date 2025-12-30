@@ -81,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               />
             </div>
             <div>
-              <div className="font-bold text-gray-900">Brain Inventory</div>
+              <div className="font-bold text-gray-900">InventoTrack</div>
 
             </div>
           </div>

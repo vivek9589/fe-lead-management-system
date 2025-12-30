@@ -76,21 +76,21 @@ export const ResetPasswordPage: React.FC = () => {
   return (
     <div className="w-full min-h-screen flex flex-col lg:flex-row bg-white">
       {/* Logo */}
-      <div className="absolute top-6 left-6 z-10">
+      <div className="absolute left-6 z-10">
         <img
           src="/bilogo.png"
           alt="Brain Inventory Logo"
-          className="h-24 w-auto object-contain"
+          className="h-40 w-auto object-contain"
         />
       </div>
 
       {/* Left Section */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-8 py-20 lg:py-12 bg-gradient-to-br from-gray-50 to-white">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md pt-8">
           {!isSuccess ? (
             <>
-              <div className="mb-10">
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              <div className="mb-10 pt-10">
+                <h1 className="text-3xl font-bold text-gray-900 mb-1 ">
                   Reset Password
                 </h1>
                 <p className="text-sm text-gray-600">
@@ -207,7 +207,7 @@ export const ResetPasswordPage: React.FC = () => {
           )}
 
           <p className="text-center text-xs mt-8 text-gray-500">
-            © 2024 Brain Inventory. All rights reserved.
+            © 2025 Brain Inventory. All rights reserved.
           </p>
         </div>
       </div>

@@ -105,7 +105,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="w-full min-h-screen flex flex-col lg:flex-row bg-white">
-      <div className="absolute top-6 left-6 z-10">
+      <div className="absolute left-6 z-10">
         <img
           src="/bilogo.png"
           alt="Brain Inventory Logo"
@@ -116,11 +116,11 @@ export const LoginPage: React.FC = () => {
       {/* Left Side - Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-20 lg:py-12 bg-gradient-to-br from-gray-50 to-white">
         <div className="w-full max-w-md">
-          <div className="mb-10 text-center">
-            <h1 className="text-3xl  text-center font-bold text-gray-900 mb-2">
+          <div className="mb-10 text-center pt-10">
+            <h1 className="text-3xl text-center text-gray-900 mb-1 ">
               👋 Welcome To
             </h1>
-            <p className="text-3xl text-center text-gray-600 ml-10">InventoTrack</p>
+            <p className="text-3xl text-center font-bold text-gray-600 ml-10">InventoTrack</p>
           </div>
 
           <div className="space-y-5">

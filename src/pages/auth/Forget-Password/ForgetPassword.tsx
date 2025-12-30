@@ -96,11 +96,11 @@ export const ForgotPasswordPage: React.FC = () => {
   return (
     <div className="w-full min-h-screen flex flex-col lg:flex-row bg-white">
      
-      <div className="absolute top-6 left-6 z-10">
+     <div className="absolute left-6 z-10">
         <img
           src="/bilogo.png"
           alt="Brain Inventory Logo"
-          className="h-24 w-auto object-contain"
+          className="h-40 w-auto object-contain"
         />
       </div>
 
@@ -109,7 +109,7 @@ export const ForgotPasswordPage: React.FC = () => {
           {!isEmailSent ? (
             <>
               <div className="mb-10">
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                <h1 className="text-3xl font-bold text-gray-900 mb-1 pt-10">
                   Forgot Password?
                 </h1>
                 <p className="text-sm text-gray-600">
@@ -210,7 +210,7 @@ export const ForgotPasswordPage: React.FC = () => {
           )}
 
            <p className="text-center text-xs mt-8">
-            © 2024 Brain Inventory. All rights reserved.
+            © 2025 Brain Inventory. All rights reserved.
           </p>
         </div>
       </div>
