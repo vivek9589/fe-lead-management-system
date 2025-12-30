@@ -51,7 +51,7 @@ export const Pipeline = () => {
     fetchLeadsByRole();
   }, [dispatch, user]);
 
-  const statuses: LeadStatus[] = ['new', 'qualified', 'proposition', 'won'];
+  const statuses: LeadStatus[] = ['new', 'qualified', 'proposition', 'won', 'rejected'];
 
   const filteredLeads = leads.filter(lead => {
     const searchLower = searchQuery.toLowerCase();
@@ -83,6 +83,7 @@ export const Pipeline = () => {
       qualified: [],
       proposition: [],
       won: [],
+      rejected: [],
     };
 
     filteredLeads.forEach((lead) => {

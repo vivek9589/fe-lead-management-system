@@ -30,6 +30,7 @@ const statusLabels: Record<LeadStatus, string> = {
   qualified: 'Qualified',
   proposition: 'Proposition',
   won: 'Won',
+  rejected: 'Rejected',
 };
 
 
@@ -161,9 +162,9 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-80 p-0 bg-card border shadow-lg" align="start">
+      <PopoverContent className="w-[360px] max-w-[95vw] p-0 bg-card border shadow-lg overflow-hidden" align="start">
         <div className="bg-indigo-600 text-white p-2 rounded-t-lg">
-          <div className="flex gap-1">
+          <div className="flex gap-0">
             {(Object.keys(statusLabels) as LeadStatus[]).map((status) => (
               <button
                 key={status}
@@ -181,12 +182,13 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           </div>
         </div>
 
-        <div className="p-4 space-y-3">
+        <div className="p-4 space-y-3 max-h-[70vh] overflow-y-auto">
           {/* Company */}
           <div>
             <div className="flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-muted-foreground" />
+              <Building2 className="w-4 h-4 shrink-0 text-muted-foreground" />
               <Input
+                className='flex-1 w-full'
                 value={formData.company}
                 onChange={(e) =>
                   setFormData({ ...formData, company: e.target.value })
@@ -202,8 +204,9 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           {/* Contact Name */}
           <div>
             <div className="flex items-center gap-2">
-              <User className="w-4 h-4 text-muted-foreground" />
+              <User className="w-4 h-4 shrink-0 text-muted-foreground" />
               <Input
+                className='flex-1 w-full'
                 value={formData.contactName}
                 onChange={(e) =>
                   setFormData({ ...formData, contactName: e.target.value })
@@ -219,8 +222,9 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           {/* Opportunity */}
           <div>
             <div className="flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-muted-foreground" />
+              <Briefcase className="w-4 h-4 shrink-0 text-muted-foreground " />
               <Input
+                className='flex-1 w-full'
                 value={formData.opportunityName}
                 onChange={(e) =>
                   setFormData({
@@ -241,8 +245,9 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           {/* Email */}
           <div>
             <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-muted-foreground" />
+              <Mail className="w-4 h-4 shrink-0 text-muted-foreground" />
               <Input
+                className='flex-1 w-full'
                 value={formData.contactEmail}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -279,9 +284,12 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           {/* Phone */}
           <div>
             <div className="flex items-center gap-2">
-              <Phone className="w-4 h-4 text-muted-foreground" />
+              <Phone className="w-4 h-4 shrink-0 text-muted-foreground" />
               <Input
                 // type="number"
+                className='flex-1 w-full'
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={formData.contactPhone}
                 onChange={(e) =>
                   setFormData({
@@ -302,9 +310,10 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
 
           {/* Value */}
           <div className="flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-muted-foreground" />
+            <DollarSign className="w-4 h-4 shrink-0 text-muted-foreground" />
             <Input
               type="number"
+              className='flex-1 w-full'
               value={formData.value || ''}
               onChange={(e) =>
                 setFormData({ ...formData, value: Number(e.target.value) })
