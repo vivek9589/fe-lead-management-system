@@ -95,6 +95,10 @@ export const UsersManagement: React.FC = () => {
       setError('First name is required');
       return;
     }
+    if (firstName.length < 3) {
+      setError('First name must be at least 3 characters long');
+      return;
+    }
 
     if (!email.trim()) {
       setError('Email is required');

@@ -22,7 +22,6 @@ import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
 import type { RootState } from '../../app/store';
 import { addSource, fetchSources, selectLeadSources, selectLeadSourcesLoading } from '../../features/lead/leadSourceSlice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Label } from '../ui/label';
 
 interface QuickAddLeadProps {
   defaultStatus?: LeadStatus;
@@ -50,6 +49,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   const [isEmailValid, setIsEmailValid] = useState(true);
   const [isAddingSource, setIsAddingSource] = useState(false);
   const [newSourceName, setNewSourceName] = useState('');
+  const [sourceSearch, setSourceSearch] = useState('');
 
 
   // Initialize form with owner name
@@ -192,7 +192,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
 
       setFormData(prev => ({
         ...prev,
-        source: res.sourceName.toLowerCase(),
+        source: res.sourceName,
       }));
 
       setIsAddingSource(false);
@@ -213,6 +213,22 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   useEffect(() => {
     dispatch(fetchSources());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (sourceSearch.trim().length < 3) return;
+
+    const match = sources.find(src =>
+      src.sourceName.toLowerCase().includes(sourceSearch.toLowerCase())
+    );
+
+    if (match) {
+      setFormData(prev => ({
+        ...prev,
+        source: match.sourceName,
+      }));
+    }
+  }, [sourceSearch, sources]);
+
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -256,7 +272,9 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
               <SelectTrigger>
                 <SelectValue placeholder="Select source" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                onPointerDownOutside={(e) => e.preventDefault()}
+              >
                 {sourcesLoading ? (
                   <div className="p-2 text-center text-sm text-muted-foreground">
                     Loading sources...
@@ -265,8 +283,8 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                   <>
                     {sources.map((source) => (
                       <SelectItem
-                        key={source.id}
-                        value={source.sourceName.toLowerCase()}
+                        key={source.id || source.sourceName}
+                        value={source.sourceName}
                       >
                         {source.sourceName}
                       </SelectItem>
@@ -279,11 +297,18 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                         >
                           <Input
                             value={newSourceName}
-                            onChange={(e) => setNewSourceName(e.target.value)}
-                            placeholder="Enter new source"
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setNewSourceName(value);
+                              setSourceSearch(value);
+                            }}
+                            placeholder="Add new source"
                             className="h-8 text-sm"
                             autoFocus
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => e.stopPropagation()}
                           />
+
                           <div className="flex justify-end space-x-2">
                             <Button
                               variant="ghost"
@@ -300,7 +325,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                               onClick={handleAddSource}
                               disabled={!newSourceName.trim()}
                             >
-                              Add
+                              Add source
                             </Button>
                           </div>
                         </div>
