@@ -127,14 +127,14 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
           </div>
 
           {/* Department */}
-          {profile.department && (
+          {profile.company.department && (
             <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
               <div className="p-2 bg-purple-100 rounded-lg">
                 <Briefcase size={18} className="text-purple-600" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-gray-500 font-medium">Department</p>
-                <p className="text-sm text-gray-900 truncate">{profile.department}</p>
+                <p className="text-sm text-gray-900 truncate">{profile.company.department}</p>
               </div>
             </div>
           )}

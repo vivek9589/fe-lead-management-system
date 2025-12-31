@@ -5,7 +5,6 @@ export interface AdminProfile {
   email: string;
   phone: string;
   role: string;
-  department: string;
   avatar?: string;
   bio?: string;
   isActive?: boolean | null;
@@ -21,6 +20,7 @@ export interface AdminProfile {
     name: string;
     position: string;
     joinedDate: string;
+    department:string;
   };
   social: {
     linkedin?: string;

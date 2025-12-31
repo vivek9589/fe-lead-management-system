@@ -11,11 +11,23 @@ interface CompanyInfoProps {
 
 export const CompanyInfo: React.FC<CompanyInfoProps> = ({ profile, onUpdate }) => {
   const [isEditing, setIsEditing] = React.useState(false);
-  const [formData, setFormData] = React.useState(profile.company);
+  const [formData, setFormData] = React.useState({
+    name: profile.company.name || '',
+    position: profile.company.position || '',
+    joinedDate: profile.company.joinedDate || '',
+    department: profile.company.department || ''
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdate({ company: formData });
+    onUpdate({ 
+      company: {
+        name: formData.name,
+        position: formData.position,
+        joinedDate: formData.joinedDate,
+        department: formData.department
+      }
+    });
     setIsEditing(false);
   };
 
@@ -25,29 +37,29 @@ export const CompanyInfo: React.FC<CompanyInfoProps> = ({ profile, onUpdate }) =
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Input
             label="Company Name"
-            value={formData.name || ''}
+            value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             placeholder="Enter company name"
           />
           <Input
             label="Position"
-            value={formData.position || ''}
+            value={formData.position}
             onChange={(e) => setFormData({ ...formData, position: e.target.value })}
             placeholder="Your role"
           />
           <Input
             label="Joined Date"
             type="date"
-            value={formData.joinedDate || ''}
+            value={formData.joinedDate}
             onChange={(e) => setFormData({ ...formData, joinedDate: e.target.value })}
-            disabled={!isEditing}
           />
           <Input
             label="Department"
-            value={profile.department}
+            value={formData.department}
+            onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+            placeholder="Your department"
           />
         </div>
-
         <div className="flex gap-3 mt-6">
           {isEditing ? (
             <>
