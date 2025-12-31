@@ -218,7 +218,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     if (sourceSearch.trim().length < 3) return;
 
     const match = sources.find(src =>
-      src.sourceName.toLowerCase().includes(sourceSearch.toLowerCase())
+      src?.sourceName?.toLowerCase().includes(sourceSearch.toLowerCase())
     );
 
     if (match) {

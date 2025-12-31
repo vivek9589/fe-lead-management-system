@@ -117,7 +117,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     if (sourceSearch.trim().length < 3) return;
 
     const match = sources.find(src =>
-      src.sourceName.toLowerCase().includes(sourceSearch.toLowerCase())
+      src?.sourceName?.toLowerCase().includes(sourceSearch.toLowerCase())
     );
 
     if (match) {
@@ -459,6 +459,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                             </Button>
                             <Button
                               size="sm"
+                              className=""
                               onClick={handleAddSource}
                               disabled={!newSourceName.trim()}
                             >
