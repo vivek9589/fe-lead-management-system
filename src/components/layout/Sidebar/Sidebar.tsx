@@ -73,7 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
         {!collapsed && (
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br rounded-lg flex items-center justify-center">
+            <div className="w-18 h-14 bg-gradient-to-br rounded-lg flex items-center justify-center">
               <img
                 src={Bi_BlackLogo}
                 alt="Logo"

@@ -37,10 +37,10 @@ export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="All">All</SelectItem>
-              <SelectItem value="Today">Today</SelectItem>
-              <SelectItem value="This Week">This Week</SelectItem>
-              <SelectItem value="This Month">This Month</SelectItem>
-              <SelectItem value="This Year">This Year</SelectItem>
+              <SelectItem value="today">Today</SelectItem>
+              <SelectItem value="this_week">This Week</SelectItem>
+              <SelectItem value="this_month">This Month</SelectItem>
+              <SelectItem value="this_year">This Year</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -55,9 +55,9 @@ export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="All">All</SelectItem>
-              <SelectItem value="Gabrielle">Gabrielle</SelectItem>
-              <SelectItem value="Ori">Ori</SelectItem>
-              <SelectItem value="Dafna">Dafna</SelectItem>
+              <SelectItem value="Alisha Khan">Alisha Khan</SelectItem>
+              <SelectItem value="Tarun Upadhyay">Tarun Upadhyay</SelectItem>
+              <SelectItem value="Sufiyan Rao">Sufiyan Rao</SelectItem>
             </SelectContent>
           </Select>
         </div>

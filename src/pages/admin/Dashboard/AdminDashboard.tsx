@@ -4,7 +4,9 @@ import { StatsCard } from '../../../components/dashboard/StatsCard';
 import { BarChart } from '../../../components/dashboard/BarChart';
 import { DonutChart } from '../../../components/dashboard/DonutChart';
 import { LeadsOverviewHeader } from '../../../components/dashboard/LeadsOverviewHeader/LeadsOverviewHeader';
-import { dashboardService, type DashboardData } from '../../../services/dashboardService';
+import { dashboardService, type DashboardData, type DashboardFilters } from '../../../services/dashboardService';
+import type { RootState } from '../../../app/store';
+import { useSelector } from 'react-redux';
 
 export const AdminDashboard: React.FC = () => {
   const [createdDate, setCreatedDate] = useState('All');
@@ -12,13 +14,15 @@ export const AdminDashboard: React.FC = () => {
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-
-  const fetchDashboardData = async () => {
+  const { user } = useSelector((state: RootState) => state.auth);
+  const userRole = user?.role;
+  
+  const fetchDashboardData = async (filters?: DashboardFilters) => {
     setIsLoading(true);
     setError('');
 
     try {
-      const data = await dashboardService.getDashboardMetrics();
+      const data = await dashboardService.getDashboardMetrics(filters);
       
       setDashboardData(data);
     } catch (err) {
@@ -30,8 +34,24 @@ export const AdminDashboard: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchDashboardData();
-  }, [createdDate, opportunityOwner]);
+    const filters: DashboardFilters = {};
+    
+    if (userRole === 'SALES_USER') {
+      filters.range = 'this_year';
+      filters.ownerName = 'Tarun Upadhyay';
+    } else {
+      if (createdDate !== 'All') {
+        filters.range = createdDate;
+      }
+      
+      if (opportunityOwner !== 'All') {
+        filters.ownerName = opportunityOwner;
+      }
+    }
+    
+    fetchDashboardData(filters);
+  }, [createdDate, opportunityOwner, userRole]);
+
 
   if (isLoading) {
     return (
@@ -54,7 +74,7 @@ export const AdminDashboard: React.FC = () => {
           </div>
           <p className="text-gray-700 mb-4">{error}</p>
           <button
-            onClick={fetchDashboardData}
+            onClick={() => fetchDashboardData()}
             className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
           >
             Retry

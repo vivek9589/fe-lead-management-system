@@ -22,11 +22,13 @@ export const ADMIN_MENU_ITEMS: MenuItem[] = [
       {
         id: 'users',
         label: 'Users',
+        icon: 'users',
         path: '/admin/settings/users',
       },
       {
         id: 'profile',
         label: 'Profile',
+        icon: 'profile',
         path: '/admin/settings/profile',
       },
     ],
@@ -48,7 +50,7 @@ export const SALES_MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'settings',
-    label: 'Setting',
+    label: 'Settings',
     icon: 'Settings',
     path: '/sales/settings',
   },

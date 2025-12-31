@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, Mail, Phone, Briefcase, Calendar, MapPin } from 'lucide-react';
+import { Camera, Mail, Phone, Briefcase, MapPin } from 'lucide-react';
 import type { AdminProfile } from '../../../types/profile';
 
 interface ProfileHeaderProps {
@@ -31,7 +31,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
   
-      <div className="h-32 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+      <div className="h-32 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 mb-4"></div>
 
       <div className="px-6 pb-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between -mt-16">
@@ -77,7 +77,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
               <h2 className="text-2xl font-bold text-gray-900">
                 {profile.firstName} {profile.lastName}
               </h2>
-              <div className="flex items-center gap-2 mt-1">
+              <div className="flex items-center gap-2 mt-2">
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                   profile.role === 'Administrator' 
                     ? 'bg-indigo-100 text-indigo-700' 
@@ -95,12 +95,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
           </div>
         </div>
 
-        {/* Bio */}
-        {profile.bio && profile.bio.trim() !== '' && (
-          <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-            <p className="text-gray-700 text-sm leading-relaxed">{profile.bio}</p>
-          </div>
-        )}
+        
 
         {/* Info Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
@@ -133,7 +128,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
                 <Briefcase size={18} className="text-purple-600" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-gray-500 font-medium">Department</p>
+                <p className="text-xs text-gray-500 font-medium">Role</p>
                 <p className="text-sm text-gray-900 truncate">{profile.company.department}</p>
               </div>
             </div>
@@ -146,7 +141,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
                 <Briefcase size={18} className="text-orange-600" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-gray-500 font-medium">Position</p>
+                <p className="text-xs text-gray-500 font-medium">Date of Birth</p>
                 <p className="text-sm text-gray-900 truncate">{profile.company.position}</p>
               </div>
             </div>
@@ -167,8 +162,8 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
             </div>
           )}
 
-          {/* Joined Date */}
-          {profile.createdAt && (
+          
+          {/* {profile.createdAt && (
             <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
               <div className="p-2 bg-blue-100 rounded-lg">
                 <Calendar size={18} className="text-blue-600" />
@@ -178,7 +173,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
                 <p className="text-sm text-gray-900 truncate">{formatDate(profile.createdAt)}</p>
               </div>
             </div>
-          )}
+          )} */}
         </div>
       </div>
     </div>

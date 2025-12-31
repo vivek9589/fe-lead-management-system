@@ -16,14 +16,29 @@ export interface DashboardData {
 }
 
 export interface DashboardFilters {
-  createdDate?: string;
-  owner?: string;
+  range?: string;
+  ownerName?: string;
 }
 
 export const dashboardService = {
-  getDashboardMetrics: async () => {
+  getDashboardMetrics: async (filters?: DashboardFilters) => {
     try {
-    const response = await api.get('/lead/dashboard');
+      const params = new URLSearchParams();
+      
+      if (filters?.range) {
+        params.append('range', filters.range);
+      }
+      
+      if (filters?.ownerName) {
+        params.append('ownerName', filters.ownerName);
+      }
+      
+      const queryString = params.toString();
+      const url = queryString 
+        ? `/analytics/admin/dashboard?${queryString}`
+        : '/analytics/admin/dashboard';
+      
+      const response = await api.get(url);
       if (response.data.success) {
         return response.data.data;
       }

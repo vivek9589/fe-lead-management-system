@@ -11,5 +11,6 @@ export interface MenuItem {
   export interface SubMenuItem {
     id: string;
     label: string;
+    icon: keyof typeof ICON_MAP;
     path: string;
   }
