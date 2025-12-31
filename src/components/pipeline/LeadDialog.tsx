@@ -68,20 +68,23 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleteing, setIsDeleteing] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; phone?: string }>({});
+  const [sourceSearch, setSourceSearch] = useState('');
 
   useEffect(() => {
     dispatch(fetchSources());
   }, [dispatch]);
 
-  const leadSourceOptions  = useMemo(() => {
+  const leadSourceOptions = useMemo(() => {
     return sources.map(source => ({
-      value: source.sourceName.toLowerCase(),
+      id: source.id,
+      value: source.sourceName,
       label: source.sourceName,
     }));
   }, [sources]);
 
   useEffect(() => {
-    if (lead) {
+    if (!open) return;
+    if (lead && open) {
       setFormData({
         company: lead.company || '',
         contactName: lead.contactName || '',
@@ -89,8 +92,8 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         contactPhone: lead.contactPhone || '',
         opportunityName: lead.opportunityName || '',
         value: lead.value || 0,
-        status: lead.status ,
-        source: lead.source ,
+        status: lead.status?.trim().toLowerCase() as LeadStatus,
+        source: lead.source,
         owner: lead.owner || '',
       });
     } else {
@@ -109,6 +112,22 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     setIsEditing(mode !== 'view');
     setErrors({});
   }, [lead, mode, open]);
+
+  useEffect(() => {
+    if (sourceSearch.trim().length < 3) return;
+
+    const match = sources.find(src =>
+      src?.sourceName?.toLowerCase().includes(sourceSearch.toLowerCase())
+    );
+
+    if (match) {
+      setFormData(prev => ({
+        ...prev,
+        source: match.sourceName,
+      }));
+    }
+  }, [sourceSearch, sources]);
+
 
   const validateForm = (): boolean => {
     const newErrors: { email?: string; phone?: string } = {};
@@ -197,31 +216,31 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   };
 
   // Add new source handler
-const handleAddSource = async () => {
-  if (!newSourceName.trim()) return;
+  const handleAddSource = async () => {
+    if (!newSourceName.trim()) return;
 
-  try {
-    const res = await dispatch(
-      addSource(newSourceName.trim())
-    ).unwrap();
+    try {
+      const res = await dispatch(
+        addSource(newSourceName.trim())
+      ).unwrap();
 
-    setFormData(prev => ({
-      ...prev,
-      source: res.sourceName.toLowerCase(),
-    }));
+      setFormData(prev => ({
+        ...prev,
+        source: res.sourceName,
+      }));
 
-    setIsAddingSource(false);
-    setNewSourceName('');
+      setIsAddingSource(false);
+      setNewSourceName('');
 
-    toast.success('Source added successfully');
+      toast.success('Source added successfully');
 
-    dispatch(fetchSources()); // optional
+      dispatch(fetchSources()); // optional
 
-  } catch (err: any) {
-    console.error('ADD SOURCE ERROR:', err);
-    toast.error(err || 'Failed to add source');
-  }
-};
+    } catch (err: any) {
+      console.error('ADD SOURCE ERROR:', err);
+      toast.error(err || 'Failed to add source');
+    }
+  };
 
 
   const handleInputChange = (name: string, value: any) => {
@@ -232,8 +251,8 @@ const handleAddSource = async () => {
     const { name, value } = e.target;
     handleInputChange(name, value);
   };
-  
-  setTimeout(() => setIsAddingSource(false), 100);
+
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -247,7 +266,7 @@ const handleAddSource = async () => {
                 name="opportunityName"
                 value={formData.opportunityName}
                 onChange={handleInputEvent}
-                className="text-xl font-semibold border-none p-0 h-7 w-[250px] ring-2"
+                className="text-xl font-semibold border-none p-0 h-7 w-[250px] ring-2 pl-4"
                 placeholder="Opportunity name"
               />
             ) : (
@@ -281,7 +300,7 @@ const handleAddSource = async () => {
                     : "bg-muted text-muted-foreground",
                   isEditing
                     ? "hover:bg-muted/80 cursor-pointer"
-                    : "cursor-default opacity-70"
+                    : "cursor-default"
                 )}
               >
                 {option.label}
@@ -394,10 +413,10 @@ const handleAddSource = async () => {
             <Select
               value={formData.source}
               onValueChange={(value) => handleInputChange('source', value as LeadSource)}
-              disabled={mode === 'view'}
+              disabled={!isEditing && mode === 'view'}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select source" />
+                <SelectValue placeholder={`${formData.source || 'Select source'}`} />
               </SelectTrigger>
               <SelectContent>
                 {sourcesLoading ? (
@@ -407,20 +426,25 @@ const handleAddSource = async () => {
                 ) : (
                   <>
                     {leadSourceOptions.map((source) => (
-                      <SelectItem key={source.value} value={source.value}>
+                      <SelectItem key={source.id} value={source.value}>
                         {source.label}
                       </SelectItem>
                     ))}
                     <div className="border-t mt-1 pt-1">
-                      {isAddingSource ? (
+                      {isAddingSource && isEditing ? (
                         <div className="p-2 space-y-2">
                           <Input
-                            name="newSourceName"
                             value={newSourceName}
-                            onChange={(e) => setNewSourceName(e.target.value)}
-                            placeholder="Enter new source name"
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setNewSourceName(value);
+                              setSourceSearch(value);
+                            }}
+                            placeholder="Add new source"
                             className="h-8 text-sm"
                             autoFocus
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => e.stopPropagation()}
                           />
                           <div className="flex justify-end space-x-2">
                             <Button
@@ -435,6 +459,7 @@ const handleAddSource = async () => {
                             </Button>
                             <Button
                               size="sm"
+                              className=""
                               onClick={handleAddSource}
                               disabled={!newSourceName.trim()}
                             >

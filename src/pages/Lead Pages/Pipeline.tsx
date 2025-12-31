@@ -180,9 +180,9 @@ const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new');
           <h1 className="text-3xl font-bold text-foreground mb-2">
             {user?.role === 'ADMIN' ? ' SALES USER' : `${ownerName} Pipelines`}
           </h1>
-          <p className="text-muted-foreground">
+          {/* <p className="text-muted-foreground">
             {filteredLeads.length} opportunities • {formatCurrency(totalValue)} total pipeline
-          </p>
+          </p> */}
         </div>
 
         <div className="flex justify-between items-center gap-3">

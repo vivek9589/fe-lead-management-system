@@ -92,12 +92,13 @@ export const PipelineColumn = ({
             <h3 className="font-semibold text-foreground">{config.label}</h3>
           </div>
           <span className="text-xs bg-background px-2 py-0.5 rounded-full font-medium">
-            {leads.length}
+            {`TOTAL ${`\n
+            `} ${status.toUpperCase()} : ${leads.length}`}
           </span>
         </div>
-        <p className="text-sm text-muted-foreground font-medium">
-          {formatCurrency(totalValue)} 
-        </p>
+        {/* <p className="text-sm text-muted-foreground font-medium">
+          {formatCurrency(totalValue)}
+        </p> */}
       </div>
 
       {/* Cards */}
