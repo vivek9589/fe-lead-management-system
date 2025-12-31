@@ -1,6 +1,6 @@
 export type LeadStatus = 'new' | 'qualified' | 'proposition' | 'won' | 'rejected';
 
-export type LeadSource = 'web' | 'phone' | 'referral' | 'partner' | 'other';
+export type LeadSource = string;
 
 export interface Lead {
   id: string;
@@ -52,3 +52,4 @@ export interface UpdateLeadPayload {
   owner?: string;
   notes?: string;
 }
+

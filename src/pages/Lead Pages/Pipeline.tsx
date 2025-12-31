@@ -31,16 +31,11 @@ export const Pipeline = () => {
   const [selectedTeam, setSelectedTeam] = useState('all');
   const [draggedLead, setDraggedLead] = useState<Lead | null>(null);
   const [ownerName, setOwnerName] = useState('');
-
+const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new'); 
 
   useEffect(() => {
-
-    console.log('ROLE:', user?.role);
-    console.log('USER ID:', user?.id);
     const fetchLeadsByRole = async () => {
-      console.log(user)
       if (!user) return;
-
       if (user.role === 'ADMIN') {
         await dispatch(fetchLeads());
       } else if (user.id) {
@@ -108,6 +103,9 @@ export const Pipeline = () => {
     setSelectedLeadId(lead.id);
     setDialogMode('view');
     setDialogOpen(true);
+    if (lead.status) {
+      setSelectedStatus(lead.status);
+    }
   };
 
 
@@ -163,16 +161,16 @@ export const Pipeline = () => {
     fetchProfile();
   }, [dispatch, user?.id]);
 
-  if (isLoading) {
-    return (
-      <div className="p-8 h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading leads...</p>
-        </div>
-      </div>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <div className="p-8 h-screen flex items-center justify-center">
+  //       <div className="text-center">
+  //         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+  //         <p className="text-muted-foreground">Loading leads...</p>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
@@ -193,9 +191,11 @@ export const Pipeline = () => {
 
             {user?.role === 'ADMIN' && (
               <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-                <SelectTrigger className="w-44">
+                <SelectTrigger className="w-44 flex items-center gap-2">
                   <Users className="w-4 h-4 ml-0" />
-                  <SelectValue placeholder="Team" />
+                  <span className="truncate">
+                    {selectedTeam === 'all' ? 'All Team Members' : selectedTeam}
+                  </span>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Team Members</SelectItem>
