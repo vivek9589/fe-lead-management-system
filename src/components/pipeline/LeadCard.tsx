@@ -3,6 +3,8 @@ import { Building2, Mail, User, GripVertical } from 'lucide-react';
 
 import { cn } from '../../utils/utils';
 import type { Lead } from '../../types/lead';
+import { useAppSelector } from '../../hooks';
+import type { RootState } from '../../app/store';
 
 interface LeadCardProps {
   lead: Lead;
@@ -11,6 +13,7 @@ interface LeadCardProps {
 }
 
 export const LeadCard = ({ lead, onClick, onDragStart }: LeadCardProps) => {
+  const { user } = useAppSelector((state: RootState) => state.auth);
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -23,7 +26,17 @@ export const LeadCard = ({ lead, onClick, onDragStart }: LeadCardProps) => {
   const handleDragStart = (e: React.DragEvent) => {
     e.dataTransfer.effectAllowed = 'move';
     onDragStart?.(e, lead);
- };
+  };
+
+  const LEAD_SOURCE_STYLES: Record<string, string> = {
+    WEB: 'bg-blue-500/10 text-blue-500',
+    REFERRAL: 'bg-purple-500/10 text-purple-500',
+    COMPANY: 'bg-indigo-500/10 text-indigo-500',
+    ENQUIRY: 'bg-yellow-500/10 text-yellow-600',
+    UPWORK: 'bg-green-500/10 text-green-500',
+    LINKEDIN: 'bg-sky-500/10 text-sky-500',
+    OTHER: 'bg-gray-500/10 text-gray-500',
+  };
 
   return (
     <div
@@ -66,22 +79,27 @@ export const LeadCard = ({ lead, onClick, onDragStart }: LeadCardProps) => {
           <span className="truncate">{lead.contactEmail}</span>
         </div>
       </div>
+      {user?.role === 'ADMIN' && (
+        <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
+          <span
+            className={cn(
+              'text-xs px-2 py-1 rounded-full font-medium capitalize',
+              LEAD_SOURCE_STYLES[lead.source] ||
+              'bg-muted text-muted-foreground'
+            )}
+          >
+            {lead.source}
+          </span>
 
-      <div className="mt-3 pt-3 border-t border-border flex items-center justify-end">
-        {/* <span className={cn(
-          "text-xs px-2 py-1 rounded-full font-medium capitalize",
-          lead.source === 'web' && "bg-primary/10 text-primary",
-          lead.source === 'phone' && "bg-warning/10 text-warning",
-          lead.source === 'referral' && "bg-success/10 text-success",
-          lead.source === 'partner' && "bg-accent/10 text-accent",
-        )}>
-          {lead.source}
-        </span> */}
-        <span className="text-xs text-muted-foreground ">
-          Owner: <span className="text-foreground font-medium">{lead.owner.split(' ')[0]}</span>
-        </span>
+          <span className="text-xs text-muted-foreground">
+            Owner:{' '}
+            <span className="text-foreground font-medium">
+              {lead.owner.split(' ')[0]}
+            </span>
+          </span>
+        </div>
+      )}
 
-      </div>
     </div>
   );
 };

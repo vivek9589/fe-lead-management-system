@@ -20,6 +20,9 @@ import { createNewLead } from '../../features/lead/leadSlice';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
 import type { RootState } from '../../app/store';
+import { addSource, fetchSources, selectLeadSources, selectLeadSourcesLoading } from '../../features/lead/leadSourceSlice';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Label } from '../ui/label';
 
 interface QuickAddLeadProps {
   defaultStatus?: LeadStatus;
@@ -37,12 +40,17 @@ const statusLabels: Record<LeadStatus, string> = {
 
 export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   const dispatch = useAppDispatch();
+  const sources = useAppSelector(selectLeadSources);
+  const sourcesLoading = useAppSelector(selectLeadSourcesLoading);
   const { isSubmitting } = useAppSelector((state) => state.leads);
   const { user } = useAppSelector((state: RootState) => state.auth);
   const [open, setOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<LeadStatus>(defaultStatus);
   const [ownerName, setOwnerName] = useState('');
   const [isEmailValid, setIsEmailValid] = useState(true);
+  const [isAddingSource, setIsAddingSource] = useState(false);
+  const [newSourceName, setNewSourceName] = useState('');
+
 
   // Initialize form with owner name
   const [formData, setFormData] = useState({
@@ -51,6 +59,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     contactName: '',
     contactEmail: '',
     contactPhone: '',
+    source: '',
     value: 0,
   });
 
@@ -61,6 +70,10 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
+
+    if (!formData.source.trim()) {
+      newErrors.source = 'Source is required';
+    }
     if (!formData.company.trim()) {
       newErrors.company = 'Company is required';
     }
@@ -98,6 +111,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       contactName: '',
       contactEmail: '',
       contactPhone: '',
+      source: '',
       value: 0,
     });
     setErrors({});
@@ -123,6 +137,8 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     fetchProfile();
   }, [dispatch, user?.id]);
 
+
+
   const handleAdd = async () => {
     if (formData.contactEmail && !emailRegex.test(formData.contactEmail)) {
       toast.error('Email is not valid. Please enter a valid email address');
@@ -138,7 +154,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
         createNewLead({
           ...formData,
           status: selectedStatus,
-          source: 'web' as LeadSource,
+          source: formData.source,
           owner: ownerName,
         })
       ).unwrap();
@@ -146,16 +162,62 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       toast.success(`Lead added to ${statusLabels[selectedStatus]}`);
       resetForm();
       setOpen(false);
-    } catch (error) {
-      toast.error((error as string) || 'Failed to create lead');
+    } catch (error: any) {
+      const errorMessage = error?.message?.toLowerCase() || '';
+
+      if (errorMessage.includes('already exists') ||
+        errorMessage.includes('duplicate') ||
+        errorMessage.includes('already taken')) {
+        if (errorMessage.includes('email')) {
+          toast.error('A lead with this email already exists');
+        } else if (errorMessage.includes('company')) {
+          toast.error('A lead with this company name already exists');
+        } else {
+          toast.error('This lead already exists in the system');
+        }
+      } else {
+        toast.error(errorMessage || 'Failed to create lead');
+      }
     }
   };
 
 
+  const handleAddSource = async () => {
+    if (!newSourceName.trim()) return;
+
+    try {
+      const res = await dispatch(
+        addSource(newSourceName.trim())
+      ).unwrap();
+
+      setFormData(prev => ({
+        ...prev,
+        source: res.sourceName.toLowerCase(),
+      }));
+
+      setIsAddingSource(false);
+      setNewSourceName('');
+
+      toast.success('Source added successfully');
+
+      dispatch(fetchSources()); // optional
+
+    } catch (err: any) {
+      console.error('ADD SOURCE ERROR:', err);
+      toast.error(err || 'Failed to add source');
+    }
+  };
+
+
+
+  useEffect(() => {
+    dispatch(fetchSources());
+  }, [dispatch]);
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm gap-2">
+        <Button className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm gap-2 w-44 justify-evenly items-center">
           <Plus className="w-4 h-4" />
           New Lead
           <ChevronDown className="w-4 h-4" />
@@ -183,6 +245,85 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
         </div>
 
         <div className="p-4 space-y-3 max-h-[70vh] overflow-y-auto">
+
+          <div className="space-y-2">
+            <Select
+              value={formData.source}
+              onValueChange={(value) =>
+                setFormData(prev => ({ ...prev, source: value }))
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select source" />
+              </SelectTrigger>
+              <SelectContent>
+                {sourcesLoading ? (
+                  <div className="p-2 text-center text-sm text-muted-foreground">
+                    Loading sources...
+                  </div>
+                ) : (
+                  <>
+                    {sources.map((source) => (
+                      <SelectItem
+                        key={source.id}
+                        value={source.sourceName.toLowerCase()}
+                      >
+                        {source.sourceName}
+                      </SelectItem>
+                    ))}
+                    <div className="border-t mt-1 pt-1">
+                      {isAddingSource ? (
+                        <div className="p-2 space-y-2"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Input
+                            value={newSourceName}
+                            onChange={(e) => setNewSourceName(e.target.value)}
+                            placeholder="Enter new source"
+                            className="h-8 text-sm"
+                            autoFocus
+                          />
+                          <div className="flex justify-end space-x-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setIsAddingSource(false);
+                                setNewSourceName('');
+                              }}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={handleAddSource}
+                              disabled={!newSourceName.trim()}
+                            >
+                              Add
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="w-full text-left text-sm p-2 hover:bg-accent rounded flex items-center"
+                          onClick={() => setIsAddingSource(true)}
+                        >
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add new source
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
+              </SelectContent>
+            </Select>
+            {errors.source && (
+              <p className="text-xs text-red-500 mt-1">{errors.source}</p>
+            )}
+          </div>
+
           {/* Company */}
           <div>
             <div className="flex items-center gap-2">
@@ -344,6 +485,6 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           </div>
         </div>
       </PopoverContent>
-    </Popover>
+    </Popover >
   );
 };

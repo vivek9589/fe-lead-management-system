@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
-import { Building2, Mail, Phone, DollarSign, User, CheckCircle2, Trash2, Pencil } from 'lucide-react';
+import { Building2, Mail, Phone, DollarSign, User, CheckCircle2, Trash2, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Lead, LeadSource, LeadStatus } from '../../types/lead';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
@@ -22,6 +22,8 @@ import { createNewLead, updateLead, updateLeadStatus, deleteLead } from '../../f
 import { Label } from '../ui/label';
 import { cn } from '../../utils/utils';
 import { z } from 'zod';
+import { addSource, fetchSources, selectLeadSources, selectLeadSourcesLoading } from '../../features/lead/leadSourceSlice';
+
 
 
 interface LeadDialogProps {
@@ -39,13 +41,6 @@ const statusOptions: { value: LeadStatus; label: string }[] = [
   { value: 'rejected', label: 'Rejected' },
 ];
 
-const sourceOptions: { value: LeadSource; label: string }[] = [
-  { value: 'web', label: 'Web' },
-  { value: 'phone', label: 'Phone Inquiry' },
-  { value: 'referral', label: 'Referral' },
-  { value: 'partner', label: 'Partner' },
-  { value: 'other', label: 'Other' },
-];
 
 // Validation schema
 const emailSchema = z.string().email({ message: 'Invalid email address' }).or(z.literal(''));
@@ -54,6 +49,10 @@ const phoneSchema = z.string().regex(/^[\+]?[(]?[0-9]{1,4}[)]?[-\s\./0-9]*$/, { 
 export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) => {
   const dispatch = useAppDispatch();
   const { isSubmitting } = useAppSelector((state) => state.leads)
+  const sources = useAppSelector(selectLeadSources);
+  const sourcesLoading = useAppSelector(selectLeadSourcesLoading);
+  const [isAddingSource, setIsAddingSource] = useState(false);
+  const [newSourceName, setNewSourceName] = useState('');
   const [isEditing, setIsEditing] = useState(mode !== 'view');
   const [formData, setFormData] = useState({
     company: '',
@@ -71,6 +70,17 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   const [errors, setErrors] = useState<{ email?: string; phone?: string }>({});
 
   useEffect(() => {
+    dispatch(fetchSources());
+  }, [dispatch]);
+
+  const leadSourceOptions  = useMemo(() => {
+    return sources.map(source => ({
+      value: source.sourceName.toLowerCase(),
+      label: source.sourceName,
+    }));
+  }, [sources]);
+
+  useEffect(() => {
     if (lead) {
       setFormData({
         company: lead.company || '',
@@ -79,8 +89,8 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         contactPhone: lead.contactPhone || '',
         opportunityName: lead.opportunityName || '',
         value: lead.value || 0,
-        status: lead.status || 'new',
-        source: lead.source || 'web',
+        status: lead.status ,
+        source: lead.source ,
         owner: lead.owner || '',
       });
     } else {
@@ -92,7 +102,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         opportunityName: '',
         value: 0,
         status: 'new',
-        source: 'web',
+        source: '',
         owner: '',
       });
     }
@@ -186,6 +196,45 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     }).format(value);
   };
 
+  // Add new source handler
+const handleAddSource = async () => {
+  if (!newSourceName.trim()) return;
+
+  try {
+    const res = await dispatch(
+      addSource(newSourceName.trim())
+    ).unwrap();
+
+    setFormData(prev => ({
+      ...prev,
+      source: res.sourceName.toLowerCase(),
+    }));
+
+    setIsAddingSource(false);
+    setNewSourceName('');
+
+    toast.success('Source added successfully');
+
+    dispatch(fetchSources()); // optional
+
+  } catch (err: any) {
+    console.error('ADD SOURCE ERROR:', err);
+    toast.error(err || 'Failed to add source');
+  }
+};
+
+
+  const handleInputChange = (name: string, value: any) => {
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleInputEvent = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    handleInputChange(name, value);
+  };
+  
+  setTimeout(() => setIsAddingSource(false), 100);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -195,8 +244,9 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
               'Create New Lead'
             ) : isEditing ? (
               <Input
+                name="opportunityName"
                 value={formData.opportunityName}
-                onChange={(e) => setFormData({ ...formData, opportunityName: e.target.value })}
+                onChange={handleInputEvent}
                 className="text-xl font-semibold border-none p-0 h-7 w-[250px] ring-2"
                 placeholder="Opportunity name"
               />
@@ -246,8 +296,9 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             <div className="relative">
               <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
+                name="company"
                 value={formData.company}
-                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                onChange={handleInputEvent}
                 disabled={!isEditing && mode === 'view'}
                 className="pl-10"
                 placeholder="Company name"
@@ -260,8 +311,9 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
+                name="contactName"
                 value={formData.contactName}
-                onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
+                onChange={handleInputEvent}
                 disabled={!isEditing && mode === 'view'}
                 className="pl-10"
                 placeholder="Contact name"
@@ -274,10 +326,11 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
+                name="contactEmail"
                 type="email"
                 value={formData.contactEmail}
                 onChange={(e) => {
-                  setFormData({ ...formData, contactEmail: e.target.value });
+                  handleInputEvent(e);
                   if (errors.email) setErrors(prev => ({ ...prev, email: undefined }));
                 }}
                 disabled={!isEditing && mode === 'view'}
@@ -293,9 +346,10 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
+                name="contactPhone"
                 value={formData.contactPhone}
                 onChange={(e) => {
-                  setFormData({ ...formData, contactPhone: e.target.value });
+                  handleInputEvent(e);
                   if (errors.phone) setErrors(prev => ({ ...prev, phone: undefined }));
                 }}
                 disabled={!isEditing && mode === 'view'}
@@ -311,8 +365,9 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             <div className="space-y-2 md:col-span-2">
               <Label>Opportunity Name</Label>
               <Input
+                name="opportunityName"
                 value={formData.opportunityName}
-                onChange={(e) => setFormData({ ...formData, opportunityName: e.target.value })}
+                onChange={handleInputEvent}
                 placeholder="Opportunity description"
               />
             </div>
@@ -323,9 +378,10 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
+                name="value"
                 type="number"
                 value={formData.value}
-                onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
+                onChange={(e) => handleInputChange('value', Number(e.target.value))}
                 disabled={!isEditing && mode === 'view'}
                 className="pl-10"
                 placeholder="enter lead amount"
@@ -337,18 +393,68 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             <Label>Source</Label>
             <Select
               value={formData.source}
-              onValueChange={(value: LeadSource) => setFormData({ ...formData, source: value })}
-              disabled={!isEditing && mode === 'view'}
+              onValueChange={(value) => handleInputChange('source', value as LeadSource)}
+              disabled={mode === 'view'}
             >
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue placeholder="Select source" />
               </SelectTrigger>
               <SelectContent>
-                {sourceOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
+                {sourcesLoading ? (
+                  <div className="p-2 text-center text-sm text-muted-foreground">
+                    Loading sources...
+                  </div>
+                ) : (
+                  <>
+                    {leadSourceOptions.map((source) => (
+                      <SelectItem key={source.value} value={source.value}>
+                        {source.label}
+                      </SelectItem>
+                    ))}
+                    <div className="border-t mt-1 pt-1">
+                      {isAddingSource ? (
+                        <div className="p-2 space-y-2">
+                          <Input
+                            name="newSourceName"
+                            value={newSourceName}
+                            onChange={(e) => setNewSourceName(e.target.value)}
+                            placeholder="Enter new source name"
+                            className="h-8 text-sm"
+                            autoFocus
+                          />
+                          <div className="flex justify-end space-x-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setIsAddingSource(false);
+                                setNewSourceName('');
+                              }}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={handleAddSource}
+                              disabled={!newSourceName.trim()}
+                            >
+                              Add
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="w-full text-left text-sm p-2 hover:bg-accent rounded flex items-center"
+                          onClick={() => setIsAddingSource(true)}
+                        >
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add new source
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -377,8 +483,9 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
           <div className="space-y-2">
             <Label>Owner</Label>
             <Input
+              name="owner"
               value={formData.owner}
-              onChange={(e) => setFormData({ ...formData, owner: e.target.value })}
+              onChange={handleInputEvent}
               disabled={!isEditing && mode === 'view'}
               placeholder="Sales rep name"
             />

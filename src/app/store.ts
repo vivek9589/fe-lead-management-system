@@ -2,12 +2,14 @@ import { configureStore } from '@reduxjs/toolkit';
 import { authReducer } from '../features/auth';
 import { leadReducer } from '../features/lead/leadSlice';
 import { profileReducer } from '../features/profile/profileSlice';
+import { leadSourceReducer } from '../features/lead/leadSourceSlice';
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     leads: leadReducer,
     profile: profileReducer,
+    leadSource: leadSourceReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
