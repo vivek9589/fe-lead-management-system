@@ -55,26 +55,38 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
       newErrors.phone = 'Phone number must be at least 10 digits';
     }
 
-
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('Form submitted - isEditing:', isEditing);
 
     if (!validate()) return;
 
     try {
       setIsLoading(true);
-      await onUpdate(formData); // supports async API
+      console.log('Calling API with data:', formData);
+      await onUpdate(formData); 
       setIsEditing(false);
+      setErrors({});
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleCancel = () => {
+    setFormData({
+      firstName: profile.firstName || '',
+      lastName: profile.lastName || '',
+      email: profile.email || '',
+      phone: profile.phone || '',
+      bio: profile.bio || '',
+    });
+    setErrors({});
+    setIsEditing(false);
+  };
 
   return (
     <Card title="Personal Information" description="Update your personal details">
@@ -84,6 +96,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             <Input
               label="First Name"
               value={formData.firstName}
+              disabled={!isEditing}
               onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
             />
             {errors.firstName && <p className="text-red-500 text-sm mt-1">{errors.firstName}</p>}
@@ -93,6 +106,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             <Input
               label="Last Name"
               value={formData.lastName}
+              disabled={!isEditing}
               onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
             />
             {errors.lastName && <p className="text-red-500 text-sm mt-1">{errors.lastName}</p>}
@@ -113,6 +127,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             <Input
               label="Phone"
               value={formData.phone}
+              disabled={!isEditing}
               onChange={(e) =>
                 setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '') })
               }
@@ -126,11 +141,11 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
           <label className="block text-sm font-medium text-gray-700 mb-2">Bio</label>
           <textarea
             value={formData.bio}
+            disabled={!isEditing}
             onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
             rows={4}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all resize-none"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all resize-none disabled:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-600"
           />
-
         </div>
 
         <div className="flex gap-3 mt-6">
@@ -144,13 +159,26 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
                 type="button"
                 variant="secondary"
                 disabled={isLoading}
-                onClick={() => setIsEditing(false)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleCancel();
+                }}
               >
                 Cancel
               </Button>
             </>
           ) : (
-            <Button type="button" variant="primary" onClick={() => setIsEditing(true)}>
+            <Button 
+              type="button" 
+              variant="primary" 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Edit Profile clicked - enabling edit mode');
+                setIsEditing(true);
+              }}
+            >
               Edit Profile
             </Button>
           )}

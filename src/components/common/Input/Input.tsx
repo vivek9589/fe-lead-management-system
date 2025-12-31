@@ -23,7 +23,7 @@ export const Input: React.FC<InputProps> = ({
       <input
         className={`w-full px-4 py-2 border ${
           error ? 'border-red-500' : 'border-gray-300'
-        } rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all ${className}`}
+        } rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all disabled:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-600 ${className}`}
         {...props}
       />
       {error && <p className="text-sm text-red-500 mt-1">{error}</p>}
