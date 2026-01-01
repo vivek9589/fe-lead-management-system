@@ -51,7 +51,7 @@ export const Profile: React.FC = () => {
           lastName: apiData.lastName,
           email: apiData.email,
           phone: apiData.phone,
-          role: apiData.role === 'ADMIN' ? 'Administrator' : 'Sales User',
+          role: apiData.role === 'ADMIN' ? 'Admin' : 'Sales User',
           dateOfBirth: apiData.dob || '',
           avatar: apiData.avatar,
           address: apiData.address || {

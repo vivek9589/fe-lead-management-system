@@ -153,7 +153,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
               onChange={handleChange}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
             >
-              <option value="Administrator">Administrator</option>
+              <option value="Admin">Admin</option>
               <option value="Sales User">Sales User</option>
             </select>
           </div>

@@ -105,7 +105,7 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
 
                   <td className="px-4 py-3">
                     <span className={`px-2.5 py-1 rounded text-xs font-medium ${
-                      user.role === 'Administrator' 
+                      user.role === 'Admin' 
                         ? 'bg-indigo-100 text-indigo-800' 
                         : 'bg-blue-100 text-blue-800'
                     }`}>

@@ -19,7 +19,7 @@ export interface MenuItem {
   id: string;
   name: string;
   email?: string;
-  role?: 'Administrator' | 'Sales User';
+  role?: 'Admin' | 'Sales User';
   status?: 'active' | 'inactive';
   avatar?: string;
   avatarColor?: string;
@@ -44,6 +44,6 @@ export interface InviteUserResponse {
 export interface EditUserFormData {
   name: string;
   email: string;
-  role: 'Administrator' | 'Sales User';
+  role: 'Admin' | 'Sales User';
   isActive: boolean;
 };

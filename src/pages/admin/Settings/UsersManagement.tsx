@@ -46,8 +46,8 @@ export const UsersManagement: React.FC = () => {
 
   const formatRole = (
     role: string
-  ): "Administrator" | "Sales User" => {
-    return role === 'ADMIN' ? 'Administrator' : 'Sales User';
+  ): "Admin" | "Sales User" => {
+    return role === 'ADMIN' ? 'Admin' : 'Sales User';
   };
 
   const convertApiUserToUser = (apiUser: ApiUser): User => {
@@ -69,7 +69,7 @@ export const UsersManagement: React.FC = () => {
       firstName,
       lastName,
       email: user.email,
-      role: user.role === 'Administrator' ? 'ADMIN' : 'SALES_USER',
+      role: user.role === 'Admin' ? 'ADMIN' : 'SALES_USER',
       isActive: user.isActive,
     };
   };

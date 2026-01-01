@@ -193,13 +193,21 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
           </div>
 
           <div>
-            <Input
-              label="Role"
-              value={formData.role}
+          <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
+              Role
+            </label>
+            <select
+              id="role"
+              name="role"
               disabled={!isEditing}
+              value={formData.role}
               onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-            />
-            {errors.role && <p className="text-red-500 text-sm mt-1">{errors.role}</p>}
+              className="w-full h-[42px] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none bg-white disabled:bg-gray-100 disabled:cursor-not-allowed text-base"
+            >
+              <option value="ADMIN">Admin</option>
+              <option value="SALES_USER">Sales User</option>
+            </select>
+            
 
           </div>
 

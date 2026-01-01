@@ -2,7 +2,7 @@ export interface User {
   id: string;
   name: string;
   email?: string;
-  role?: 'Administrator' | 'Sales User';
+  role?: 'Admin' | 'Sales User';
   status?: 'active' | 'inactive';
   avatar?: string;
   avatarColor?: string;

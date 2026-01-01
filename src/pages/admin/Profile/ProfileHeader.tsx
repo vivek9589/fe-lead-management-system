@@ -79,7 +79,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
               </h2>
               <div className="flex items-center gap-2 mt-2">
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  profile.role === 'Administrator' 
+                  profile.role === 'Admin' 
                     ? 'bg-indigo-100 text-indigo-700' 
                     : 'bg-blue-100 text-blue-700'
                 }`}>
