@@ -27,14 +27,14 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
     if (role === 'Admin') return 'ADMIN';
     return role || '';
   };
-  
+
   const [formData, setFormData] = React.useState({
     firstName: profile.firstName || '',
     lastName: profile.lastName || '',
     email: profile.email || '',
     phone: profile.phone || '',
     dob: profile.dateOfBirth || '',
-    role: normalizeRole(profile.role) ,
+    role: normalizeRole(profile.role),
   });
 
   const [errors, setErrors] = React.useState<FormErrors>({});
@@ -181,10 +181,11 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
               Phone
             </label>
             <PhoneInput
+              disabled={!isEditing}
               value={formData.phone}
               onChange={(value) => setFormData({ ...formData, phone: value })}
               placeholder="Phone number"
-              className="flex-1"
+              className="flex-1 text-black"
             />
             {errors.phone && (
               <p className="text-sm text-red-500 mt-1">{errors.phone}</p>
@@ -193,19 +194,19 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
 
           <div>
             <Input
-              label="Role" 
+              label="Role"
               value={formData.role}
               disabled={!isEditing}
               onChange={(e) => setFormData({ ...formData, role: e.target.value })}
             />
             {errors.role && <p className="text-red-500 text-sm mt-1">{errors.role}</p>}
-          
+
           </div>
 
           <div>
             <Input
               label="Date of Birth"
-              type="date" 
+              type="date"
               value={formData.dob}
               disabled={!isEditing}
               onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
@@ -235,7 +236,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
               type="button"
               variant="primary"
               onClick={() => setIsEditing(true)}
-              > 
+              >
               Edit Profile
             </Button>
           )}
