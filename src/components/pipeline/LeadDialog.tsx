@@ -23,7 +23,15 @@ import { createNewLead, updateLead, updateLeadStatus, deleteLead } from '../../f
 import { Label } from '../ui/label';
 import { cn } from '../../utils/utils';
 import { z } from 'zod';
-import { addSource, fetchSources, selectLeadSources, selectLeadSourcesLoading } from '../../features/lead/leadSourceSlice';
+import {
+  addSource,
+  fetchSources,
+  selectLeadSources,
+  selectLeadSourcesLoading,
+  suggestSources,
+  selectSourceSuggestions,
+  clearSuggestions
+} from '../../features/lead/leadSourceSlice';
 
 
 
@@ -82,6 +90,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   const [isDeleteing, setIsDeleteing] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; phone?: string }>({});
   const [sourceSearch, setSourceSearch] = useState('');
+  const suggestions = useAppSelector(selectSourceSuggestions);
 
   useEffect(() => {
     dispatch(fetchSources());
@@ -140,6 +149,44 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
       }));
     }
   }, [sourceSearch, sources]);
+
+
+  useEffect(() => {
+    if (!newSourceName.trim() || newSourceName.trim().length < 3) {
+      dispatch(clearSuggestions());
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      dispatch(suggestSources(newSourceName.trim()));
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [newSourceName, dispatch]);
+
+
+  useEffect(() => {
+    if (!newSourceName.trim() || newSourceName.trim().length < 3) return;
+
+    if (suggestions.length > 0) {
+      const exactMatch = suggestions.find(
+        (s) => s.sourceName.toLowerCase() === newSourceName.toLowerCase()
+      );
+
+      if (exactMatch) {
+        setFormData(prev => ({
+          ...prev,
+          source: exactMatch.sourceName,
+        }));
+
+        setIsAddingSource(false);
+        setNewSourceName('');
+        dispatch(clearSuggestions());
+
+        toast.success('Source auto-selected from existing sources');
+      }
+    }
+  }, [suggestions, newSourceName, dispatch]);
 
 
   const validateForm = (): boolean => {
@@ -228,14 +275,36 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     }).format(value);
   };
 
-  // Add new source handler
   const handleAddSource = async () => {
     if (!newSourceName.trim()) return;
 
+    const existingInSuggestions = suggestions.find(
+      (s) => s.sourceName.toLowerCase() === newSourceName.trim().toLowerCase()
+    );
+
+    const existingInSources = sources.find(
+      (s) => s.sourceName.toLowerCase() === newSourceName.trim().toLowerCase()
+    );
+
+    if (existingInSuggestions || existingInSources) {
+      const selectedSource =
+        existingInSuggestions?.sourceName ||
+        existingInSources?.sourceName;
+
+      setFormData(prev => ({
+        ...prev,
+        source: selectedSource || prev.source
+      }));
+      setIsAddingSource(false);
+      setNewSourceName('');
+      dispatch(clearSuggestions());
+
+      toast.success('Source selected from existing sources');
+      return;
+    }
+
     try {
-      const res = await dispatch(
-        addSource(newSourceName.trim())
-      ).unwrap();
+      const res = await dispatch(addSource(newSourceName.trim())).unwrap();
 
       setFormData(prev => ({
         ...prev,
@@ -244,16 +313,16 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
       setIsAddingSource(false);
       setNewSourceName('');
+      dispatch(clearSuggestions());
 
       toast.success('Source added successfully');
-
-      dispatch(fetchSources()); // optional
-
+      dispatch(fetchSources());
     } catch (err: any) {
       console.error('ADD SOURCE ERROR:', err);
       toast.error(err || 'Failed to add source');
     }
   };
+
 
 
   const handleInputChange = (name: string, value: any) => {
@@ -291,15 +360,15 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                   className="h-6 w-6"
                   onClick={() => setIsEditing(true)}
                 >
-                      <div className="relative group">
-                        <Pencil className="h-4 w-4 cursor-pointer" />
+                  <div className="relative group">
+                    <Pencil className="h-4 w-4 cursor-pointer" />
 
-                        <span className="absolute top-2 left-24 -translate-x-1/2
+                    <span className="absolute top-2 left-24 -translate-x-1/2
                     hidden group-hover:block
                     bg-indigo-600 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
-                          Edit opportunity name
-                        </span>
-                      </div>
+                      Edit opportunity name
+                    </span>
+                  </div>
                 </Button>
               </>
             )}
@@ -455,20 +524,26 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                     ))}
                     <div className="border-t mt-1 pt-1">
                       {isAddingSource && isEditing ? (
-                        <div className="p-2 space-y-2">
+                        <div
+                          className="p-2 space-y-2"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <Input
                             value={newSourceName}
-                            onChange={(e) => {
-                              const value = e.target.value;
-                              setNewSourceName(value);
-                              setSourceSearch(value);
-                            }}
+                            onChange={(e) => setNewSourceName(e.target.value)}
                             placeholder="Add new source"
                             className="h-8 text-sm"
                             autoFocus
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onKeyDown={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => {
+                              e.stopPropagation();
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAddSource();
+                              }
+                            }}
                           />
+
                           <div className="flex justify-end space-x-2">
                             <Button
                               variant="ghost"
@@ -476,17 +551,17 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                               onClick={() => {
                                 setIsAddingSource(false);
                                 setNewSourceName('');
+                                dispatch(clearSuggestions());
                               }}
                             >
                               Cancel
                             </Button>
                             <Button
                               size="sm"
-                              className=""
                               onClick={handleAddSource}
                               disabled={!newSourceName.trim()}
                             >
-                              Add
+                              Add source
                             </Button>
                           </div>
                         </div>
@@ -500,6 +575,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                           Add new source
                         </button>
                       )}
+
                     </div>
                   </>
                 )}

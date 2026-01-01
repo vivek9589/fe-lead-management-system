@@ -235,5 +235,36 @@ async createLeadSources(sourceName: string): Promise<any> {
       throw new Error(error.message || 'An error occurred');
     }
   }
-}
+},
+
+
+async suggestLeadSources(query: string): Promise<any[]> {
+    try {
+      const response = await api.get(`/lead/source/suggest?q=${encodeURIComponent(query)}`);
+      
+      if (response.status !== 200) {
+        throw new Error(`Failed to fetch source suggestions: ${response.statusText}`);
+      }
+
+      const responseData = response.data;
+      
+      // Handle different response formats
+      if (responseData && typeof responseData === 'object' && 'data' in responseData) {
+        return Array.isArray(responseData.data) ? responseData.data : [];
+      }
+      
+      return Array.isArray(responseData) ? responseData : [];
+    } catch (err: unknown) {
+      const error = err as {
+        response?: { data?: { message?: string } };
+        request?: unknown;
+        message?: string;
+      };
+      
+      console.error('Error fetching source suggestions:', error);
+      
+      // Return empty array on error instead of throwing
+      return [];
+    }
+  },
 };
