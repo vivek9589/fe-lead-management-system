@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User as UserIcon, MapPin, Briefcase, Globe, Loader2, Mail } from 'lucide-react';
+import { User as UserIcon, MapPin, Briefcase, Globe, Loader2 } from 'lucide-react';
 import { ProfileHeader } from './ProfileHeader';
 import { PersonalInfo } from './PersonalInfo';
 import { AddressInfo } from './AddressInfo';
@@ -52,7 +52,7 @@ export const Profile: React.FC = () => {
           email: apiData.email,
           phone: apiData.phone,
           role: apiData.role === 'ADMIN' ? 'Administrator' : 'Sales User',
-          bio: apiData.bio || '',
+          dateOfBirth: apiData.dob || '',
           avatar: apiData.avatar,
           address: apiData.address || {
             street: '',
@@ -132,7 +132,7 @@ export const Profile: React.FC = () => {
 
   return (
     
-  <div className="p-6 bg-gray-50 min-h-screen">
+  <div className="p-4 bg-gray-50 min-h-screen">
       <div className="max-w-6xl mx-auto space-y-6">
         <div>
           

@@ -3,6 +3,7 @@ import { Card } from '../../../components/common/Card';
 import { Input } from '../../../components/common/Input';
 import { Button } from '../../../components/common/Button';
 import type { AdminProfile } from '../../../types/profile';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select';
 
 interface PersonalInfoProps {
   profile: AdminProfile;
@@ -15,23 +16,30 @@ type FormErrors = {
   email?: string;
   phone?: string;
   bio?: string;
+  dateOfBirth?: string;
+  role?: string;
 };
 
 export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate }) => {
   const [isEditing, setIsEditing] = React.useState(false);
-
+  const normalizeRole = (role?: string) => {
+    if (role === 'Sales User') return 'SALES_USER';
+    if (role === 'Admin') return 'ADMIN';
+    return role || '';
+  };
+  
   const [formData, setFormData] = React.useState({
     firstName: profile.firstName || '',
     lastName: profile.lastName || '',
     email: profile.email || '',
     phone: profile.phone || '',
-    bio: profile.bio || '',
+    dob: profile.dateOfBirth || '',
+    role: normalizeRole(profile.role) ,
   });
 
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [isLoading, setIsLoading] = React.useState(false);
 
-  // ---------------- VALIDATION ----------------
   const validate = () => {
     const newErrors: FormErrors = {};
 
@@ -53,6 +61,10 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
       newErrors.phone = 'Phone number is required';
     } else if (!/^\d{10,}$/.test(formData.phone)) {
       newErrors.phone = 'Phone number must be at least 10 digits';
+    }
+
+    if (!formData.role) {
+      newErrors.role = 'Role is required';
     }
 
     setErrors(newErrors);
@@ -82,7 +94,8 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
       lastName: profile.lastName || '',
       email: profile.email || '',
       phone: profile.phone || '',
-      bio: profile.bio || '',
+      dob: profile.dateOfBirth || '',
+      role: normalizeRole(profile.role),
     });
     setErrors({});
     setIsEditing(false);
@@ -135,17 +148,28 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             />
             {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
           </div>
-        </div>
 
-        <div className="mt-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Bio</label>
-          <textarea
-            value={formData.bio}
-            disabled={!isEditing}
-            onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-            rows={4}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all resize-none disabled:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-600"
-          />
+          <div>
+            <Input
+              label="Role" 
+              value={formData.role}
+              disabled={!isEditing}
+              onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+            />
+            {errors.role && <p className="text-red-500 text-sm mt-1">{errors.role}</p>}
+          
+          </div>
+
+          <div>
+            <Input
+              label="Date of Birth"
+              type="date" 
+              value={formData.dob}
+              disabled={!isEditing}
+              onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+            />
+            {errors.dateOfBirth && <p className="text-red-500 text-sm mt-1">{errors.dateOfBirth}</p>}
+          </div>
         </div>
 
         <div className="flex gap-3 mt-6">

@@ -61,9 +61,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const handleSignOut = () => {
-    dispatch(logout());          // clear auth state
-    localStorage.clear();        // optional (token, user, etc.)
-    navigate('/login');          // redirect to login
+    dispatch(logout());          
+    localStorage.clear();        
+    navigate('/login');          
   };
 
   return (
@@ -95,7 +95,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      {/* Navigation Menu */}
       <nav className="flex-1 overflow-y-auto py-4 px-2">
         {menuItems.map((item) => (
           <SidebarMenuItem
@@ -112,13 +111,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Help Section */}
       {!collapsed && (
         <div className="border-t border-gray-200 p-4">
-          <div className="bg-blue-50 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-colors mb-2">
+          {/* <div className="bg-blue-50 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-colors mb-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-blue-900">Knowledge Base</span>
               <HelpCircle size={16} className="text-blue-600" />
             </div>
             <p className="text-xs text-blue-600 mt-1">Get help & support</p>
-          </div>
+          </div> */}
 
           {/* Sign Out */}
           <button

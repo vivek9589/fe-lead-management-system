@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import type { ApiUser } from '../../../types/auth.types';
 import axios from 'axios';
 import { profileService } from '../../../services/profileService';
+import { ICON_MAP } from '../../../utils/iconMap';
 
 export const UsersManagement: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -24,7 +25,7 @@ export const UsersManagement: React.FC = () => {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-
+  const Icon = ICON_MAP['users'];
   const validateEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
@@ -246,11 +247,12 @@ export const UsersManagement: React.FC = () => {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-4">
       <div className="mb-6">
         <div className="flex items-center gap-2">
-          <UsersIcon size={24} className={COLORS.primary.text} />
-          <h1 className="text-2xl font-bold">User Management</h1>
+          {/* <UsersIcon size={24} className={COLORS.primary.text} /> */}
+          <Icon size={24} />
+          <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
         </div>
       </div>
 
@@ -328,8 +330,9 @@ export const UsersManagement: React.FC = () => {
         <div className="bg-white rounded-lg border p-6">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 ${COLORS.primary.bg} rounded-lg flex items-center justify-center`}>
-                <UsersIcon size={20} className="text-white" />
+              <div className={`w-10 h-10 rounded-lg flex items-center justify-center`}>
+                {/* <UsersIcon size={20} className="text-white" /> */}
+                <Icon size={22} />
               </div>
               <div>
                 <p className="text-lg font-semibold">

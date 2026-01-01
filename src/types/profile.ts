@@ -1,4 +1,5 @@
 export interface AdminProfile {
+  dateOfBirth: string;
   id?: string;
   firstName: string;
   lastName: string;

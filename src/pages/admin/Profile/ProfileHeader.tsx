@@ -122,27 +122,27 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
           </div>
 
           {/* Department */}
-          {profile.company.department && (
+          {profile.role && (
             <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
               <div className="p-2 bg-purple-100 rounded-lg">
                 <Briefcase size={18} className="text-purple-600" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-gray-500 font-medium">Role</p>
-                <p className="text-sm text-gray-900 truncate">{profile.company.department}</p>
+                <p className="text-sm text-gray-900 truncate">{profile.role}</p>
               </div>
             </div>
           )}
 
           {/* Position */}
-          {profile.company?.position && (
+          {profile.dateOfBirth && (
             <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
               <div className="p-2 bg-orange-100 rounded-lg">
                 <Briefcase size={18} className="text-orange-600" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-gray-500 font-medium">Date of Birth</p>
-                <p className="text-sm text-gray-900 truncate">{profile.company.position}</p>
+                <p className="text-sm text-gray-900 truncate">{profile.dateOfBirth}</p>
               </div>
             </div>
           )}

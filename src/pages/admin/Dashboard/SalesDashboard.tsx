@@ -10,6 +10,7 @@ import {
   CONVERTED_LEADS_BY_SOURCE,
 } from '../../../constants/dashboardData';
 import { Cloud } from 'lucide-react';
+import { SetupProgress } from '../../../components/dashboard/SetupProgress/SetupProgress';
 
 export const SalesDashboard: React.FC = () => {
   return (
@@ -28,14 +29,14 @@ export const SalesDashboard: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
-          <StatsCard title="# Of Leads" value={LEAD_STATS.totalLeads} variant="default" />
+          <StatsCard title="Leads Generated" value={LEAD_STATS.totalLeads} variant="default" />
           <StatsCard
-            title="#Of Converted Leads"
+            title="Leads Converted"
             value={LEAD_STATS.convertedLeads}
             variant="success"
           />
           <StatsCard
-            title="% Of Leads Converted"
+            title="Conversion Performance"
             value={`${LEAD_STATS.conversionRate}%`}
             variant="info"
           />
@@ -44,12 +45,12 @@ export const SalesDashboard: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
           <div className="min-h-[400px]">
-            <BarChart title="# Of Leads by Lead Owner" data={LEADS_BY_OWNER} />
+            <BarChart title="Lead Distribution by Owner" data={LEADS_BY_OWNER} />
           </div>
 
           <div className="min-h-[400px]">
             <DonutChart
-              title="# Of Leads by Lead Source"
+              title="Lead Distribution by Source"
               data={LEADS_BY_SOURCE}
               centerText={`${LEAD_STATS.totalLeads} # of`}
               centerSubtext="leads"
@@ -57,16 +58,30 @@ export const SalesDashboard: React.FC = () => {
           </div>
           <div className="min-h-[400px]">
             <BarChart
-              title="# Of Converted Leads by Lead Owner"
+              title="Converted Lead Distribution by Owner"
               data={CONVERTED_LEADS_BY_OWNER}
             />
           </div>
           <div className="min-h-[400px]">
             <DonutChart
-              title="# Of Converted Leads by Lead Source"
+              title="Converted Lead Distribution by Source"
               data={CONVERTED_LEADS_BY_SOURCE}
               centerText={`${LEAD_STATS.convertedLeads} # of`}
               centerSubtext="converted leads"
+            />
+          </div>
+          <div className="min-h-[400px]">
+            <SetupProgress
+              title="Top sales reps against target"
+              centerText="36%"
+              centerSubtext="Forecast this month - weighted"
+              showNeedle={true}
+              needleValue={36}
+              data={[
+                { source: "Low", count: 30, color: "#E5E7EB" },
+                { source: "Medium", count: 20, color: "#BFDBFE" },
+                { source: "High", count: 15, color: "#10B981" }
+              ]}
             />
           </div>
         </div>

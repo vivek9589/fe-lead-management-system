@@ -104,17 +104,17 @@ export const AdminDashboard: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
           <StatsCard 
-            title="# Of Leads" 
+            title="Leads Generated" 
             value={dashboardData.leadStats.totalLeads} 
             variant="default" 
           />
           <StatsCard
-            title="# Of Converted Leads"
+            title="Leads Converted"
             value={dashboardData.leadStats.convertedLeads}
             variant="success"
           />
           <StatsCard
-            title="% Of Leads Converted"
+            title="Conversion Performance"
             value={`${dashboardData.leadStats.conversionRate}%`}
             variant="info"
           />
@@ -123,14 +123,14 @@ export const AdminDashboard: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="min-h-[400px]">
             <BarChart 
-              title="% Of Leads by Lead Owner" 
+              title="Lead Distribution by Owner" 
               data={dashboardData.leadsByOwner} 
             />
           </div>
 
           <div className="min-h-[400px]">
             <DonutChart
-              title="% Of Leads by Lead Source"
+              title="Lead Distribution by Source"
               data={dashboardData.leadsBySource}
               centerText={`${dashboardData.leadStats.totalLeads}`}
               centerSubtext="leads"
@@ -139,14 +139,14 @@ export const AdminDashboard: React.FC = () => {
 
           <div className="min-h-[400px]">
             <BarChart
-              title="% Of Converted Leads by Lead Owner"
+              title="Converted Lead Distribution by Owner"
               data={dashboardData.convertedLeadsByOwner}
             />
           </div>
 
           <div className="min-h-[400px]">
             <DonutChart
-              title="% Of Converted Leads by Lead Source"
+              title="Converted Lead Distribution by Source"
               data={dashboardData.convertedLeadsBySource}
               centerText={`${dashboardData.leadStats.convertedLeads}`}
               centerSubtext="converted leads"
