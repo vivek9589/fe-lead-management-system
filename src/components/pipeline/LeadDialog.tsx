@@ -14,7 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
-import { Building2, Mail, Phone, DollarSign, User, CheckCircle2, Trash2, Pencil, Plus } from 'lucide-react';
+import { PhoneInput } from '../ui/phone-input';
+import { Building2, Mail, DollarSign, User, CheckCircle2, Trash2, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Lead, LeadSource, LeadStatus } from '../../types/lead';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
@@ -44,7 +45,19 @@ const statusOptions: { value: LeadStatus; label: string }[] = [
 
 // Validation schema
 const emailSchema = z.string().email({ message: 'Invalid email address' }).or(z.literal(''));
-const phoneSchema = z.string().regex(/^[\+]?[(]?[0-9]{1,4}[)]?[-\s\./0-9]*$/, { message: 'Invalid phone number' }).or(z.literal(''));
+const phoneSchema = z
+  .string()
+  .trim()
+  .refine(
+    (value) => {
+      if (!value) return true; // allow empty
+      const digitsOnly = value.replace(/\D/g, '');
+      return digitsOnly.length >= 10 && digitsOnly.length <= 15;
+    },
+    {
+      message: 'Phone number must be between 10 and 15 digits',
+    }
+  );
 
 export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) => {
   const dispatch = useAppDispatch();
@@ -312,12 +325,12 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                       : "bg-muted text-muted-foreground",
                     isEditing
                       ? "hover:bg-indigo-500/80 cursor-pointer"
-              : "cursor-not-allowed opacity-70"
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
+                      : "cursor-not-allowed opacity-70"
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
           </div>
         )}
 
@@ -376,18 +389,15 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
           <div className="space-y-2">
             <Label>Phone</Label>
             <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                name="contactPhone"
+              <PhoneInput
                 value={formData.contactPhone}
-                onChange={(e) => {
-                  handleInputEvent(e);
+                onChange={(value) => {
+                  setFormData({ ...formData, contactPhone: value });
                   if (errors.phone) setErrors(prev => ({ ...prev, phone: undefined }));
                 }}
                 disabled={!isEditing && mode === 'view'}
-                className={cn("pl-10", errors.phone && "border-destructive")}
-                placeholder="+1 555-0100"
-                maxLength={10}
+                error={!!errors.phone}
+                placeholder="Phone number"
               />
             </div>
             {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
