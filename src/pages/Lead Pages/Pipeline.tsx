@@ -173,12 +173,12 @@ const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new');
   // }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
+    <div className="h-screen flex flex-col overflow-hidden ">
       {/* Header */}
       <div className="bg-white rounded-lg border p-4 mb-3 shrink-0">
         <div className='flex justify-between items-center p-2'>
           <h1 className="text-3xl font-bold text-foreground mb-2">
-            {user?.role === 'ADMIN' ? ' SALES USER' : `${ownerName} Pipelines`}
+            {user?.role === 'ADMIN' ? 'Brain Inventory Leads' : `${ownerName} Pipelines`}
           </h1>
           {/* <p className="text-muted-foreground">
             {filteredLeads.length} opportunities • {formatCurrency(totalValue)} total pipeline
@@ -186,12 +186,12 @@ const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new');
         </div>
 
         <div className="flex justify-between items-center gap-3">
-          <div className='flex justify-between gap-10'>
+          <div className='flex justify-between gap-6'>
             <QuickAddLead />
 
             {user?.role === 'ADMIN' && (
               <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-                <SelectTrigger className="w-44 flex items-center gap-2">
+                <SelectTrigger className="w-[296px] flex items-center gap-2">
                   <Users className="w-4 h-4 ml-0" />
                   <span className="truncate">
                     {selectedTeam === 'all' ? 'All Team Members' : selectedTeam}
@@ -225,7 +225,7 @@ const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new');
       </div>
 
       <div className="flex-1 overflow-x-auto overflow-y-hidden">
-        <div className=" flex gap-3 sm:gap-4 lg:gap-6  px-1 pb-4 min-w-max">
+        <div className=" flex gap-3 sm:gap-4 lg:gap-6 px-0 pb-4 min-w-max">
           {statuses.map((status) => (
             <PipelineColumn
               key={status}

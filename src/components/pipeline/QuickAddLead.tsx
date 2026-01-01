@@ -20,8 +20,17 @@ import { createNewLead } from '../../features/lead/leadSlice';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
 import type { RootState } from '../../app/store';
-import { addSource, fetchSources, selectLeadSources, selectLeadSourcesLoading } from '../../features/lead/leadSourceSlice';
+import { 
+  addSource, 
+  fetchSources, 
+  selectLeadSources, 
+  selectLeadSourcesLoading,
+  suggestSources,
+  selectSourceSuggestions,
+  clearSuggestions
+} from '../../features/lead/leadSourceSlice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { PhoneInput } from '../ui/phone-input';
 
 interface QuickAddLeadProps {
   defaultStatus?: LeadStatus;
@@ -35,12 +44,11 @@ const statusLabels: Record<LeadStatus, string> = {
   rejected: 'Rejected',
 };
 
-
-
 export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   const dispatch = useAppDispatch();
   const sources = useAppSelector(selectLeadSources);
   const sourcesLoading = useAppSelector(selectLeadSourcesLoading);
+  const suggestions = useAppSelector(selectSourceSuggestions);
   const { isSubmitting } = useAppSelector((state) => state.leads);
   const { user } = useAppSelector((state: RootState) => state.auth);
   const [open, setOpen] = useState(false);
@@ -49,10 +57,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   const [isEmailValid, setIsEmailValid] = useState(true);
   const [isAddingSource, setIsAddingSource] = useState(false);
   const [newSourceName, setNewSourceName] = useState('');
-  const [sourceSearch, setSourceSearch] = useState('');
 
-
-  // Initialize form with owner name
   const [formData, setFormData] = useState({
     company: '',
     opportunityName: '',
@@ -69,7 +74,6 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-
 
     if (!formData.source.trim()) {
       newErrors.source = 'Source is required';
@@ -116,8 +120,9 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     });
     setErrors({});
     setSelectedStatus(defaultStatus);
+    setNewSourceName('');
+    dispatch(clearSuggestions());
   };
-
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -185,6 +190,39 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   const handleAddSource = async () => {
     if (!newSourceName.trim()) return;
 
+    // Check if source already exists
+    const existingInSuggestions = suggestions.find(
+      (s) => s.sourceName.toLowerCase() === newSourceName.trim().toLowerCase()
+    );
+    
+    const existingInSources = sources.find(
+      (s) => s.sourceName.toLowerCase() === newSourceName.trim().toLowerCase()
+    );
+
+    if (existingInSuggestions) {
+      setFormData(prev => ({
+        ...prev,
+        source: existingInSuggestions.sourceName,
+      }));
+      setIsAddingSource(false);
+      setNewSourceName('');
+      dispatch(clearSuggestions());
+      toast.success('Source selected from existing sources');
+      return;
+    }
+
+    if (existingInSources) {
+      setFormData(prev => ({
+        ...prev,
+        source: existingInSources.sourceName,
+      }));
+      setIsAddingSource(false);
+      setNewSourceName('');
+      dispatch(clearSuggestions());
+      toast.success('Source selected from existing sources');
+      return;
+    }
+
     try {
       const res = await dispatch(
         addSource(newSourceName.trim())
@@ -197,10 +235,11 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
 
       setIsAddingSource(false);
       setNewSourceName('');
+      dispatch(clearSuggestions());
 
       toast.success('Source added successfully');
 
-      dispatch(fetchSources()); // optional
+      dispatch(fetchSources());
 
     } catch (err: any) {
       console.error('ADD SOURCE ERROR:', err);
@@ -214,26 +253,46 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     dispatch(fetchSources());
   }, [dispatch]);
 
+  // Handle source suggestions when typing
   useEffect(() => {
-    if (sourceSearch.trim().length < 3) return;
-
-    const match = sources.find(src =>
-      src?.sourceName?.toLowerCase().includes(sourceSearch.toLowerCase())
-    );
-
-    if (match) {
-      setFormData(prev => ({
-        ...prev,
-        source: match.sourceName,
-      }));
+    if (!newSourceName.trim() || newSourceName.trim().length < 3) {
+      dispatch(clearSuggestions());
+      return;
     }
-  }, [sourceSearch, sources]);
 
+    const timer = setTimeout(() => {
+      dispatch(suggestSources(newSourceName.trim()));
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [newSourceName, dispatch]);
+
+  // Auto-select if suggestion matches exactly
+  useEffect(() => {
+    if (!newSourceName.trim() || newSourceName.trim().length < 3) return;
+    
+    if (suggestions.length > 0) {
+      const exactMatch = suggestions.find(
+        (s) => s.sourceName.toLowerCase() === newSourceName.toLowerCase()
+      );
+      
+      if (exactMatch) {
+        setFormData(prev => ({
+          ...prev,
+          source: exactMatch.sourceName,
+        }));
+        setIsAddingSource(false);
+        setNewSourceName('');
+        dispatch(clearSuggestions());
+        toast.success('Source auto-selected from existing sources');
+      }
+    }
+  }, [suggestions, newSourceName, dispatch]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm gap-2 w-44 justify-evenly items-center">
+        <Button className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm gap-2 w-72 justify-evenly items-center">
           <Plus className="w-4 h-4" />
           New Lead
           <ChevronDown className="w-4 h-4" />
@@ -298,24 +357,35 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                           <Input
                             value={newSourceName}
                             onChange={(e) => {
-                              const value = e.target.value;
-                              setNewSourceName(value);
-                              setSourceSearch(value);
+                              setNewSourceName(e.target.value);
                             }}
                             placeholder="Add new source"
                             className="h-8 text-sm"
                             autoFocus
                             onPointerDown={(e) => e.stopPropagation()}
-                            onKeyDown={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => {
+                              e.stopPropagation();
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAddSource();
+                              }
+                            }}
                           />
+                          {/* {suggestions.length > 0 && newSourceName.trim().length >= 3 && (
+                            <div className="text-xs text-muted-foreground px-1">
+                              💡 Similar sources found - they will auto-select if exact match
+                            </div>
+                          )} */}
 
                           <div className="flex justify-end space-x-2">
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => {
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 setIsAddingSource(false);
                                 setNewSourceName('');
+                                dispatch(clearSuggestions());
                               }}
                             >
                               Cancel
@@ -450,21 +520,12 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           {/* Phone */}
           <div>
             <div className="flex items-center gap-2">
-              <Phone className="w-4 h-4 shrink-0 text-muted-foreground" />
-              <Input
-                // type="number"
-                className='flex-1 w-full'
-                inputMode="numeric"
-                pattern="[0-9]*"
+              <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
+              <PhoneInput
                 value={formData.contactPhone}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    contactPhone: e.target.value,
-                  })
-                }
-                placeholder="Contact Phone"
-                maxLength={10}
+                onChange={(value) => setFormData({ ...formData, contactPhone: value })}
+                placeholder="Phone number"
+                className="flex-1"
               />
             </div>
             {errors.contactPhone && (

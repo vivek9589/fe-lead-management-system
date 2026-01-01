@@ -12,31 +12,36 @@ interface PipelineColumnProps {
   onDrop?: (status: LeadStatus) => void;
 }
 
-const statusConfig: Record<LeadStatus, { label: string; color: string; bgColor: string }> = {
+const statusConfig: Record<LeadStatus, { label: string; color: string; bgColor: string; totalNoLeadsBg: string }> = {
   new: { 
     label: 'New', 
     color: 'bg-stage-new', 
-    bgColor: 'bg-stage-new/5 border-stage-new/20' 
+    bgColor: 'bg-stage-new/5 border-stage-new/20',
+    totalNoLeadsBg: 'bg-stage-new/30'
   },
   qualified: { 
     label: 'Qualified', 
     color: 'bg-stage-qualified', 
-    bgColor: 'bg-stage-qualified/5 border-stage-qualified/20' 
+    bgColor: 'bg-stage-qualified/5 border-stage-qualified/20',
+    totalNoLeadsBg: 'bg-stage-qualified/30'
   },
   proposition: { 
     label: 'Proposition', 
     color: 'bg-stage-proposition', 
-    bgColor: 'bg-stage-proposition/5 border-stage-proposition/20' 
+    bgColor: 'bg-stage-proposition/5 border-stage-proposition/20',
+    totalNoLeadsBg: 'bg-stage-proposition/30'
   },
   won: { 
     label: 'Won', 
     color: 'bg-stage-won', 
-    bgColor: 'bg-stage-won/5 border-stage-won/20' 
+    bgColor: 'bg-stage-won/5 border-stage-won/20',
+    totalNoLeadsBg: 'bg-stage-won/30'
   },
   rejected: { 
     label: 'Rejected', 
     color: 'bg-destructive', 
-    bgColor: 'bg-destructive/5 border-destructive/20' 
+    bgColor: 'bg-destructive/5 border-destructive/20',
+    totalNoLeadsBg: 'bg-destructive/30'
   },
 };
 
@@ -91,9 +96,8 @@ export const PipelineColumn = ({
             <div className={cn("w-3 h-3 rounded-full", config.color)} />
             <h3 className="font-semibold text-foreground">{config.label}</h3>
           </div>
-          <span className="text-xs bg-background px-2 py-0.5 rounded-full font-medium">
-            {`TOTAL ${`\n
-            `} ${status.toUpperCase()} : ${leads.length}`}
+          <span className={cn("text-xs bg-background px-2 py-0.5 rounded-full font-medium", config.totalNoLeadsBg)}>
+            {`Total : ${leads.length}`}
           </span>
         </div>
         {/* <p className="text-sm text-muted-foreground font-medium">

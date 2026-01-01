@@ -3,7 +3,8 @@ import { Card } from '../../../components/common/Card';
 import { Input } from '../../../components/common/Input';
 import { Button } from '../../../components/common/Button';
 import type { AdminProfile } from '../../../types/profile';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 
 interface PersonalInfoProps {
   profile: AdminProfile;
@@ -40,6 +41,17 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [isLoading, setIsLoading] = React.useState(false);
 
+  // Extract only digits from phone number
+  const extractDigits = (value: string): string => {
+    return value.replace(/\D/g, '');
+  };
+
+  // Get only digits for validation
+  const getPhoneDigitsOnly = (): string => {
+    return extractDigits(formData.phone);
+  };
+
+  // VALIDATION
   const validate = () => {
     const newErrors: FormErrors = {};
 
@@ -59,8 +71,11 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
 
     if (!formData.phone.trim()) {
       newErrors.phone = 'Phone number is required';
-    } else if (!/^\d{10,}$/.test(formData.phone)) {
-      newErrors.phone = 'Phone number must be at least 10 digits';
+    } else {
+      const digitsOnly = getPhoneDigitsOnly();
+      if (digitsOnly.length !== 10) {
+        newErrors.phone = 'Phone number must be exactly 10 digits';
+      }
     }
 
     if (!formData.role) {
@@ -71,16 +86,35 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
     return Object.keys(newErrors).length === 0;
   };
 
+  const handlePhoneChange = (value: string | undefined) => {
+    if (!value) {
+      setFormData({ ...formData, phone: '' });
+      return;
+    }
+
+    // Extract only digits
+    const digits = extractDigits(value);
+
+    // Limit to 10 digits only
+    const limited = digits.slice(0, 10);
+
+    // Store with country code +91
+    if (limited.length > 0) {
+      setFormData({ ...formData, phone: `+91${limited}` });
+    } else {
+      setFormData({ ...formData, phone: '' });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted - isEditing:', isEditing);
 
     if (!validate()) return;
 
     try {
       setIsLoading(true);
       console.log('Calling API with data:', formData);
-      await onUpdate(formData); 
+      await onUpdate(formData);
       setIsEditing(false);
       setErrors({});
     } finally {
@@ -103,7 +137,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
 
   return (
     <Card title="Personal Information" description="Update your personal details">
-      <form onSubmit={handleSubmit} noValidate>
+      <div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <Input
@@ -137,16 +171,72 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
           </div>
 
           <div>
-            <Input
-              label="Phone"
-              value={formData.phone}
-              disabled={!isEditing}
-              onChange={(e) =>
-                setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '') })
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Phone
+            </label>
+            <div className="phone-input-wrapper">
+              <PhoneInput
+                international
+                countryCallingCodeEditable={false}
+                defaultCountry="IN"
+                value={formData.phone}
+                onChange={handlePhoneChange}
+                disabled={!isEditing}
+                placeholder="Enter phone number"
+                maxLength={15}
+                inputComponent={(props) => (
+                  <input
+                    {...props}
+                    maxLength={15}
+                    className={`w-full px-4 py-2 border rounded-lg outline-none transition-all
+                      ${!isEditing
+                        ? 'bg-gray-100 text-gray-600 cursor-not-allowed border-gray-300'
+                        : 'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+                      }`}
+                  />
+                )}
+              />
+            </div>
+            <style>{`
+              .phone-input-wrapper .PhoneInput {
+                display: flex;
+                align-items: center;
               }
-              maxLength={10}
-            />
-            {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+
+              .phone-input-wrapper .PhoneInputCountry {
+                margin-right: 8px;
+              }
+
+              .phone-input-wrapper .PhoneInputCountryIcon {
+                width: 32px;
+                height: 24px;
+              }
+
+              .phone-input-wrapper input[type="tel"] {
+                flex: 1;
+                padding: 8px 16px !important;
+                border: 1px solid #d1d5db !important;
+                border-radius: 8px !important;
+                outline: none !important;
+                transition: all 0.2s !important;
+                font-size: 14px !important;
+              }
+
+              .phone-input-wrapper input[type="tel"]:focus {
+                ring: 2px;
+                ring-color: #4f46e5;
+                border-color: transparent !important;
+              }
+
+              .phone-input-wrapper input[type="tel"]:disabled {
+                background-color: #f3f4f6 !important;
+                color: #4b5563 !important;
+                cursor: not-allowed !important;
+              }
+            `}</style>
+            {errors.phone && (
+              <p className="text-sm text-red-500 mt-1">{errors.phone}</p>
+            )}
           </div>
 
           <div>
@@ -175,7 +265,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
         <div className="flex gap-3 mt-6">
           {isEditing ? (
             <>
-              <Button type="submit" variant="primary" disabled={isLoading}>
+              <Button type="submit" variant="primary" disabled={isLoading} onClick={handleSubmit}>
                 {isLoading ? 'Saving...' : 'Save Changes'}
               </Button>
 
@@ -183,31 +273,22 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
                 type="button"
                 variant="secondary"
                 disabled={isLoading}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleCancel();
-                }}
+                onClick={handleCancel}
               >
                 Cancel
               </Button>
             </>
           ) : (
-            <Button 
-              type="button" 
-              variant="primary" 
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                console.log('Edit Profile clicked - enabling edit mode');
-                setIsEditing(true);
-              }}
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => setIsEditing(true)}
             >
               Edit Profile
             </Button>
           )}
         </div>
-      </form>
+      </div>
     </Card>
   );
 };
