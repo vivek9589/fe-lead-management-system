@@ -177,7 +177,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     if (!isEditing) return;
     if (lead) {
       try {
-        await dispatch(updateLeadStatus({ id: lead.id, status: newStatus })).unwrap();
+        // await dispatch(updateLeadStatus({ id: lead.id, status: newStatus })).unwrap();
         setFormData(prev => ({ ...prev, status: newStatus }));
         toast.success(`Lead moved to ${newStatus}`);
       } catch (error) {
@@ -278,7 +278,15 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                   className="h-6 w-6"
                   onClick={() => setIsEditing(true)}
                 >
-                  <Pencil className="h-4 w-4" />
+                      <div className="relative group">
+                        <Pencil className="h-4 w-4 cursor-pointer" />
+
+                        <span className="absolute top-2 left-24 -translate-x-1/2
+                    hidden group-hover:block
+                    bg-indigo-600 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                          Edit opportunity name
+                        </span>
+                      </div>
                 </Button>
               </>
             )}
@@ -288,26 +296,31 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         {/* Status Pills (View/Edit Mode) */}
         {mode !== 'create' && lead && (
           <div className="flex flex-wrap gap-2 mb-4">
-            {statusOptions.map((option) => (
-              <button
-                key={option.value}
-                onClick={(e) => handleStatusChange(option.value, e)}
-                disabled={!isEditing}
-                className={cn(
-                  "px-4 py-2 rounded-full text-sm font-medium transition-all",
-                  formData.status === option.value
-                    ? "bg-primary text-primary-foreground shadow-glow"
-                    : "bg-muted text-muted-foreground",
-                  isEditing
-                    ? "hover:bg-muted/80 cursor-pointer"
-                    : "cursor-default"
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
+            {statusOptions
+              .filter((option) =>
+                isEditing ? true : option.value === formData.status
+              )
+              .map((option) => (
+                <button
+                  key={option.value}
+                  onClick={(e) => handleStatusChange(option.value, e)}
+                  disabled={!isEditing}
+                  className={cn(
+                    "px-4 py-2 rounded-full text-sm font-medium transition-all",
+                    formData.status === option.value
+                      ? " bg-indigo-600 text-white shadow-glow"
+                      : "bg-muted text-muted-foreground",
+                    isEditing
+                      ? "hover:bg-indigo-500/80 cursor-pointer"
+              : "cursor-not-allowed opacity-70"
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
           </div>
         )}
+
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
