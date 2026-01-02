@@ -20,10 +20,10 @@ import { createNewLead } from '../../features/lead/leadSlice';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
 import type { RootState } from '../../app/store';
-import { 
-  addSource, 
-  fetchSources, 
-  selectLeadSources, 
+import {
+  addSource,
+  fetchSources,
+  selectLeadSources,
   selectLeadSourcesLoading,
   suggestSources,
   selectSourceSuggestions,
@@ -66,55 +66,56 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     contactPhone: '',
     source: '',
     value: 0,
+    ownerId: user?.id,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const validateForm = () => {
-  const newErrors: Record<string, string> = {};
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
 
-  // Source
-  if (!formData.source.trim()) {
-    newErrors.source = 'Source is required';
-  }
-
-  // Company
-  if (!formData.company.trim()) {
-    newErrors.company = 'Company is required';
-  }
-
-  // Opportunity
-  if (!formData.opportunityName.trim()) {
-    newErrors.opportunityName = 'Opportunity name is required';
-  }
-
-  // Contact Name
-  if (!formData.contactName.trim()) {
-    newErrors.contactName = 'Contact name is required';
-  }
-
-  // Email
-  if (!formData.contactEmail.trim()) {
-    newErrors.contactEmail = 'Email is required';
-  } else if (!emailRegex.test(formData.contactEmail)) {
-    newErrors.contactEmail = 'Please enter a valid email address';
-  }
-
-  // Phone
-  if (!formData.contactPhone) {
-    newErrors.contactPhone = 'Mobile number is required';
-  } else {
-    const digitsOnly = formData.contactPhone.replace(/\D/g, '');
-    if (digitsOnly.length < 10) {
-      newErrors.contactPhone = 'Mobile number must be at least 10 digits';
+    // Source
+    if (!formData.source.trim()) {
+      newErrors.source = 'Source is required';
     }
-  }
 
-  setErrors(newErrors);
-  return Object.keys(newErrors).length === 0;
-};
+    // Company
+    if (!formData.company.trim()) {
+      newErrors.company = 'Company is required';
+    }
+
+    // Opportunity
+    if (!formData.opportunityName.trim()) {
+      newErrors.opportunityName = 'Opportunity name is required';
+    }
+
+    // Contact Name
+    if (!formData.contactName.trim()) {
+      newErrors.contactName = 'Contact name is required';
+    }
+
+    // Email
+    if (!formData.contactEmail.trim()) {
+      newErrors.contactEmail = 'Email is required';
+    } else if (!emailRegex.test(formData.contactEmail)) {
+      newErrors.contactEmail = 'Please enter a valid email address';
+    }
+
+    // Phone
+    if (!formData.contactPhone) {
+      newErrors.contactPhone = 'Mobile number is required';
+    } else {
+      const digitsOnly = formData.contactPhone.replace(/\D/g, '');
+      if (digitsOnly.length < 10) {
+        newErrors.contactPhone = 'Mobile number must be at least 10 digits';
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
 
   const resetForm = () => {
@@ -126,6 +127,7 @@ const validateForm = () => {
       contactPhone: '',
       source: '',
       value: 0,
+      ownerId: user?.id,
     });
     setErrors({});
     setSelectedStatus(defaultStatus);
@@ -203,7 +205,7 @@ const validateForm = () => {
     const existingInSuggestions = suggestions.find(
       (s) => s.sourceName.toLowerCase() === newSourceName.trim().toLowerCase()
     );
-    
+
     const existingInSources = sources.find(
       (s) => s.sourceName.toLowerCase() === newSourceName.trim().toLowerCase()
     );
@@ -279,12 +281,12 @@ const validateForm = () => {
   // Auto-select if suggestion matches exactly
   useEffect(() => {
     if (!newSourceName.trim() || newSourceName.trim().length < 3) return;
-    
+
     if (suggestions.length > 0) {
       const exactMatch = suggestions.find(
         (s) => s.sourceName.toLowerCase() === newSourceName.toLowerCase()
       );
-      
+
       if (exactMatch) {
         setFormData(prev => ({
           ...prev,
@@ -403,6 +405,7 @@ const validateForm = () => {
                               size="sm"
                               onClick={handleAddSource}
                               disabled={!newSourceName.trim()}
+                                className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm"
                             >
                               Add source
                             </Button>
