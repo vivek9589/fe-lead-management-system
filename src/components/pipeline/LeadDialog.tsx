@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -91,6 +91,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   const [errors, setErrors] = useState<{ email?: string; phone?: string }>({});
   const [sourceSearch, setSourceSearch] = useState('');
   const suggestions = useAppSelector(selectSourceSuggestions);
+  const initialFormDataRef = useRef<typeof formData | null>(null);
 
   useEffect(() => {
     dispatch(fetchSources());
@@ -187,6 +188,41 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
       }
     }
   }, [suggestions, newSourceName, dispatch]);
+
+
+  useEffect(() => {
+    if (!open) return;
+
+    const initialData = lead
+      ? {
+        company: lead.company || '',
+        contactName: lead.contactName || '',
+        contactEmail: lead.contactEmail || '',
+        contactPhone: lead.contactPhone || '',
+        opportunityName: lead.opportunityName || '',
+        value: lead.value || 0,
+        status: lead.status?.trim().toLowerCase() as LeadStatus,
+        source: lead.source || '',
+        owner: lead.owner || '',
+      }
+      : {
+        company: '',
+        contactName: '',
+        contactEmail: '',
+        contactPhone: '',
+        opportunityName: '',
+        value: 0,
+        status: 'new' as LeadStatus,
+        source: '',
+        owner: '',
+      };
+
+    setFormData(initialData);
+    initialFormDataRef.current = initialData; // ✅ store original
+    setIsEditing(mode !== 'view');
+    setErrors({});
+  }, [lead, mode, open]);
+
 
 
   const validateForm = (): boolean => {
@@ -666,30 +702,29 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             )}
             {(isEditing || mode === 'create') && (
               <>
-                <Button variant="outline" onClick={() => {
-                  if (mode === 'view') {
-                    setIsEditing(false);
-                    // Reset form data to original lead data
-                    if (lead) {
-                      setFormData({
-                        company: lead.company || '',
-                        contactName: lead.contactName || '',
-                        contactEmail: lead.contactEmail || '',
-                        contactPhone: lead.contactPhone || '',
-                        opportunityName: lead.opportunityName || '',
-                        value: lead.value || 0,
-                        status: lead.status || 'new',
-                        source: lead.source || 'web',
-                        owner: lead.owner || '',
-                      });
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    if (mode === 'view') {
+                      setIsEditing(false);
+
+                      if (initialFormDataRef.current) {
+                        setFormData(initialFormDataRef.current); // ✅ restore old data
+                      }
+
+                      setErrors({});
+                      setIsAddingSource(false);
+                      setNewSourceName('');
+                      dispatch(clearSuggestions());
+                    } else {
+                      onOpenChange(false); // create mode
                     }
-                    setErrors({});
-                  } else {
-                    onOpenChange(false);
-                  }
-                }} disabled={isSubmitting}>
+                  }}
+                  disabled={isSubmitting}
+                >
                   Cancel
                 </Button>
+
                 <Button className='font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm' variant="gradient" onClick={handleSave} disabled={isSubmitting}>
                   <CheckCircle2 className="w-4 h-4 mr-2" />
                   {isSubmitting ? 'Saving...' : (mode === 'create' ? 'Create Lead' : 'Save Changes')}

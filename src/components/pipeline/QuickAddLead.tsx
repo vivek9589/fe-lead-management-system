@@ -72,41 +72,50 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {};
+const validateForm = () => {
+  const newErrors: Record<string, string> = {};
 
-    if (!formData.source.trim()) {
-      newErrors.source = 'Source is required';
-    }
-    if (!formData.company.trim()) {
-      newErrors.company = 'Company is required';
-    }
+  // Source
+  if (!formData.source.trim()) {
+    newErrors.source = 'Source is required';
+  }
 
-    if (!formData.opportunityName.trim()) {
-      newErrors.opportunityName = 'Opportunity name is required';
-    }
+  // Company
+  if (!formData.company.trim()) {
+    newErrors.company = 'Company is required';
+  }
 
-    if (!formData.contactName.trim()) {
-      newErrors.contactName = 'Contact name is required';
-    }
+  // Opportunity
+  if (!formData.opportunityName.trim()) {
+    newErrors.opportunityName = 'Opportunity name is required';
+  }
 
-    if (!formData.contactEmail) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(formData.contactEmail)) {
-        newErrors.contactEmail = 'Please enter a valid email address';
-      }
-    }
+  // Contact Name
+  if (!formData.contactName.trim()) {
+    newErrors.contactName = 'Contact name is required';
+  }
 
-    if (!formData.contactPhone) {
-      const phoneRegex = /^[0-9]{10,}$/;
-      if (!phoneRegex.test(formData.contactPhone)) {
-        newErrors.contactPhone = 'Mobile number must be at least 10 digits';
-      }
-    }
+  // Email
+  if (!formData.contactEmail.trim()) {
+    newErrors.contactEmail = 'Email is required';
+  } else if (!emailRegex.test(formData.contactEmail)) {
+    newErrors.contactEmail = 'Please enter a valid email address';
+  }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  // Phone
+  if (!formData.contactPhone) {
+    newErrors.contactPhone = 'Mobile number is required';
+  } else {
+    const digitsOnly = formData.contactPhone.replace(/\D/g, '');
+    if (digitsOnly.length < 10) {
+      newErrors.contactPhone = 'Mobile number must be at least 10 digits';
+    }
+  }
+
+  setErrors(newErrors);
+  return Object.keys(newErrors).length === 0;
+};
+
 
   const resetForm = () => {
     setFormData({
