@@ -11,6 +11,7 @@ import {
 } from '../../../constants/dashboardData';
 import { Cloud } from 'lucide-react';
 import { SetupProgress } from '../../../components/dashboard/SetupProgress/SetupProgress';
+import { SetupStepCard } from '../../../components/dashboard/SetupStepCard';
 
 export const SalesDashboard: React.FC = () => {
   return (
@@ -44,33 +45,7 @@ export const SalesDashboard: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-          <div className="min-h-[400px]">
-            <BarChart title="Lead Distribution by Owner" data={LEADS_BY_OWNER} />
-          </div>
-
-          <div className="min-h-[400px]">
-            <DonutChart
-              title="Lead Distribution by Source"
-              data={LEADS_BY_SOURCE}
-              centerText={`${LEAD_STATS.totalLeads} # of`}
-              centerSubtext="leads"
-            />
-          </div>
-          <div className="min-h-[400px]">
-            <BarChart
-              title="Converted Lead Distribution by Owner"
-              data={CONVERTED_LEADS_BY_OWNER}
-            />
-          </div>
-          <div className="min-h-[400px]">
-            <DonutChart
-              title="Converted Lead Distribution by Source"
-              data={CONVERTED_LEADS_BY_SOURCE}
-              centerText={`${LEAD_STATS.convertedLeads} # of`}
-              centerSubtext="converted leads"
-            />
-          </div>
-          <div className="min-h-[400px]">
+        <div className="min-h-[400px]">
             <SetupProgress
               title="Top sales reps against target"
               centerText="36%"
@@ -84,6 +59,35 @@ export const SalesDashboard: React.FC = () => {
               ]}
             />
           </div>
+          
+
+          <div className="min-h-[400px]">
+            <DonutChart
+              title="Lead Distribution by Source"
+              data={LEADS_BY_SOURCE}
+              centerText={`${LEAD_STATS.totalLeads} # of`}
+              centerSubtext="leads"
+            />
+          </div>
+          <div className="min-h-[400px]">
+            <SetupStepCard
+              title="Forecast this quarter"
+              data={[
+                { label: "Feb 2024", actual: 250000, forecast: 800000 },
+                { label: "Mar 2024", actual: 800000, forecast: 0 }
+              ]}
+            />
+          </div>
+          
+          <div className="min-h-[400px]">
+            <DonutChart
+              title="Converted Lead Distribution by Source"
+              data={CONVERTED_LEADS_BY_SOURCE}
+              centerText={`${LEAD_STATS.convertedLeads} # of`}
+              centerSubtext="converted leads"
+            />
+          </div>
+          
         </div>
       </div>
     </div>

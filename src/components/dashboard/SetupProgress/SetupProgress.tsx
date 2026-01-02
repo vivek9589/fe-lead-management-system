@@ -22,7 +22,6 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
 
   const total = data.reduce((sum, item) => sum + item.count, 0);
 
-  // Helper to convert polar to cartesian
   const polarToCartesian = (centerX: number, centerY: number, radius: number, angleInDegrees: number) => {
     const angleInRadians = (angleInDegrees * Math.PI) / 180.0;
     return {
@@ -31,7 +30,6 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
     };
   };
 
-  // Create donut arc path
   const createArc = (startAngle: number, endAngle: number) => {
     const outerRadius = 80;
     const innerRadius = 55;
@@ -65,65 +63,60 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
     };
   });
 
-  // Needle calculation
   const needleAngle = 180 + (needleValue / 100) * 180;
   const needleTip = polarToCartesian(100, 100, 65, needleAngle);
 
   return (
-    <div className="relative">
+    <div className="relative h-full">
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full flex flex-col">
+        <h3 className="text-base font-semibold text-gray-900 mb-6">{title}</h3>
         
-      <h3 className="text-base font-semibold text-gray-900 mb-6">{title}</h3>
-      
-      <div className="flex flex-col items-center mb-4">
-        <p className="text-sm text-gray-500">{centerSubtext}</p>
-        
-        <div className="relative" style={{ width: '280px', height: '160px' }}>
-          <svg viewBox="0 0 200 120" className="w-full h-full">
-            {/* Segments */}
-            {segments.map((segment, index) => (
-              <path
-                key={index}
-                d={createArc(segment.startAngle, segment.endAngle)}
-                fill={segment.color}
-                className="hover:opacity-80 cursor-pointer transition-opacity"
-                onMouseEnter={() => setHoveredIndex(index)}
-                onMouseMove={(e) => setTooltipPosition({ x: e.clientX, y: e.clientY })}
-                onMouseLeave={() => setHoveredIndex(null)}
-              />
-            ))}
-            
-            {/* Needle */}
-            {showNeedle && (
-              <g>
-                <line
-                  x1="100"
-                  y1="100"
-                  x2={needleTip.x}
-                  y2={needleTip.y}
-                  stroke="#374151"
-                  strokeWidth="5"
-                  strokeLinecap="round"
+        <div className="flex-1 flex flex-col items-center justify-center min-h-0 mb-6">
+          <p className="text-sm text-gray-500 mb-2">{centerSubtext}</p>
+          
+          <div className="relative" style={{ width: '280px', height: '160px' }}>
+            <svg viewBox="0 0 200 120" className="w-full h-full">
+              {segments.map((segment, index) => (
+                <path
+                  key={index}
+                  d={createArc(segment.startAngle, segment.endAngle)}
+                  fill={segment.color}
+                  className="hover:opacity-80 cursor-pointer transition-opacity"
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseMove={(e) => setTooltipPosition({ x: e.clientX, y: e.clientY })}
+                  onMouseLeave={() => setHoveredIndex(null)}
                 />
-                <circle cx="100" cy="100" r="5" fill="#374151" />
-              </g>
-            )}
-            
-            
-            <text
-              x="105"
-              y="118"
-              textAnchor="middle"
-              fill="#6B7280"
-              style={{ fontSize: '14px', fontWeight: '600' }}
-            >
-              {centerText}
-            </text>
-          </svg>
+              ))}
+              
+              {showNeedle && (
+                <g>
+                  <line
+                    x1="100"
+                    y1="100"
+                    x2={needleTip.x}
+                    y2={needleTip.y}
+                    stroke="#374151"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="100" cy="100" r="5" fill="#374151" />
+                </g>
+              )}
+              
+              <text
+                x="105"
+                y="118"
+                textAnchor="middle"
+                fill="#6B7280"
+                style={{ fontSize: '14px', fontWeight: '600' }}
+              >
+                {centerText}
+              </text>
+            </svg>
+          </div>
         </div>
-      </div>
-      
-      <div className="border-t border-gray-200 pt-4">
+        
+        <div className="border-t border-gray-200 pt-4">
           <p className="text-sm font-semibold text-gray-700 mb-3">Stage</p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
             {data.map((item, index) => (
@@ -137,8 +130,8 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
             ))}
           </div>
         </div>
-        </div>
-      {/* Tooltip */}
+      </div>
+      
       {hoveredIndex !== null && (
         <div 
           className="fixed bg-gray-800 text-white px-2 py-1 rounded text-xs z-50 pointer-events-none"
@@ -150,4 +143,3 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
     </div>
   );
 };
-
