@@ -152,15 +152,31 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             <PhoneInput
               placeholder="Enter phone number"
               value={formData.phone as E164Number}
-              onChange={(value) => setFormData({ ...formData, phone: value || '' })}
               defaultCountry="IN"
               disabled={!isEditing}
-              className={`
-                phone-input-custom
-                ${!isEditing ? 'phone-input-disabled' : ''}
-              `}
+              onChange={(value) => {
+                if (!value) {
+                  setFormData({ ...formData, phone: '' });
+                  setErrors((prev) => ({ ...prev, phone: 'Phone number is required' }));
+                  return;
+                }
+                const digits = value.replace(/\D/g, '');
+                if (digits.length > 12) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    phone: 'Do not enter more than 10 digits',
+                  }));
+                  return;
+                }
+
+                setErrors((prev) => ({ ...prev, phone: undefined }));
+                setFormData({ ...formData, phone: value });
+              }}
+              className={`phone-input-custom    ${!isEditing ? 'phone-input-disabled' : ''}`}
               numberInputProps={{
-                className: 'w-full h-[42px] px-3 py-2 border-0 focus:outline-none text-base'
+                inputMode: 'numeric',
+                pattern: '[0-9]*',
+                className: 'w-full h-[42px] px-3 py-2 border-0 focus:outline-none text-base',
               }}
             />
             {errors.phone && (
@@ -187,7 +203,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
 
           <div>
             <Input
-            className="mb-2 mt-0"
+              className="mb-2 mt-0"
               label="Date of Birth"
               type="date"
               value={formData.dob}
