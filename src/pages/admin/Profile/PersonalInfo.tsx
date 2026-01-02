@@ -145,7 +145,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
           </div>
 
-          <div>
+          <div className='mt-1 '>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Phone
             </label>
@@ -176,7 +176,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
               numberInputProps={{
                 inputMode: 'numeric',
                 pattern: '[0-9]*',
-                className: 'w-full h-[42px] px-3 py-2 border-0 focus:outline-none text-base',
+                className: 'w-full h-[30px] px-3 py-2 border-0 focus:outline-none text-base'
               }}
             />
             {errors.phone && (
@@ -201,7 +201,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             </select>
           </div>
 
-          <div>
+          <div className='mt-[-5px]'>
             <Input
               className="mb-2 mt-0"
               label="Date of Birth"
@@ -263,7 +263,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
           display: flex;
           align-items: center;
           width: 100%;
-          height: 47px;
+          height: 40px;
           border: 1px solid #d1d5db;
           border-radius: 0.5rem;
           background: white;
@@ -278,7 +278,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
           border-color: #6366f1;
           border-width: 2px;
           box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-          height: 47px;
+          height: 40px;
           border-radius: 0.5rem;
           padding-left: 0.5rem;
         }
