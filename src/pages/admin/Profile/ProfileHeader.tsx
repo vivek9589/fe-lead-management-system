@@ -1,13 +1,15 @@
 import React from 'react';
-import { Camera, Mail, Phone, Briefcase, MapPin } from 'lucide-react';
+import { Camera, Mail, Phone, Briefcase, MapPin, Loader2 } from 'lucide-react';
 import type { AdminProfile } from '../../../types/profile';
 
 interface ProfileHeaderProps {
   profile: AdminProfile;
-  onUploadPhoto: () => void;
+  onUploadPhoto: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  isUploading: boolean;
 }
 
-export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadPhoto }) => {
+export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadPhoto, isUploading }) => {
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const getInitials = () => {
     const firstInitial = profile.firstName?.charAt(0) ?? '';
     const lastInitial = profile.lastName?.charAt(0) ?? '';
@@ -32,15 +34,14 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
 const formatPhoneNumber = (phoneNumber: string): string => {
   if (!phoneNumber) return '';
 
-  // Match: +countryCode + optional spaces + 10 digit number
-  const match = phoneNumber.match(/^(\+\d{1,4})\s*(\d{10})$/);
+    const match = phoneNumber.match(/^(\+\d{1,4})\s*(\d{10})$/);
 
-  if (!match) return phoneNumber; // fallback if invalid format
+    if (!match) return phoneNumber; 
 
-  const [, countryCode, mobile] = match;
+    const [, countryCode, mobile] = match;
 
-  return `(${countryCode}) ${mobile}`;
-};
+    return `(${countryCode}) ${mobile}`;
+  };
 
 
 
@@ -56,36 +57,38 @@ const formatPhoneNumber = (phoneNumber: string): string => {
             <div className="relative">
               {profile.avatar && profile.avatar !== '' ? (
                 <img
+                  key={profile.avatar}
                   src={profile.avatar}
-                  alt={`${profile.firstName} ${profile.lastName}`}
-                  className="w-32 h-32 rounded-xl border-4 border-white shadow-lg object-cover"
-                  onError={(e) => {
-                    // Fallback to initials if image fails to load
-                    e.currentTarget.style.display = 'none';
-                    const parent = e.currentTarget.parentElement;
-                    if (parent) {
-                      const fallback = parent.querySelector('.avatar-fallback');
-                      if (fallback) {
-                        (fallback as HTMLElement).style.display = 'flex';
-                      }
-                    }
-                  }}
+                  className="w-32 h-32 rounded-xl border-4 border-white object-cover"
                 />
-              ) : null}
-              
-              <div 
-                className={`avatar-fallback w-32 h-32 rounded-xl border-4 border-white shadow-lg bg-indigo-600 items-center justify-center ${
-                  profile.avatar && profile.avatar !== '' ? 'hidden' : 'flex'
-                }`}
-              >
-                <span className="text-4xl font-bold text-white">{getInitials()}</span>
-              </div>
-              
+              ) : (
+                <div className="w-32 h-32 rounded-xl bg-indigo-600 flex items-center justify-center">
+                  <span className="text-4xl text-white font-bold">
+                    {getInitials()}
+                  </span>
+                </div>
+              )}
+
+              {/* Hidden input */}
+              <input
+                type="file"
+                accept="image/*"
+                ref={fileInputRef}
+                onChange={onUploadPhoto}
+                className="hidden"
+              />
+
+              {/* Camera Button */}
               <button
-                onClick={onUploadPhoto}
-                className="absolute bottom-2 right-2 p-2 bg-white rounded-lg shadow-lg hover:bg-gray-50 transition-colors"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+                className="absolute bottom-2 right-2 p-2 bg-white rounded-lg shadow"
               >
-                <Camera size={16} className="text-gray-700" />
+                {isUploading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Camera size={16} />
+                )}
               </button>
             </div>
 
@@ -94,11 +97,10 @@ const formatPhoneNumber = (phoneNumber: string): string => {
                 {profile.firstName} {profile.lastName}
               </h2>
               <div className="flex items-center gap-2 mt-2">
-                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  profile.role === 'Admin' 
-                    ? 'bg-indigo-100 text-indigo-700' 
-                    : 'bg-blue-100 text-blue-700'
-                }`}>
+                <span className={`px-3 py-1 rounded-full text-xs font-medium ${profile.role === 'Admin'
+                  ? 'bg-indigo-100 text-indigo-700'
+                  : 'bg-blue-100 text-blue-700'
+                  }`}>
                   {profile.role}
                 </span>
                 {profile.isActive && (
