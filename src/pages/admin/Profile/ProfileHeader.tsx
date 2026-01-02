@@ -28,6 +28,22 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
     });
   };
 
+
+const formatPhoneNumber = (phoneNumber: string): string => {
+  if (!phoneNumber) return '';
+
+  // Match: +countryCode + optional spaces + 10 digit number
+  const match = phoneNumber.match(/^(\+\d{1,4})\s*(\d{10})$/);
+
+  if (!match) return phoneNumber; // fallback if invalid format
+
+  const [, countryCode, mobile] = match;
+
+  return `(${countryCode}) ${mobile}`;
+};
+
+
+
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
   
@@ -117,7 +133,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs text-gray-500 font-medium">Phone</p>
-              <p className="text-sm text-gray-900 truncate">{profile.phone}</p>
+              <p className="text-sm text-gray-900 truncate">{formatPhoneNumber(profile.phone)}</p>
             </div>
           </div>
 
