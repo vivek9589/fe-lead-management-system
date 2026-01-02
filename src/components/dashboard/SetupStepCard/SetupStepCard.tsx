@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 interface SetupStepCardProps {
@@ -64,7 +63,7 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
                 ))}
               </div>
 
-              <div className="relative h-full flex items-end justify-center gap-20">
+              <div className="relative h-full flex items-end justify-around gap-8 px-8">
                 {data.map((item, index) => {
                   const totalValue = item.actual + item.forecast;
                   const maxValue = 1.25 * 1000000;
@@ -76,13 +75,13 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
                     <div 
                       key={index} 
                       className="flex flex-col items-center justify-end relative"
-                      style={{ width: '50px', height: '100%' }}
+                      style={{ width: '70px', height: '100%' }}
                       onMouseEnter={() => setHoveredIndex(index)}
                       onMouseMove={handleMouseMove}
                       onMouseLeave={() => setHoveredIndex(null)}
                     >
                       <div 
-                        className="w-full flex flex-col rounded-t-lg overflow-hidden cursor-pointer"
+                        className="w-full flex flex-col rounded-t-xl overflow-hidden cursor-pointer"
                         style={{ height: `${totalHeight}%` }}
                       >
                         <div
@@ -102,9 +101,9 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
           </div>
 
           <div className="pt-4 mt-1">
-            <div className="flex justify-center gap-24">
+            <div className="flex justify-around px-8">
               {data.map((item, index) => (
-                <div key={index} className="text-center" style={{ width: '80px' }}>
+                <div key={index} className="text-center" style={{ width: '70px' }}>
                   <p className="text-sm text-gray-500 font-normal">{item.label}</p>
                 </div>
               ))}
@@ -131,3 +130,4 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
     </>
   );
 };
+
