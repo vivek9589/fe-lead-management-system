@@ -73,8 +73,10 @@ export const SalesDashboard: React.FC = () => {
             <SetupStepCard
               title="Forecast this quarter"
               data={[
+                { label: "Jan 2024", actual: 800000, forecast: 0 },
                 { label: "Feb 2024", actual: 250000, forecast: 800000 },
-                { label: "Mar 2024", actual: 800000, forecast: 0 }
+                { label: "Mar 2024", actual: 800000, forecast: 0 },
+                
               ]}
             />
           </div>

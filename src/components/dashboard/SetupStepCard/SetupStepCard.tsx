@@ -64,7 +64,7 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
                 ))}
               </div>
 
-              <div className="relative h-full flex items-end justify-center gap-24">
+              <div className="relative h-full flex items-end justify-center gap-20">
                 {data.map((item, index) => {
                   const totalValue = item.actual + item.forecast;
                   const maxValue = 1.25 * 1000000;
@@ -76,7 +76,7 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
                     <div 
                       key={index} 
                       className="flex flex-col items-center justify-end relative"
-                      style={{ width: '80px', height: '100%' }}
+                      style={{ width: '50px', height: '100%' }}
                       onMouseEnter={() => setHoveredIndex(index)}
                       onMouseMove={handleMouseMove}
                       onMouseLeave={() => setHoveredIndex(null)}
