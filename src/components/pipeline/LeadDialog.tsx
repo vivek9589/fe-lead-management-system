@@ -32,6 +32,9 @@ import {
   selectSourceSuggestions,
   clearSuggestions
 } from '../../features/lead/leadSourceSlice';
+import CountrySelect from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
+
 
 
 
@@ -55,17 +58,23 @@ const statusOptions: { value: LeadStatus; label: string }[] = [
 const emailSchema = z.string().email({ message: 'Invalid email address' }).or(z.literal(''));
 const phoneSchema = z
   .string()
-  .trim()
-  .refine(
-    (value) => {
-      if (!value) return true; // allow empty
-      const digitsOnly = value.replace(/\D/g, '');
-      return digitsOnly.length >= 10 && digitsOnly.length <= 15;
-    },
-    {
-      message: 'Phone number must be between 10 and 15 digits',
-    }
-  );
+  .refine((value) => value.length === 10, {
+    message: 'Mobile number must be exactly 10 digits',
+  });
+
+
+interface LeadFormData {
+  company: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  countryCode: string;
+  opportunityName: string;
+  value: number;
+  status: LeadStatus;
+  source: LeadSource;
+  owner: string;
+}
 
 export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) => {
   const dispatch = useAppDispatch();
@@ -75,11 +84,12 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   const [isAddingSource, setIsAddingSource] = useState(false);
   const [newSourceName, setNewSourceName] = useState('');
   const [isEditing, setIsEditing] = useState(mode !== 'view');
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<LeadFormData>({
     company: '',
     contactName: '',
     contactEmail: '',
     contactPhone: '',
+    countryCode: '', 
     opportunityName: '',
     value: 0,
     status: 'new' as LeadStatus,
@@ -111,6 +121,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
       setFormData({
         company: lead.company || '',
         contactName: lead.contactName || '',
+        countryCode: lead.countryCode || '',
         contactEmail: lead.contactEmail || '',
         contactPhone: lead.contactPhone || '',
         opportunityName: lead.opportunityName || '',
@@ -124,6 +135,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         company: '',
         contactName: '',
         contactEmail: '',
+        countryCode: "",
         contactPhone: '',
         opportunityName: '',
         value: 0,
@@ -199,6 +211,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         contactName: lead.contactName || '',
         contactEmail: lead.contactEmail || '',
         contactPhone: lead.contactPhone || '',
+        countryCode: lead.countryCode || 'IN',
         opportunityName: lead.opportunityName || '',
         value: lead.value || 0,
         status: lead.status?.trim().toLowerCase() as LeadStatus,
@@ -210,6 +223,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         contactName: '',
         contactEmail: '',
         contactPhone: '',
+        countryCode: '',
         opportunityName: '',
         value: 0,
         status: 'new' as LeadStatus,
@@ -224,11 +238,10 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   }, [lead, mode, open]);
 
 
-
   const validateForm = (): boolean => {
     const newErrors: { email?: string; phone?: string } = {};
 
-    // Validate email
+    // Email validation
     if (formData.contactEmail) {
       const emailResult = emailSchema.safeParse(formData.contactEmail);
       if (!emailResult.success) {
@@ -236,17 +249,22 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
       }
     }
 
-    // Validate phone
-    if (formData.contactPhone) {
-      const phoneResult = phoneSchema.safeParse(formData.contactPhone);
-      if (!phoneResult.success) {
-        newErrors.phone = phoneResult.error.message;
-      }
+    // Phone validation (country code + 10 digit mobile)
+    if (!formData.contactPhone) {
+      newErrors.phone = 'Mobile number is required';
+    } else if (!/^\d{10}$/.test(formData.contactPhone)) {
+      newErrors.phone = 'Mobile number must be exactly 10 digits';
+    }
+
+    // Country code validation (safety check)
+    if (!formData.countryCode) {
+      newErrors.phone = 'Country code is required';
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
 
   const handleSave = async () => {
     if (!validateForm()) {
@@ -255,11 +273,18 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     }
 
     try {
+
+      const payload = {
+        ...formData,
+        countryCode: formData.countryCode,
+        mobileNumber: formData.contactPhone,
+      };
+
       if (mode === 'create') {
-        await dispatch(createNewLead(formData)).unwrap();
+        await dispatch(createNewLead(payload)).unwrap();
         toast.success('Lead created successfully!');
       } else if (lead) {
-        await dispatch(updateLead({ id: lead.id, updates: formData })).unwrap();
+        await dispatch(updateLead({ id: lead.id, updates: payload })).unwrap();
         toast.success('Lead updated successfully!');
       }
       onOpenChange(false);
@@ -493,20 +518,49 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
           <div className="space-y-2">
             <Label>Phone</Label>
-            <div className="relative">
-              <PhoneInput
+
+            <div className="flex gap-2">
+              {/* Country Code */}
+              <div className="">
+                <CountrySelect
+                  value={formData.countryCode}
+                  onChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      countryCode: value || 'IN',
+                    }))
+                  }
+                  disabled={!isEditing && mode === 'view'}
+                  className="h-9 w-11 rounded-md border bg-background px-2 text-sm"
+                />
+              </div>
+
+              {/* Mobile Number */}
+              <Input
                 value={formData.contactPhone}
-                onChange={(value) => {
-                  setFormData({ ...formData, contactPhone: value });
-                  if (errors.phone) setErrors(prev => ({ ...prev, phone: undefined }));
-                }}
                 disabled={!isEditing && mode === 'view'}
-                error={!!errors.phone}
-                placeholder="Phone number"
+                placeholder="Mobile number"
+                maxLength={10}
+                onChange={(e) => {
+                  const digitsOnly = e.target.value.replace(/\D/g, '');
+                  if (digitsOnly.length <= 10) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      contactPhone: digitsOnly,
+                    }));
+                  }
+                  if (errors.phone) {
+                    setErrors((prev) => ({ ...prev, phone: undefined }));
+                  }
+                }}
               />
             </div>
-            {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
+
+            {errors.phone && (
+              <p className="text-xs text-destructive">{errors.phone}</p>
+            )}
           </div>
+
 
           {mode === 'create' && (
             <div className="space-y-2 md:col-span-2">
