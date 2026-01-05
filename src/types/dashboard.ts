@@ -25,3 +25,11 @@ export interface LeadStats {
     count: number;
     color: string;
   }
+
+  export interface MonthlyAttainment {
+    targetValue: number;
+    achievedValue: number;
+    attainmentPercentage: number;
+    isOverAchieved: boolean;
+  }
+  

@@ -5,24 +5,31 @@ interface SetupProgressProps {
   data: Array<{ source: string; count: number; color: string }>;
   centerText: string;
   centerSubtext: string;
+  needleValue: number; // achieved %
+  targetValue: number; // monthly target
   showNeedle?: boolean;
-  needleValue?: number;
 }
 
-export const SetupProgress: React.FC<SetupProgressProps> = ({ 
-  title, 
-  data, 
-  centerText, 
+export const SetupProgress: React.FC<SetupProgressProps> = ({
+  title,
+  data,
+  centerText,
   centerSubtext,
-  showNeedle = true,
-  needleValue = 36
+  needleValue,
+  targetValue,
+  showNeedle = true
 }) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
 
   const total = data.reduce((sum, item) => sum + item.count, 0);
 
-  const polarToCartesian = (centerX: number, centerY: number, radius: number, angleInDegrees: number) => {
+  const polarToCartesian = (
+    centerX: number,
+    centerY: number,
+    radius: number,
+    angleInDegrees: number
+  ) => {
     const angleInRadians = (angleInDegrees * Math.PI) / 180.0;
     return {
       x: centerX + radius * Math.cos(angleInRadians),
@@ -33,28 +40,28 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
   const createArc = (startAngle: number, endAngle: number) => {
     const outerRadius = 80;
     const innerRadius = 55;
-    
+
     const startOuter = polarToCartesian(100, 100, outerRadius, endAngle);
     const endOuter = polarToCartesian(100, 100, outerRadius, startAngle);
     const startInner = polarToCartesian(100, 100, innerRadius, endAngle);
     const endInner = polarToCartesian(100, 100, innerRadius, startAngle);
-    
-    const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
-    
+
+    const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+
     return [
-      "M", startOuter.x, startOuter.y,
-      "A", outerRadius, outerRadius, 0, largeArcFlag, 0, endOuter.x, endOuter.y,
-      "L", endInner.x, endInner.y,
-      "A", innerRadius, innerRadius, 0, largeArcFlag, 1, startInner.x, startInner.y,
-      "Z"
-    ].join(" ");
+      'M', startOuter.x, startOuter.y,
+      'A', outerRadius, outerRadius, 0, largeArcFlag, 0, endOuter.x, endOuter.y,
+      'L', endInner.x, endInner.y,
+      'A', innerRadius, innerRadius, 0, largeArcFlag, 1, startInner.x, startInner.y,
+      'Z'
+    ].join(' ');
   };
 
   const segments = data.map((item, index) => {
     const prevSum = data.slice(0, index).reduce((sum, d) => sum + d.count, 0);
     const startAngle = 180 + (prevSum / total) * 180;
     const endAngle = 180 + ((prevSum + item.count) / total) * 180;
-    
+
     return {
       ...item,
       startAngle,
@@ -63,17 +70,25 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
     };
   });
 
-  const needleAngle = 180 + (needleValue / 100) * 180;
+  // Needle based on achieved %
+  const needleAngle = 180 + (Math.min(needleValue, 100) / 100) * 180;
   const needleTip = polarToCartesian(100, 100, 65, needleAngle);
 
   return (
     <div className="relative h-full">
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full flex flex-col">
-        <h3 className="text-base font-semibold text-gray-900 mb-6">{title}</h3>
         
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-base font-semibold text-gray-900">{title}</h3>
+          <span className="text-xs text-gray-500">
+            Target: ${targetValue.toLocaleString()}
+          </span>
+        </div>
+
         <div className="flex-1 flex flex-col items-center justify-center min-h-0 mb-6">
           <p className="text-sm text-gray-500 mb-2">{centerSubtext}</p>
-          
+
           <div className="relative" style={{ width: '280px', height: '160px' }}>
             <svg viewBox="0 0 200 120" className="w-full h-full">
               {segments.map((segment, index) => (
@@ -83,11 +98,13 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
                   fill={segment.color}
                   className="hover:opacity-80 cursor-pointer transition-opacity"
                   onMouseEnter={() => setHoveredIndex(index)}
-                  onMouseMove={(e) => setTooltipPosition({ x: e.clientX, y: e.clientY })}
+                  onMouseMove={(e) =>
+                    setTooltipPosition({ x: e.clientX, y: e.clientY })
+                  }
                   onMouseLeave={() => setHoveredIndex(null)}
                 />
               ))}
-              
+
               {showNeedle && (
                 <g>
                   <line
@@ -102,40 +119,45 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
                   <circle cx="100" cy="100" r="5" fill="#374151" />
                 </g>
               )}
-              
+
               <text
                 x="105"
                 y="118"
                 textAnchor="middle"
-                fill="#6B7280"
-                style={{ fontSize: '14px', fontWeight: '600' }}
+                fill="#374151"
+                style={{ fontSize: '14px', fontWeight: 700 }}
               >
                 {centerText}
               </text>
             </svg>
           </div>
         </div>
-        
+
+        {/* Legend */}
         <div className="border-t border-gray-200 pt-4">
-          <p className="text-sm font-semibold text-gray-700 mb-3">Stage</p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+          <p className="text-sm font-semibold text-gray-700 mb-3">Progress</p>
+          <div className="flex gap-4">
             {data.map((item, index) => (
-              <div key={index} className="flex items-center gap-2.5">
+              <div key={index} className="flex items-center gap-2">
                 <div
-                  className="w-3 h-3 rounded-full flex-shrink-0"
+                  className="w-3 h-3 rounded-full"
                   style={{ backgroundColor: item.color }}
-                ></div>
-                <span className="text-xs text-gray-700 truncate">{item.source}</span>
+                />
+                <span className="text-xs text-gray-700">{item.source}</span>
               </div>
             ))}
           </div>
         </div>
       </div>
-      
+
+      {/* Tooltip */}
       {hoveredIndex !== null && (
-        <div 
-          className="fixed bg-gray-800 text-white px-2 py-1 rounded text-[8px] z-50 pointer-events-none"
-          style={{ left: tooltipPosition.x + 10, top: tooltipPosition.y - 30 }}
+        <div
+          className="fixed bg-gray-800 text-white px-2 py-1 rounded text-[10px] z-50 pointer-events-none"
+          style={{
+            left: tooltipPosition.x + 10,
+            top: tooltipPosition.y - 30
+          }}
         >
           {segments[hoveredIndex].source}: {segments[hoveredIndex].percentage}%
         </div>
