@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import type { LeadByOwner } from '../../../types/dashboard';
 
 interface BarChartProps {
   title: string;
-  data: Array<{ owner: string; count: number }>;
+  data: LeadByOwner[]
 }
 
 export const BarChart: React.FC<BarChartProps> = ({ title, data }) => {
@@ -60,8 +61,8 @@ export const BarChart: React.FC<BarChartProps> = ({ title, data }) => {
                   onMouseLeave={handleMouseLeave}
                 >
                   <div
-                    className="w-full bg-orange-300 rounded-t transition-all duration-300 hover:bg-orange-400 cursor-pointer"
-                    style={{ height: `${(item.count / roundedMax) * 100}%` }}
+                    className="w-full rounded-t transition-all duration-300 hover:bg-orange-400 cursor-pointer"
+                    style={{ height: `${(item.count / roundedMax) * 100}%`,backgroundColor: item.color || '#FB923C' }}
                   ></div>
                 </div>
               ))}
