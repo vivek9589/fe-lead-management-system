@@ -114,13 +114,13 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
       
       {hoveredIndex !== null && (
         <div 
-          className="fixed bg-gray-800 text-white px-3 py-2 rounded shadow-lg whitespace-nowrap z-50 pointer-events-none text-xs"
+          className="fixed bg-gray-800 text-white px-2 py-1 rounded shadow-lg whitespace-nowrap z-50 pointer-events-none text-[8px]"
           style={{
             left: `${tooltipPosition.x + 15}px`,
             top: `${tooltipPosition.y - 10}px`,
           }}
         >
-          <div className="font-semibold mb-1">{data[hoveredIndex].label}</div>
+          <div className="font-semibold ">{data[hoveredIndex].label}</div>
           <div className="text-gray-300">
             Actual: {formatTooltipValue(data[hoveredIndex].actual)} | 
             Forecast: {formatTooltipValue(data[hoveredIndex].forecast)}

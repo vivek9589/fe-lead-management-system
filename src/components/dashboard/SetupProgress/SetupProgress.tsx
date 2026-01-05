@@ -134,7 +134,7 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
       
       {hoveredIndex !== null && (
         <div 
-          className="fixed bg-gray-800 text-white px-2 py-1 rounded text-xs z-50 pointer-events-none"
+          className="fixed bg-gray-800 text-white px-2 py-1 rounded text-[8px] z-50 pointer-events-none"
           style={{ left: tooltipPosition.x + 10, top: tooltipPosition.y - 30 }}
         >
           {segments[hoveredIndex].source}: {segments[hoveredIndex].percentage}%
