@@ -6,7 +6,7 @@ import { Button } from '../../../components/common/Button';
 import type { AdminProfile } from '../../../types/profile';
 import 'react-phone-number-input/style.css';
 import CountrySelect from 'react-phone-number-input';
-
+import { getCountries, getCountryCallingCode } from 'react-phone-number-input';
 
 interface PersonalInfoProps {
   profile: AdminProfile;
@@ -32,6 +32,19 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
     if (role === 'Admin') return 'ADMIN';
     return role || '';
   };
+
+const dialCodeToCountry = (dialCode?: string): string => {
+  if (!dialCode) return 'IN';
+
+  const clean = dialCode.replace('+', '');
+
+  return (
+    getCountries().find(
+      (c) => getCountryCallingCode(c) === clean
+    ) || 'IN'
+  );
+};
+
 
   const [formData, setFormData] = React.useState({
     firstName: profile.firstName || '',
@@ -154,19 +167,22 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
               Phone
             </label>
 
-            <div className="flex gap-2">
+            <div className={`flex gap-2  ${isEditing ? '' : ' cursor-not-allowed'}`}>
               {/* Country Code */}
               <div>
                 <CountrySelect
-                  value={formData.countryCode}
-                  onChange={(value: any) =>
-                    setFormData((prev: any) => ({
+                defaultCountry={dialCodeToCountry(formData.countryCode) as any ||"IN"}
+                  value={formData.countryCode as any} 
+                  onChange={(country) =>
+                    setFormData((prev) => ({
                       ...prev,
-                      countryCode: value || 'IN',
+                      countryCode: country || 'IN',
                     }))
                   }
                   disabled={!isEditing}
-                  className={`h-[40px] w-11 rounded-lg border border-gray-300 px-2 text-sm ${isEditing ? '': 'bg-gray-100' }`}
+                  className={`h-[40px] w-11 rounded-lg border border-gray-300 px-2 text-sm 
+    ${isEditing ? 'bg-white' : 'bg-gray-100 cursor-not-allowed'}
+  `}
                 />
 
               </div>
