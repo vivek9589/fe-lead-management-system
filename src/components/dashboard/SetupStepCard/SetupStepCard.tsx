@@ -99,12 +99,12 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
                         <div
                           className="w-full bg-gray-200 transition-all duration-300 hover:bg-gray-300"
                           style={{ height: `${remainingPercentage}%` }}
-                          title="Remaining Target"
+                          
                         ></div>
                         <div
                           className="w-full bg-teal-700 transition-all duration-300 hover:bg-teal-800"
                           style={{ height: `${achievedPercentage}%` }}
-                          title="Achieved Revenue"
+                         
                         ></div>
                       </div>
                     </div>
