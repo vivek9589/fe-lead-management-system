@@ -100,6 +100,14 @@ export const UsersManagement: React.FC = () => {
       setError('First name must be at least 3 characters long');
       return;
     }
+    if (!lastName.trim()) {
+      setError('Last name is required');
+      return;
+    }
+    if (lastName.length < 3) {
+      setError('First name must be at least 3 characters long');
+      return;
+    }
 
     if (!email.trim()) {
       setError('Email is required');
@@ -273,6 +281,7 @@ export const UsersManagement: React.FC = () => {
               }}
               placeholder="First Name *"
               disabled={isLoading}
+              required
             />
 
             <Input
@@ -280,6 +289,7 @@ export const UsersManagement: React.FC = () => {
               onChange={(e) => setLastName(e.target.value)}
               placeholder="Last Name *"
               disabled={isLoading}
+              required
             />
 
             <Input
@@ -292,6 +302,7 @@ export const UsersManagement: React.FC = () => {
               placeholder="Enter an email *"
               className="flex-1 px-3 py-2 border rounded text-sm"
               disabled={isLoading}
+              required
             />
 
             <div>
