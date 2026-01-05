@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Cloud } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
+import { dashboardService } from '../../../services/dashboardService';
+import type { LeadOwner } from '../../../services/dashboardService';
 
 interface LeadsOverviewHeaderProps {
   createdDate: string;
@@ -15,6 +17,25 @@ export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
   onCreatedDateChange,
   onOwnerChange,
 }) => {
+  const [leadOwners, setLeadOwners] = useState<LeadOwner[]>([]);
+  const [isLoadingOwners, setIsLoadingOwners] = useState(true);
+
+  useEffect(() => {
+    const fetchLeadOwners = async () => {
+      try {
+        setIsLoadingOwners(true);
+        const owners = await dashboardService.getLeadOwners();
+        setLeadOwners(owners);
+      } catch (error) {
+        console.error('Error fetching lead owners:', error);
+      } finally {
+        setIsLoadingOwners(false);
+      }
+    };
+
+    fetchLeadOwners();
+  }, []);
+
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
       <div className="flex items-center gap-3 mb-6">
@@ -49,15 +70,21 @@ export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Opportunity Owner
           </label>
-          <Select value={opportunityOwner} onValueChange={onOwnerChange}>
+          <Select 
+            value={opportunityOwner} 
+            onValueChange={onOwnerChange}
+            disabled={isLoadingOwners}
+          >
             <SelectTrigger className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
-              <SelectValue placeholder="Select Owner" />
+              <SelectValue placeholder={isLoadingOwners ? "Loading..." : "Select Owner"} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="All">All</SelectItem>
-              <SelectItem value="Alisha Khan">Alisha Khan</SelectItem>
-              <SelectItem value="Tarun Upadhyay">Tarun Upadhyay</SelectItem>
-              <SelectItem value="Ranjeet Kushwaah">Ranjeet Kushwaah</SelectItem> {/* remove in future */}
+              {leadOwners.map((owner) => (
+                <SelectItem key={owner.ownerId} value={owner.ownerName}>
+                  {owner.ownerName}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>

@@ -10,8 +10,8 @@ export const BarChart: React.FC<BarChartProps> = ({ title, data }) => {
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
 
   const maxValue = Math.max(...data.map(d => d.count));
-  const roundedMax = Math.ceil(maxValue / 50) * 50;
-  const yAxisLabels = [roundedMax, roundedMax / 2, 0];
+  const roundedMax = Math.ceil(maxValue / 50) * 50 || 50; 
+  const yAxisLabels = [roundedMax, roundedMax / 2, 1];  //0
 
   const handleMouseEnter = (index: number) => {
     setHoveredIndex(index);
