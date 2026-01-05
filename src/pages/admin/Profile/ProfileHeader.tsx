@@ -13,41 +13,43 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
   const getInitials = () => {
     const firstInitial = profile.firstName?.charAt(0) ?? '';
     const lastInitial = profile.lastName?.charAt(0) ?? '';
-  
+
     const initials = `${firstInitial}${lastInitial}`.toUpperCase();
-  
+
     return initials || 'U';
   };
-  
+
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'N/A';
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
     });
   };
 
 
-const formatPhoneNumber = (phoneNumber: string): string => {
-  if (!phoneNumber) return '';
+  const formatPhoneNumber = (
+    countryCode?: string,
+    phone?: string
+  ): string => {
+    if (!phone) return 'N/A';
 
-    const match = phoneNumber.match(/^(\+\d{1,4})\s*(\d{10})$/);
+    // Ensure only digits in phone
+    const mobile = phone.replace(/\D/g, '');
 
-    if (!match) return phoneNumber; 
+    if (mobile.length !== 10) return phone;
 
-    const [, countryCode, mobile] = match;
-
-    return `(${countryCode}) ${mobile}`;
+    return countryCode ? `(${countryCode}) ${mobile}` : mobile;
   };
 
 
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-  
+
       <div className="h-32 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 mb-4"></div>
 
       <div className="px-6 pb-6">
@@ -113,7 +115,7 @@ const formatPhoneNumber = (phoneNumber: string): string => {
           </div>
         </div>
 
-        
+
 
         {/* Info Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
@@ -135,7 +137,10 @@ const formatPhoneNumber = (phoneNumber: string): string => {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs text-gray-500 font-medium">Phone</p>
-              <p className="text-sm text-gray-900 truncate">{formatPhoneNumber(profile.phone)}</p>
+              <p className="text-sm text-gray-900 truncate">
+                {formatPhoneNumber(profile.countryCode, profile.phone)}
+              </p>
+
             </div>
           </div>
 
@@ -180,7 +185,7 @@ const formatPhoneNumber = (phoneNumber: string): string => {
             </div>
           )}
 
-          
+
           {/* {profile.createdAt && (
             <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
               <div className="p-2 bg-blue-100 rounded-lg">

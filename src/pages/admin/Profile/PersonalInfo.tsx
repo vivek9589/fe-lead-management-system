@@ -1,11 +1,12 @@
 import React from 'react';
-import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { Card } from '../../../components/common/Card';
 import { Input } from '../../../components/common/Input';
 import { Button } from '../../../components/common/Button';
 import type { AdminProfile } from '../../../types/profile';
-import type { E164Number } from 'libphonenumber-js';
+import 'react-phone-number-input/style.css';
+import CountrySelect from 'react-phone-number-input';
+
 
 interface PersonalInfoProps {
   profile: AdminProfile;
@@ -16,6 +17,7 @@ type FormErrors = {
   firstName?: string;
   lastName?: string;
   email?: string;
+  countryCode?: string;
   phone?: string;
   bio?: string;
   dateOfBirth?: string;
@@ -31,26 +33,20 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
     return role || '';
   };
 
-  const [formData, setFormData] = React.useState<{
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: E164Number | string;
-    dob: string;
-    role: string;
-  }>({
+  const [formData, setFormData] = React.useState({
     firstName: profile.firstName || '',
     lastName: profile.lastName || '',
     email: profile.email || '',
+    countryCode: profile.countryCode || 'IN',
     phone: profile.phone || '',
     dob: profile.dateOfBirth || '',
     role: normalizeRole(profile.role),
   });
 
+
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [isLoading, setIsLoading] = React.useState(false);
 
-  // VALIDATION
   const validate = () => {
     const newErrors: FormErrors = {};
 
@@ -69,9 +65,9 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
     }
 
     if (!formData.phone) {
-      newErrors.phone = 'Phone number is required';
-    } else if (formData.phone.length < 10) {
-      newErrors.phone = 'Mobile number must be at least 10 digits';
+      newErrors.phone = 'Mobile number is required';
+    } else if (!/^\d{10}$/.test(formData.phone)) {
+      newErrors.phone = 'Mobile number must be exactly 10 digits';
     }
 
     if (!formData.role) {
@@ -82,14 +78,21 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
     return Object.keys(newErrors).length === 0;
   };
 
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!validate()) return;
 
     try {
+
+
       setIsLoading(true);
-      await onUpdate(formData);
+      await onUpdate({
+        ...formData,
+        countryCode: formData.countryCode,
+        phone: formData.phone,
+      });
       setIsEditing(false);
       setErrors({});
     } finally {
@@ -102,6 +105,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
       firstName: profile.firstName || '',
       lastName: profile.lastName || '',
       email: profile.email || '',
+      countryCode: profile.countryCode || 'IN',
       phone: profile.phone || '',
       dob: profile.dateOfBirth || '',
       role: normalizeRole(profile.role),
@@ -145,44 +149,57 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
             {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
           </div>
 
-          <div className='mt-1 '>
+          <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Phone
             </label>
-            <PhoneInput
-              placeholder="Enter phone number"
-              value={formData.phone as E164Number}
-              defaultCountry="IN"
-              disabled={!isEditing}
-              onChange={(value) => {
-                if (!value) {
-                  setFormData({ ...formData, phone: '' });
-                  setErrors((prev) => ({ ...prev, phone: 'Phone number is required' }));
-                  return;
-                }
-                const digits = value.replace(/\D/g, '');
-                if (digits.length > 12) {
-                  setErrors((prev) => ({
-                    ...prev,
-                    phone: 'Do not enter more than 10 digits',
-                  }));
-                  return;
-                }
 
-                setErrors((prev) => ({ ...prev, phone: undefined }));
-                setFormData({ ...formData, phone: value });
-              }}
-              className={`phone-input-custom    ${!isEditing ? 'phone-input-disabled' : ''}`}
-              numberInputProps={{
-                inputMode: 'numeric',
-                pattern: '[0-9]*',
-                className: 'w-full h-[30px] px-3 py-2 border-0 focus:outline-none text-base'
-              }}
-            />
+            <div className="flex gap-2">
+              {/* Country Code */}
+              <div>
+                <CountrySelect
+                  value={formData.countryCode}
+                  onChange={(value: any) =>
+                    setFormData((prev: any) => ({
+                      ...prev,
+                      countryCode: value || 'IN',
+                    }))
+                  }
+                  disabled={!isEditing}
+                  className={`h-[40px] w-11 rounded-lg border border-gray-300 px-2 text-sm ${isEditing ? '': 'bg-gray-100' }`}
+                />
+
+              </div>
+
+              {/* Mobile Number */}
+              <Input
+                placeholder="Mobile number"
+                value={formData.phone}
+                disabled={!isEditing}
+                onChange={(e) => {
+                  const digitsOnly = e.target.value.replace(/\D/g, '');
+
+                  if (digitsOnly.length <= 10) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      phone: digitsOnly,
+                    }));
+                  }
+
+                  if (errors.phone) {
+                    setErrors((prev) => ({ ...prev, phone: undefined }));
+                  }
+                }}
+              />
+
+
+            </div>
+
             {errors.phone && (
               <p className="text-sm text-red-500 mt-1">{errors.phone}</p>
             )}
           </div>
+
 
           <div>
             <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">

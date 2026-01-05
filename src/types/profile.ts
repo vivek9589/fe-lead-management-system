@@ -4,6 +4,7 @@ export interface AdminProfile {
   firstName: string;
   lastName: string;
   email: string;
+  countryCode: string;
   phone: string;
   role: string;
   avatar?: string;
