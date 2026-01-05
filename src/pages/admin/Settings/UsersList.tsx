@@ -18,9 +18,19 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
 }) => {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [menuPosition, setMenuPosition] = useState<'bottom' | 'top'>('bottom');
 
-  const toggleMenu = (userId: string) => {
-    setOpenMenuId(openMenuId === userId ? null : userId);
+  const toggleMenu = (userId: string, event: React.MouseEvent) => {
+    if (openMenuId === userId) {
+      setOpenMenuId(null);
+      return;
+    }
+    const button = event.currentTarget as HTMLElement;
+    const rect = button.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    
+    setMenuPosition(spaceBelow < 150 ? 'top' : 'bottom');
+    setOpenMenuId(userId);
   };
 
   const handleEdit = (user: User) => {
@@ -123,42 +133,46 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
                     </span>
                   </td>
 
-                  <td className="px-4 py-3 text-center relative">
-                    <button 
-                      onClick={() => toggleMenu(user.id)}
-                      className="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-100 transition-colors"
-                    >
-                      <MoreVertical size={18} />
-                    </button>
+                  <td className="px-4 py-3 text-center">
+                    <div className="relative">
+                      <button 
+                        onClick={(e) => toggleMenu(user.id, e)}
+                        className="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-100 transition-colors"
+                      >
+                        <MoreVertical size={18} />
+                      </button>
 
-                    {/* Dropdown Menu */}
-                    {openMenuId === user.id && (
-                      <>
-                        {/* Backdrop */}
-                        <div 
-                          className="fixed inset-0 z-10" 
-                          onClick={() => setOpenMenuId(null)}
-                        />
-                        
-                        {/* Menu */}
-                        <div className="absolute right-0 mt-1 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20">
-                          <button
-                            onClick={() => handleEdit(user)}
-                            className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
-                          >
-                            <Pencil size={14} />
-                            Edit User
-                          </button>
-                          <button
-                            onClick={() => handleDeleteClick(user.id)}
-                            className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
-                          >
-                            <Trash2 size={14} />
-                            Delete User
-                          </button>
-                        </div>
-                      </>
-                    )}
+                      {/* Dropdown Menu */}
+                      {openMenuId === user.id && (
+                        <>
+                          {/* Backdrop */}
+                          <div 
+                            className="fixed inset-0 z-10" 
+                            onClick={() => setOpenMenuId(null)}
+                          />
+                          
+                          {/* Menu */}
+                          <div className={`absolute right-0 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20 ${
+                            menuPosition === 'top' ? 'bottom-full mb-1' : 'mt-1'
+                          }`}>
+                            <button
+                              onClick={() => handleEdit(user)}
+                              className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                            >
+                              <Pencil size={14} />
+                              Edit User
+                            </button>
+                            <button
+                              onClick={() => handleDeleteClick(user.id)}
+                              className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                            >
+                              <Trash2 size={14} />
+                              Delete User
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))

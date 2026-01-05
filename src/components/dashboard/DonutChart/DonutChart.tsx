@@ -19,6 +19,19 @@ export const DonutChart: React.FC<DonutChartProps> = ({
   const total = data.reduce((sum, item) => sum + item.count, 0);
 
   const createArc = (startAngle: number, endAngle: number) => {
+    // Handle full circle case (360 degrees) - draw complete donut ring
+    if (endAngle - startAngle >= 359.9) {
+      return `
+        M 100 25
+        A 75 75 0 1 1 100 175
+        A 75 75 0 1 1 100 25
+        M 100 50
+        A 50 50 0 1 0 100 150
+        A 50 50 0 1 0 100 50
+        Z
+      `;
+    }
+    
     const start = polarToCartesian(100, 100, 75, endAngle);
     const end = polarToCartesian(100, 100, 75, startAngle);
     const innerStart = polarToCartesian(100, 100, 50, endAngle);
@@ -28,6 +41,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
     return `M ${start.x} ${start.y} A 75 75 0 ${largeArcFlag} 0 ${end.x} ${end.y} L ${innerEnd.x} ${innerEnd.y} A 50 50 0 ${largeArcFlag} 1 ${innerStart.x} ${innerStart.y} Z`;
   };
 
+  
   const polarToCartesian = (centerX: number, centerY: number, radius: number, angleInDegrees: number) => {
     const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
     return {
