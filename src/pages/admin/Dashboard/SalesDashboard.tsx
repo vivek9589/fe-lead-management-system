@@ -19,14 +19,14 @@ export const SalesDashboard: React.FC = () => {
   const { user } = useSelector((state: RootState) => state.auth);
   const userRole = user?.role;
   const userId = user?.id;
-  
+
   const fetchDashboardData = async () => {
     setIsLoading(true);
     setError('');
 
     try {
       let data;
-      
+
       if (userRole === 'SALES_USER' && userId) {
         // Use sales user specific API
         data = await dashboardService.getSalesUser(userId.toString());
@@ -34,7 +34,7 @@ export const SalesDashboard: React.FC = () => {
         // Use admin dashboard API
         data = await dashboardService.getDashboardMetrics();
       }
-      
+
       setDashboardData(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
@@ -47,6 +47,7 @@ export const SalesDashboard: React.FC = () => {
   useEffect(() => {
     fetchDashboardData();
   }, [createdDate, opportunityOwner, userRole, userId]);
+
 
 
   if (isLoading) {
@@ -88,6 +89,18 @@ export const SalesDashboard: React.FC = () => {
     );
   }
 
+  const { monthlyAttainment } = dashboardData;
+
+  const achievedPercent = Math.min(
+    (monthlyAttainment.achievedValue / monthlyAttainment.targetValue) * 100,
+    100
+  );
+
+  const setupProgressData = [
+    { source: 'Achieved', count: achievedPercent, color: '#10B981' },
+    { source: 'Remaining', count: 100 - achievedPercent, color: '#FAAF48' }
+  ];
+
   return (
     <div className="p-2 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
@@ -104,13 +117,13 @@ export const SalesDashboard: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
-          <StatsCard 
-            title="Leads Generated" 
-            value={dashboardData.leadStats.totalLeads} 
-            variant="default" 
+          <StatsCard
+            title={`Lead${dashboardData.leadStats.totalLeads === 1 ? '' : 's'} Generated`}
+            value={dashboardData.leadStats.totalLeads}
+            variant="default"
           />
           <StatsCard
-            title="Leads Converted"
+            title={`Lead${dashboardData.leadStats.convertedLeads === 1 ? '' : 's'} Converted`}
             value={dashboardData.leadStats.convertedLeads}
             variant="success"
           />
@@ -123,40 +136,37 @@ export const SalesDashboard: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        <div className="min-h-[400px]">
+          <div className="min-h-[400px]">
             <SetupProgress
-              title="Top sales reps against target"
-              centerText="36%"
-              centerSubtext="Forecast this month - weighted"
-              showNeedle={true}
-              needleValue={36}
-              data={[
-                { source: "Low", count: 30, color: "#E5E7EB" },
-                { source: "Medium", count: 20, color: "#BFDBFE" },
-                { source: "High", count: 15, color: "#10B981" }
-              ]}
+              title="Monthly Sales Target"
+              data={setupProgressData}
+              centerText={`${monthlyAttainment.attainmentPercentage.toFixed(1)}%`}
+              centerSubtext="Target Attainment"
+              needleValue={achievedPercent}
+              targetValue={monthlyAttainment.targetValue}
             />
+
           </div>
-          
+
 
           <div className="min-h-[400px]">
             <DonutChart
               title="Lead Distribution by Source"
               data={dashboardData.leadsBySource}
               centerText={`${dashboardData.leadStats.totalLeads}`}
-              centerSubtext="leads"
+              centerSubtext={dashboardData.leadStats.totalLeads === 1 ? "lead" : "leads"}
             />
           </div>
 
-          
-         
+
+
 
           <div className="min-h-[400px]">
             <DonutChart
               title="Converted Lead Distribution by Source"
               data={dashboardData.convertedLeadsBySource}
               centerText={`${dashboardData.leadStats.convertedLeads}`}
-              centerSubtext="converted leads"
+              centerSubtext={dashboardData.leadStats.convertedLeads === 1 ? "converted lead" : "converted leads"}
             />
           </div>
           <div className="min-h-[400px]">
@@ -166,11 +176,11 @@ export const SalesDashboard: React.FC = () => {
                 { label: "Jan 2024", actual: 800000, forecast: 0 },
                 { label: "Feb 2024", actual: 250000, forecast: 800000 },
                 { label: "Mar 2024", actual: 800000, forecast: 0 },
-                
+
               ]}
             />
           </div>
-          
+
         </div>
       </div>
     </div>
@@ -178,4 +188,3 @@ export const SalesDashboard: React.FC = () => {
 };
 
 
-          

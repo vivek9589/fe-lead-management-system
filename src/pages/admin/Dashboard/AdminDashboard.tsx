@@ -104,12 +104,12 @@ export const AdminDashboard: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
           <StatsCard 
-            title="Leads Generated" 
+            title={`Lead${dashboardData.leadStats.totalLeads === 1 ? '' : 's'} Generated`}
             value={dashboardData.leadStats.totalLeads} 
             variant="default" 
           />
           <StatsCard
-            title="Leads Converted"
+            title={`Lead${dashboardData.leadStats.convertedLeads === 1 ? '' : 's'} Converted`}
             value={dashboardData.leadStats.convertedLeads}
             variant="success"
           />
@@ -133,7 +133,7 @@ export const AdminDashboard: React.FC = () => {
               title="Lead Distribution by Source"
               data={dashboardData.leadsBySource}
               centerText={`${dashboardData.leadStats.totalLeads}`}
-              centerSubtext="leads"
+              centerSubtext={dashboardData.leadStats.totalLeads === 1 ? "lead" : "leads"}
             />
           </div>
 
@@ -149,7 +149,7 @@ export const AdminDashboard: React.FC = () => {
               title="Converted Lead Distribution by Source"
               data={dashboardData.convertedLeadsBySource}
               centerText={`${dashboardData.leadStats.convertedLeads}`}
-              centerSubtext="converted leads"
+              centerSubtext={dashboardData.leadStats.convertedLeads === 1 ? "converted lead" : "converted leads"}
             />
           </div>
         </div>
