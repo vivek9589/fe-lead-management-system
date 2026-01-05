@@ -278,7 +278,7 @@ export const UsersManagement: React.FC = () => {
             <Input
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
-              placeholder="Last Name"
+              placeholder="Last Name *"
               disabled={isLoading}
             />
 
@@ -289,7 +289,7 @@ export const UsersManagement: React.FC = () => {
                 if (error) setError(null);
               }}
               onKeyPress={handleKeyPress}
-              placeholder="Enter an email"
+              placeholder="Enter an email *"
               className="flex-1 px-3 py-2 border rounded text-sm"
               disabled={isLoading}
             />

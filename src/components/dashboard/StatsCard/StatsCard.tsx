@@ -12,9 +12,9 @@ export const StatsCard: React.FC<StatsCardProps> = ({
   variant = 'default' 
 }) => {
   const colors = {
-    default: 'text-teal-700',
-    success: 'text-red-600',
-    info: 'text-red-600',
+    default: 'text-orange-500',
+    success: 'text-green-600',
+    info: 'text-blue-600',
   };
 
   return (
