@@ -50,6 +50,7 @@ export const Profile: React.FC = () => {
           id: apiData.id,
           firstName: apiData.firstName,
           lastName: apiData.lastName,
+          countryCode: apiData.countryCode,
           email: apiData.email,
           phone: apiData.phone,
           role: apiData.role === 'ADMIN' ? 'Admin' : 'Sales User',
