@@ -30,7 +30,9 @@ import {
   clearSuggestions
 } from '../../features/lead/leadSourceSlice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { PhoneInput } from '../ui/phone-input';
+import CountrySelect from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
+
 
 interface QuickAddLeadProps {
   defaultStatus?: LeadStatus;
@@ -63,6 +65,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     opportunityName: '',
     contactName: '',
     contactEmail: '',
+    countryCode: '',
     contactPhone: '',
     source: '',
     value: 0,
@@ -124,6 +127,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       opportunityName: '',
       contactName: '',
       contactEmail: '',
+      countryCode: '',
       contactPhone: '',
       source: '',
       value: 0,
@@ -171,6 +175,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           ...formData,
           status: selectedStatus,
           source: formData.source,
+          contactPhone: formData.contactPhone,
           owner: ownerName,
         })
       ).unwrap();
@@ -528,18 +533,43 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
               </p>
             )}
           </div>
-
           {/* Phone */}
           <div>
             <div className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
-              <PhoneInput
-                value={formData.contactPhone}
-                onChange={(value) => setFormData({ ...formData, contactPhone: value })}
-                placeholder="Phone number"
+
+              {/* Country Code Dropdown */}
+              <div className="w-[50px]">
+                <CountrySelect
+                  value={formData.countryCode}
+                  onChange={(value: any) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      countryCode: value || 'IN',
+                    }))
+                  }
+                  className="h-9 w-10 rounded-md border bg-background px-2 text-xs"
+                />
+              </div>
+
+              {/* Mobile Number Input */}
+              <Input
                 className="flex-1"
+                placeholder="Mobile number"
+                value={formData.contactPhone}
+                maxLength={10}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  if (value.length <= 10) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      contactPhone: value,
+                    }));
+                  }
+                }}
               />
             </div>
+
             {errors.contactPhone && (
               <p className="text-xs text-red-500 mt-1">
                 {errors.contactPhone}
