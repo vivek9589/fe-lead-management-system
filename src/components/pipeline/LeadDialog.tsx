@@ -32,7 +32,7 @@ import {
   selectSourceSuggestions,
   clearSuggestions
 } from '../../features/lead/leadSourceSlice';
-import CountrySelect from 'react-phone-number-input';
+import CountrySelect, { getCountries, getCountryCallingCode } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 
 
@@ -396,6 +396,18 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   };
 
 
+  const dialCodeToCountry = (dialCode?: string): string => {
+    if (!dialCode) return 'IN';
+  
+    const clean = dialCode.replace('+', '');
+  
+    return (
+      getCountries().find(
+        (c) => getCountryCallingCode(c) === clean
+      ) || 'IN'
+    );
+  };
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -523,6 +535,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
               {/* Country Code */}
               <div className="">
                 <CountrySelect
+                defaultCountry={dialCodeToCountry(formData.countryCode) as any ||"IN"}
                   value={formData.countryCode}
                   onChange={(value) =>
                     setFormData((prev) => ({

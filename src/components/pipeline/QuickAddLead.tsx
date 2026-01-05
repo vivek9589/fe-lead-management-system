@@ -30,7 +30,7 @@ import {
   clearSuggestions
 } from '../../features/lead/leadSourceSlice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import CountrySelect from 'react-phone-number-input';
+import CountrySelect, { getCountries, getCountryCallingCode } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 
 
@@ -305,6 +305,18 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     }
   }, [suggestions, newSourceName, dispatch]);
 
+  const dialCodeToCountry = (dialCode?: string): string => {
+    if (!dialCode) return 'IN';
+
+    const clean = dialCode.replace('+', '');
+
+    return (
+      getCountries().find(
+        (c) => getCountryCallingCode(c) === clean
+      ) || 'IN'
+    );
+  };
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -386,12 +398,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                                 handleAddSource();
                               }
                             }}
-                          />
-                          {/* {suggestions.length > 0 && newSourceName.trim().length >= 3 && (
-                            <div className="text-xs text-muted-foreground px-1">
-                              💡 Similar sources found - they will auto-select if exact match
-                            </div>
-                          )} */}
+                            />
 
                           <div className="flex justify-end space-x-2">
                             <Button
@@ -541,6 +548,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
               {/* Country Code Dropdown */}
               <div className="w-[50px]">
                 <CountrySelect
+                  defaultCountry={dialCodeToCountry(formData.countryCode) as any || "IN"}
                   value={formData.countryCode}
                   onChange={(value: any) =>
                     setFormData((prev) => ({
