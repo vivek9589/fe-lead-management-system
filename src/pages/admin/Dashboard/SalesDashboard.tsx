@@ -101,6 +101,12 @@ export const SalesDashboard: React.FC = () => {
     { source: 'Remaining', count: 100 - achievedPercent, color: '#FAAF48' }
   ];
 
+  const quarterlyForecastData = dashboardData.quarterlyTrend?.map((item: { monthName: string; closedRevenue: number; targetValue: number }) => ({
+    label: item.monthName,
+    closedRevenue: item.closedRevenue,  // Changed from 'actual'
+    targetValue: item.targetValue 
+  })) || [];
+
   return (
     <div className="p-2 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
@@ -170,14 +176,9 @@ export const SalesDashboard: React.FC = () => {
             />
           </div>
           <div className="min-h-[400px]">
-            <SetupStepCard
+          <SetupStepCard
               title="Forecast this quarter"
-              data={[
-                { label: "Jan 2024", actual: 800000, forecast: 0 },
-                { label: "Feb 2024", actual: 250000, forecast: 800000 },
-                { label: "Mar 2024", actual: 800000, forecast: 0 },
-
-              ]}
+              data={quarterlyForecastData}
             />
           </div>
 

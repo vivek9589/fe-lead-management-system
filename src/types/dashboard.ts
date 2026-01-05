@@ -39,4 +39,5 @@ export interface LeadStats {
     monthName: string;
     closedRevenue: number;
     pipelineValue: number;
+    targetValue: number;
   }

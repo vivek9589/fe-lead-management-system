@@ -4,8 +4,8 @@ interface SetupStepCardProps {
   title: string;
   data: Array<{ 
     label: string; 
-    actual: number;
-    forecast: number;
+    closedRevenue: number;
+    targetValue: number;
   }>;
 }
 
@@ -13,15 +13,29 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
 
-  const yAxisLabels = [1.25, 1, 0.75, 0.5, 0.25, 0];
+  const maxDataValue = Math.max(...data.map(item => item.targetValue));
+  
+  const maxValue = maxDataValue * 1.2;
+  
+  const generateYAxisLabels = () => {
+    const labels = [];
+    const step = maxValue / 5;
+    for (let i = 5; i >= 0; i--) {
+      labels.push(step * i);
+    }
+    return labels;
+  };
+  
+  const yAxisLabels = generateYAxisLabels();
 
   const formatYAxisLabel = (value: number) => {
-    if (value >= 1) {
-      return `${value.toFixed(0)}M`;
-    } else if (value > 0) {
-      return `${Math.round(value * 1000)}K`;
+    if (value >= 1000000) {
+      return `${(value / 1000000).toFixed(1)}M`;
     }
-    return '0';
+    if (value >= 1000) {
+      return `${Math.round(value / 1000)}K`;
+    }
+    return Math.round(value).toString();
   };
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -65,11 +79,9 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
 
               <div className="relative h-full flex items-end justify-around gap-8 px-8">
                 {data.map((item, index) => {
-                  const totalValue = item.actual + item.forecast;
-                  const maxValue = 1.25 * 1000000;
-                  const totalHeight = (totalValue / maxValue) * 100;
-                  const actualPercentage = (item.actual / totalValue) * 100;
-                  const forecastPercentage = (item.forecast / totalValue) * 100;
+                  const targetHeight = (item.targetValue / maxValue) * 100;
+                  const achievedPercentage = (item.closedRevenue / item.targetValue) * 100;
+                  const remainingPercentage = 100 - achievedPercentage;
                   
                   return (
                     <div 
@@ -82,15 +94,17 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
                     >
                       <div 
                         className="w-full flex flex-col rounded-t-xl overflow-hidden cursor-pointer"
-                        style={{ height: `${totalHeight}%` }}
+                        style={{ height: `${targetHeight}%` }}
                       >
                         <div
-                          className="w-full bg-teal-700 transition-all duration-300 hover:bg-teal-800"
-                          style={{ height: `${forecastPercentage}%` }}
+                          className="w-full bg-gray-200 transition-all duration-300 hover:bg-gray-300"
+                          style={{ height: `${remainingPercentage}%` }}
+                          title="Remaining Target"
                         ></div>
                         <div
-                          className="w-full bg-gray-200 transition-all duration-300 hover:bg-gray-300"
-                          style={{ height: `${actualPercentage}%` }}
+                          className="w-full bg-teal-700 transition-all duration-300 hover:bg-teal-800"
+                          style={{ height: `${achievedPercentage}%` }}
+                          title="Achieved Revenue"
                         ></div>
                       </div>
                     </div>
@@ -100,7 +114,7 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
             </div>
           </div>
 
-          <div className="pt-4 mt-1">
+          <div className="pt-4 mt-1 pl-16">
             <div className="flex justify-around px-8">
               {data.map((item, index) => (
                 <div key={index} className="text-center" style={{ width: '70px' }}>
@@ -120,14 +134,13 @@ export const SetupStepCard: React.FC<SetupStepCardProps> = ({ title, data }) => 
             top: `${tooltipPosition.y - 10}px`,
           }}
         >
-          <div className="font-semibold ">{data[hoveredIndex].label}</div>
+          <div className="font-semibold">{data[hoveredIndex].label}</div>
           <div className="text-gray-300">
-            Actual: {formatTooltipValue(data[hoveredIndex].actual)} | 
-            Forecast: {formatTooltipValue(data[hoveredIndex].forecast)}
+            Achieved: {formatTooltipValue(data[hoveredIndex].closedRevenue)} | 
+            Target: {formatTooltipValue(data[hoveredIndex].targetValue)}
           </div>
         </div>
       )}
     </>
   );
 };
-
