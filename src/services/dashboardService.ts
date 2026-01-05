@@ -19,6 +19,9 @@ export interface DashboardFilters {
   range?: string;
   ownerName?: string;
 }
+export interface SalesFilters {
+  userId?: number;
+}
 
 export const dashboardService = {
   getDashboardMetrics: async (filters?: DashboardFilters) => {
@@ -51,5 +54,21 @@ export const dashboardService = {
       throw new Error('Failed to fetch dashboard metrics');
     }
   },
-
+  getSalesUser: async (userId: string) => {
+    try {
+      const url = `/analytics/sales-user/dashboard/${userId}`;
+      
+      const response = await api.get(url);
+      if (response.data.success) {
+        return response.data.data;
+      }
+      
+      throw new Error(response.data.message || 'Failed to fetch sales user dashboard');
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error('Failed to fetch sales user dashboard');
+    }
+  },
 };

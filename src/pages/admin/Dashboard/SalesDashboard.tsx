@@ -1,19 +1,93 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { Loader2, AlertCircle, Cloud } from 'lucide-react';
 import { StatsCard } from '../../../components/dashboard/StatsCard';
-import { BarChart } from '../../../components/dashboard/BarChart';
 import { DonutChart } from '../../../components/dashboard/DonutChart';
-import {
-  LEAD_STATS,
-  LEADS_BY_OWNER,
-  LEADS_BY_SOURCE,
-  CONVERTED_LEADS_BY_OWNER,
-  CONVERTED_LEADS_BY_SOURCE,
-} from '../../../constants/dashboardData';
-import { Cloud } from 'lucide-react';
-import { SetupProgress } from '../../../components/dashboard/SetupProgress/SetupProgress';
+import { LeadsOverviewHeader } from '../../../components/dashboard/LeadsOverviewHeader/LeadsOverviewHeader';
+import { dashboardService, type DashboardData, type DashboardFilters, type SalesFilters } from '../../../services/dashboardService';
+import type { RootState } from '../../../app/store';
+import { useSelector } from 'react-redux';
 import { SetupStepCard } from '../../../components/dashboard/SetupStepCard';
+import { CONVERTED_LEADS_BY_SOURCE, LEAD_STATS } from '../../../constants/dashboardData';
+import { SetupProgress } from '../../../components/dashboard/SetupProgress';
 
 export const SalesDashboard: React.FC = () => {
+  const [createdDate, setCreatedDate] = useState('All');
+  const [opportunityOwner, setOpportunityOwner] = useState('All');
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const { user } = useSelector((state: RootState) => state.auth);
+  const userRole = user?.role;
+  const userId = user?.id;
+  
+  const fetchDashboardData = async () => {
+    setIsLoading(true);
+    setError('');
+
+    try {
+      let data;
+      
+      if (userRole === 'SALES_USER' && userId) {
+        // Use sales user specific API
+        data = await dashboardService.getSalesUser(userId.toString());
+      } else {
+        // Use admin dashboard API
+        data = await dashboardService.getDashboardMetrics();
+      }
+      
+      setDashboardData(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
+      console.error('Dashboard fetch error:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, [createdDate, opportunityOwner, userRole, userId]);
+
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
+          <p className="text-gray-600">Loading dashboard data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="bg-white p-8 rounded-lg border border-red-200 max-w-md">
+          <div className="flex items-center gap-3 mb-4">
+            <AlertCircle className="w-6 h-6 text-red-600" />
+            <h2 className="text-lg font-semibold text-red-900">Error Loading Dashboard</h2>
+          </div>
+          <p className="text-gray-700 mb-4">{error}</p>
+          <button
+            onClick={() => fetchDashboardData()}
+            className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!dashboardData) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <p className="text-gray-600">No dashboard data available</p>
+      </div>
+    );
+  }
+
   return (
     <div className="p-2 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
@@ -30,15 +104,19 @@ export const SalesDashboard: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
-          <StatsCard title="Leads Generated" value={LEAD_STATS.totalLeads} variant="default" />
+          <StatsCard 
+            title="Leads Generated" 
+            value={dashboardData.leadStats.totalLeads} 
+            variant="default" 
+          />
           <StatsCard
             title="Leads Converted"
-            value={LEAD_STATS.convertedLeads}
+            value={dashboardData.leadStats.convertedLeads}
             variant="success"
           />
           <StatsCard
             title="Conversion Performance"
-            value={`${LEAD_STATS.conversionRate}%`}
+            value={`${dashboardData.leadStats.conversionRate}%`}
             variant="info"
           />
         </div>
@@ -64,9 +142,21 @@ export const SalesDashboard: React.FC = () => {
           <div className="min-h-[400px]">
             <DonutChart
               title="Lead Distribution by Source"
-              data={LEADS_BY_SOURCE}
-              centerText={`${LEAD_STATS.totalLeads} # of`}
+              data={dashboardData.leadsBySource}
+              centerText={`${dashboardData.leadStats.totalLeads}`}
               centerSubtext="leads"
+            />
+          </div>
+
+          
+         
+
+          <div className="min-h-[400px]">
+            <DonutChart
+              title="Converted Lead Distribution by Source"
+              data={dashboardData.convertedLeadsBySource}
+              centerText={`${dashboardData.leadStats.convertedLeads}`}
+              centerSubtext="converted leads"
             />
           </div>
           <div className="min-h-[400px]">
@@ -81,17 +171,11 @@ export const SalesDashboard: React.FC = () => {
             />
           </div>
           
-          <div className="min-h-[400px]">
-            <DonutChart
-              title="Converted Lead Distribution by Source"
-              data={CONVERTED_LEADS_BY_SOURCE}
-              centerText={`${LEAD_STATS.convertedLeads} # of`}
-              centerSubtext="converted leads"
-            />
-          </div>
-          
         </div>
       </div>
     </div>
   );
 };
+
+
+          
