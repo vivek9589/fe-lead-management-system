@@ -411,9 +411,9 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-xl flex items-center gap-2">
+      <DialogContent className="max-w-xl p-5 overflow-y-auto">
+        <DialogHeader className="mb-1">
+          <DialogTitle className="text-lg flex items-center gap-2">
             {mode === 'create' ? (
               'Create New Lead'
             ) : isEditing ? (
@@ -421,7 +421,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                 name="opportunityName"
                 value={formData.opportunityName}
                 onChange={handleInputEvent}
-                className="text-xl font-semibold border-none p-0 h-7 w-[250px] ring-2 pl-4"
+                  className="text-lg font-semibold border-none p-0 h-7 w-[240px] ring-1 pl-2"
                 placeholder="Opportunity name"
               />
             ) : (
@@ -437,8 +437,8 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                     <Pencil className="h-4 w-4 cursor-pointer" />
 
                     <span className="absolute top-2 left-24 -translate-x-1/2
-                    hidden group-hover:block
-                    bg-indigo-600 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                      hidden group-hover:block
+                      bg-indigo-600 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
                       Edit opportunity name
                     </span>
                   </div>
@@ -450,7 +450,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
         {/* Status Pills (View/Edit Mode) */}
         {mode !== 'create' && lead && (
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className="flex flex-wrap gap-2 mb-1">
             {statusOptions
               .filter((option) =>
                 isEditing ? true : option.value === formData.status
@@ -461,7 +461,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                   onClick={(e) => handleStatusChange(option.value, e)}
                   disabled={!isEditing}
                   className={cn(
-                    "px-4 py-2 rounded-full text-sm font-medium transition-all",
+                    "px-3 py-1 rounded-full text-sm font-medium transition-all",
                     formData.status === option.value
                       ? " bg-indigo-600 text-white shadow-glow"
                       : "bg-muted text-muted-foreground",
@@ -477,41 +477,41 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         )}
 
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label>Company</Label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs">Company</Label>
             <div className="relative">
-              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Building2 className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 name="company"
                 value={formData.company}
                 onChange={handleInputEvent}
                 disabled={!isEditing && mode === 'view'}
-                className="pl-10"
+                className="pl-8 h-9 text-sm"
                 placeholder="Company name"
               />
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label>Contact Name</Label>
+          <div className="space-y-1">
+            <Label className="text-xs">Contact Name</Label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <User className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 name="contactName"
                 value={formData.contactName}
                 onChange={handleInputEvent}
                 disabled={!isEditing && mode === 'view'}
-                className="pl-10"
+                className="h-9 pl-8 text-sm"
                 placeholder="Contact name"
               />
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label>Email</Label>
+          <div className="space-y-1">
+            <Label className="text-xs">Email</Label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Mail className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 name="contactEmail"
                 type="email"
@@ -521,21 +521,21 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                   if (errors.email) setErrors(prev => ({ ...prev, email: undefined }));
                 }}
                 disabled={!isEditing && mode === 'view'}
-                className={cn("pl-10", errors.email && "border-destructive")}
+                className={cn("h-9 pl-8 text-sm", errors.email && "border-destructive")}
                 placeholder="email@company.com"
               />
             </div>
             {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
           </div>
 
-          <div className="space-y-2">
-            <Label>Phone</Label>
+          <div className="space-y-1">
+            <Label className="text-xs">Phone</Label>
 
             <div className="flex gap-2">
               {/* Country Code */}
               <div className="">
                 <CountrySelect
-                defaultCountry={dialCodeToCountry(formData.countryCode) as any ||"IN"}
+                  defaultCountry={dialCodeToCountry(formData.countryCode) as any || "IN"}
                   value={formData.countryCode}
                   onChange={(value) =>
                     setFormData((prev) => ({
@@ -551,6 +551,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
               {/* Mobile Number */}
               <Input
                 value={formData.contactPhone}
+                className="h-9 text-sm"
                 disabled={!isEditing && mode === 'view'}
                 placeholder="Mobile number"
                 maxLength={10}
@@ -576,41 +577,42 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
 
           {mode === 'create' && (
-            <div className="space-y-2 md:col-span-2">
-              <Label>Opportunity Name</Label>
+            <div className="space-y-1 md:col-span-2">
+              <Label className="text-xs">Opportunity Name</Label>
               <Input
                 name="opportunityName"
                 value={formData.opportunityName}
                 onChange={handleInputEvent}
                 placeholder="Opportunity description"
+                className="h-9 text-sm"
               />
             </div>
           )}
 
-          <div className="space-y-2">
-            <Label>Value</Label>
+          <div className="space-y-1">
+            <Label className="text-xs">Value</Label>
             <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 name="value"
                 type="number"
                 value={formData.value}
                 onChange={(e) => handleInputChange('value', Number(e.target.value))}
                 disabled={!isEditing && mode === 'view'}
-                className="pl-10"
+                className="h-9 pl-8 text-sm"
                 placeholder="enter lead amount"
               />
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label>Source</Label>
+          <div className="space-y-1">
+            <Label className="text-xs">Source</Label>
             <Select
               value={formData.source}
               onValueChange={(value) => handleInputChange('source', value as LeadSource)}
               disabled={!isEditing && mode === 'view'}
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-9 text-sm">
                 <SelectValue placeholder={`${formData.source || 'Select source'}`} />
               </SelectTrigger>
               <SelectContent>
@@ -687,8 +689,8 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
           </div>
 
           {mode === 'create' && (
-            <div className="space-y-2">
-              <Label>Status</Label>
+            <div className="space-y-1">
+              <Label className="text-xs">Status</Label>
               <Select
                 value={formData.status}
                 onValueChange={(value: LeadStatus) => setFormData({ ...formData, status: value })}
@@ -696,7 +698,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="h-9 text-sm">
                   {statusOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -707,20 +709,21 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             </div>
           )}
 
-          <div className="space-y-2">
-            <Label>Owner</Label>
+          <div className="space-y-1">
+            <Label className="text-xs">Owner</Label>
             <Input
               name="owner"
               value={formData.owner}
               onChange={handleInputEvent}
               disabled={!isEditing && mode === 'view'}
               placeholder="Sales rep name"
+              className="h-9 text-sm"
             />
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-between mt-6 pt-4 border-t">
+        <div className="flex items-center justify-between mt-0 pt-2">
           {mode !== 'create' && lead && (
             <>
               <Button
