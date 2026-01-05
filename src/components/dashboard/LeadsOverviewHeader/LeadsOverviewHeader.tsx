@@ -57,7 +57,7 @@ export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
               <SelectItem value="All">All</SelectItem>
               <SelectItem value="Alisha Khan">Alisha Khan</SelectItem>
               <SelectItem value="Tarun Upadhyay">Tarun Upadhyay</SelectItem>
-              <SelectItem value="Sufiyan Rao">Vivek Rathore</SelectItem>
+              <SelectItem value="Ranjeet Kushwaah">Ranjeet Kushwaah</SelectItem> {/* remove in future */}
             </SelectContent>
           </Select>
         </div>
