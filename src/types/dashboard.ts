@@ -7,6 +7,7 @@ export interface LeadStats {
   export interface LeadByOwner {
     owner: string;
     count: number;
+    color: string;
   }
   
   export interface LeadBySource {
@@ -18,6 +19,7 @@ export interface LeadStats {
   export interface ConvertedLeadByOwner {
     owner: string;
     count: number;
+    color: string;
   }
   
   export interface ConvertedLeadBySource {
@@ -33,3 +35,8 @@ export interface LeadStats {
     isOverAchieved: boolean;
   }
   
+  export interface QuarterlyTrend {
+    monthName: string;
+    closedRevenue: number;
+    pipelineValue: number;
+  }
