@@ -1,5 +1,4 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import type { PayloadAction } from '@reduxjs/toolkit';
 import { leadService } from '../../services/leadService';
 import type { Lead, LeadStatus, CreateLeadPayload, UpdateLeadPayload } from '../../types/lead';
 
@@ -34,7 +33,6 @@ export const fetchLeadsByOwner = createAsyncThunk(
   async (ownerId: string, { rejectWithValue }) => {
     try {
       const data = await leadService.getLeadsByOwner(ownerId);
-      console.log("get lead by owner ././", data)
       return data;
     } catch (error: any) {
       return rejectWithValue(error?.response?.data?.message || error?.message);
