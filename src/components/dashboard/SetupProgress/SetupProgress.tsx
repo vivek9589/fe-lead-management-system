@@ -71,7 +71,12 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
     };
   });
 
-  const needleAngle = 180 + (Math.min(needleValue, 100) / 100) * 180;
+  // Handle needleValue - if it's NaN, Infinity, or <= 0, set to 0
+  const sanitizedNeedleValue = isNaN(needleValue) || !isFinite(needleValue) || needleValue <= 0 ? 0 : needleValue;
+  
+  // If needle is hidden OR needleValue is 0/invalid, position it at 0%, otherwise use needleValue
+  const displayValue = showNeedle && sanitizedNeedleValue > 0 ? sanitizedNeedleValue : 0;
+  const needleAngle = 180 + (Math.min(displayValue, 100) / 100) * 180;
   const needleTipRadius = 67;
   const needleTip = polarToCartesian(100, 100, needleTipRadius, needleAngle);
 
@@ -79,7 +84,7 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
     <div className="relative h-full">
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full flex flex-col">
         
-        {/* Header */}
+      
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-base font-semibold text-gray-900">{title}</h3>
           <span className="text-xs text-gray-500">
@@ -92,7 +97,7 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
 
           <div className="relative" style={{ width: '280px', height: '160px' }}>
             <svg viewBox="0 0 200 120" className="w-full h-full">
-              {/* Show empty state arc when no data */}
+            
               {!hasData && (
                 <path
                   d={createArc(180, 360)}
@@ -115,20 +120,18 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
                 />
               ))}
 
-              {showNeedle && hasData && (
-                <g>
-                  <line
-                    x1="100"
-                    y1="100"
-                    x2={needleTip.x}
-                    y2={needleTip.y}
-                    stroke="#374151"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="100" cy="100" r="4" fill="#374151" />
-                </g>
-              )}
+              <g>
+                <line
+                  x1="100"
+                  y1="100"
+                  x2={needleTip.x}
+                  y2={needleTip.y}
+                  stroke="#374151"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <circle cx="100" cy="100" r="4" fill="#374151" />
+              </g>
 
               <text
                 x="105"
@@ -143,7 +146,6 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
           </div>
         </div>
 
-        {/* Legend */}
         <div className="border-t border-gray-200 pt-4">
           <p className="text-sm font-semibold text-gray-700 mb-3">Progress</p>
           <div className="flex gap-4">
@@ -160,7 +162,6 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
         </div>
       </div>
 
-      {/* Tooltip */}
       {hoveredIndex !== null && (
         <div
           className="fixed bg-gray-800 text-white px-2 py-1 rounded text-[10px] z-50 pointer-events-none"
