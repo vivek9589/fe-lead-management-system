@@ -34,6 +34,7 @@ import {
 } from '../../features/lead/leadSourceSlice';
 import CountrySelect, { getCountries, getCountryCallingCode } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
+import { OwnerSelect } from '../getOwner/owner-select';
 
 
 
@@ -89,7 +90,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     contactName: '',
     contactEmail: '',
     contactPhone: '',
-    countryCode: '', 
+    countryCode: '',
     opportunityName: '',
     value: 0,
     status: 'new' as LeadStatus,
@@ -398,9 +399,9 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
   const dialCodeToCountry = (dialCode?: string): string => {
     if (!dialCode) return 'IN';
-  
+
     const clean = dialCode.replace('+', '');
-  
+
     return (
       getCountries().find(
         (c) => getCountryCallingCode(c) === clean
@@ -421,7 +422,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                 name="opportunityName"
                 value={formData.opportunityName}
                 onChange={handleInputEvent}
-                  className="text-lg font-semibold border-none p-0 h-7 w-[240px] ring-1 pl-2"
+                className="text-lg font-semibold border-none p-0 h-7 w-[240px] ring-1 pl-2"
                 placeholder="Opportunity name"
               />
             ) : (
@@ -711,13 +712,11 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
           <div className="space-y-1">
             <Label className="text-xs">Owner</Label>
-            <Input
-              name="owner"
+            <OwnerSelect
               value={formData.owner}
-              onChange={handleInputEvent}
+              onChange={(value:any) => setFormData({ ...formData, owner: value })}
               disabled={!isEditing && mode === 'view'}
-              placeholder="Sales rep name"
-              className="h-9 text-sm"
+              placeholder="Select owner"
             />
           </div>
         </div>

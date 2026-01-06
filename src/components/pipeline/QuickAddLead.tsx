@@ -70,6 +70,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     source: '',
     value: 0,
     ownerId: user?.id,
+    owner: '',
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -132,6 +133,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       source: '',
       value: 0,
       ownerId: user?.id,
+      owner:"",
     });
     setErrors({});
     setSelectedStatus(defaultStatus);
@@ -176,7 +178,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           status: selectedStatus,
           source: formData.source,
           contactPhone: formData.contactPhone,
-          owner: ownerName,
+        owner: formData.owner || ownerName,
         })
       ).unwrap();
 
@@ -398,7 +400,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                                 handleAddSource();
                               }
                             }}
-                            />
+                          />
 
                           <div className="flex justify-end space-x-2">
                             <Button
@@ -417,7 +419,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                               size="sm"
                               onClick={handleAddSource}
                               disabled={!newSourceName.trim()}
-                                className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm"
+                              className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm"
                             >
                               Add source
                             </Button>

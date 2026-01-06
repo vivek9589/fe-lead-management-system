@@ -18,6 +18,7 @@ import type { RootState } from '../../app/store'
 import { QuickAddLead } from '../../components/pipeline/QuickAddLead';
 import { toast } from 'sonner';
 import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
+import { dashboardService, type LeadOwner } from '../../services/dashboardService';
 
 
 export const Pipeline = () => {
@@ -31,7 +32,21 @@ export const Pipeline = () => {
   const [selectedTeam, setSelectedTeam] = useState('all');
   const [draggedLead, setDraggedLead] = useState<Lead | null>(null);
   const [ownerName, setOwnerName] = useState('');
-const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new'); 
+  const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new');
+  const [owners, setOwners] = useState<LeadOwner[]>([]);
+
+  useEffect(() => {
+    const fetchOwners = async () => {
+      try {
+        const data = await dashboardService.getLeadOwners();
+        setOwners(data);
+      } catch (error) {
+        console.error('Failed to fetch owners:', error);
+      }
+    };
+    fetchOwners();
+  }, []);
+
 
   useEffect(() => {
     const fetchLeadsByRole = async () => {
@@ -199,11 +214,9 @@ const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new');
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Team Members</SelectItem>
-                  {Array.from(
-                    new Set(leads.map(lead => lead.owner).filter(Boolean))
-                  ).map(owner => (
-                    <SelectItem key={owner} value={owner}>
-                      {owner}
+                  {owners.map((owner) => (
+                    <SelectItem key={owner.ownerId} value={owner.ownerName}>
+                      {owner.ownerName}
                     </SelectItem>
                   ))}
                 </SelectContent>
