@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MoreVertical, Pencil, Trash2, X } from 'lucide-react';
 import type { User } from '../../../types';
 import { COLORS } from '../../../constants/color';
@@ -18,18 +18,29 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
 }) => {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
-  const [menuPosition, setMenuPosition] = useState<'bottom' | 'top'>('bottom');
+  const [menuStyle, setMenuStyle] = useState<{ top: number; left: number } | null>(null);
 
-  const toggleMenu = (userId: string, event: React.MouseEvent) => {
+  // Close menu when scrolling
+  useEffect(() => {
+    const handleScroll = () => setOpenMenuId(null);
+    window.addEventListener('scroll', handleScroll, true);
+    return () => window.removeEventListener('scroll', handleScroll, true);
+  }, []);
+
+  const toggleMenu = (userId: string, event: React.MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+
     if (openMenuId === userId) {
       setOpenMenuId(null);
       return;
     }
-    const button = event.currentTarget as HTMLElement;
-    const rect = button.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
 
-    setMenuPosition(spaceBelow < 150 ? 'top' : 'bottom');
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const top = spaceBelow < 150 ? rect.top - 90 : rect.bottom; 
+    const left = rect.right - 140; 
+
+    setMenuStyle({ top, left });
     setOpenMenuId(userId);
   };
 
@@ -63,9 +74,7 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
   return (
     <div className="p-2 bg-gray-50 min-h-screen">
       <div className="-mx-6 -mt-6 px-6 py-3 mb-6">
-        <h1 className="text-3xl font-bold text-foreground mb-2">
-          User Management
-        </h1>
+        <h1 className="text-3xl font-bold text-foreground mb-2">User Management</h1>
         <p className="text-sm text-gray-600">
           {users.length} {users.length === 1 ? 'user' : 'users'} found
         </p>
@@ -94,7 +103,7 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
           <tbody className="divide-y divide-gray-200">
             {users.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
                   No users found
                 </td>
               </tr>
@@ -115,68 +124,76 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
                   <td className="px-4 py-3 text-sm text-gray-700">{user.email}</td>
 
                   <td className="px-4 py-3">
-                    <span className={`px-2.5 py-1 rounded text-xs font-medium ${user.role === 'Admin'
-                        ? 'bg-indigo-100 text-indigo-800'
-                        : 'bg-blue-100 text-blue-800'
-                      }`}>
+                    <span
+                      className={`px-2.5 py-1 rounded text-xs font-medium ${
+                        user.role === 'Admin'
+                          ? 'bg-indigo-100 text-indigo-800'
+                          : 'bg-blue-100 text-blue-800'
+                      }`}
+                    >
                       {user.role}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{typeof user.salesTarget?.monthlyTarget === 'number'
-    ? user.salesTarget.monthlyTarget.toLocaleString('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        maximumFractionDigits: 0,
-      })
-    : '-'}</td>
+
+                  <td className="px-4 py-3 text-sm text-gray-700">
+                    {typeof user.salesTarget?.monthlyTarget === 'number'
+                      ? user.salesTarget.monthlyTarget.toLocaleString('en-US', {
+                          style: 'currency',
+                          currency: 'USD',
+                          maximumFractionDigits: 0,
+                        })
+                      : '-'}
+                  </td>
+
                   <td className="px-4 py-3">
-                    <span className={`px-2.5 py-1 rounded text-xs font-medium ${user.isActive
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-gray-100 text-gray-800'
-                      }`}>
+                    <span
+                      className={`px-2.5 py-1 rounded text-xs font-medium ${
+                        user.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                      }`}
+                    >
                       {user.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
 
-                  <td className="px-4 py-3 text-center">
-                    <div className="relative">
-                      <button
-                        onClick={(e) => toggleMenu(user.id, e)}
-                        className="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-100 transition-colors"
-                      >
-                        <MoreVertical size={18} />
-                      </button>
+                  <td className="px-4 py-3 text-center relative">
+                    <button
+                      onClick={(e) => toggleMenu(user.id, e)}
+                      className="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-100 transition-colors"
+                    >
+                      <MoreVertical size={18} />
+                    </button>
 
-                      {/* Dropdown Menu */}
-                      {openMenuId === user.id && (
-                        <>
-                          {/* Backdrop */}
-                          <div
-                            className="fixed inset-0 z-10"
-                            onClick={() => setOpenMenuId(null)}
-                          />
+                    {/* Dropdown Menu */}
+                    {openMenuId === user.id && menuStyle && (
+                      <>
+                        {/* Backdrop */}
+                        <div
+                          className="fixed inset-0 z-10"
+                          onClick={() => setOpenMenuId(null)}
+                        />
 
-                          {/* Menu */}
-                          <div className={`absolute right-0 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20 ${menuPosition === 'top' ? 'bottom-full mb-1' : 'mt-1'
-                            }`}>
-                            <button
-                              onClick={() => handleEdit(user)}
-                              className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
-                            >
-                              <Pencil size={14} />
-                              Edit User
-                            </button>
-                            <button
-                              onClick={() => handleDeleteClick(user.id)}
-                              className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
-                            >
-                              <Trash2 size={14} />
-                              Delete User
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
+                        {/* Menu */}
+                        <div
+                          className="fixed z-20 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-1"
+                          style={{ top: menuStyle.top, left: menuStyle.left }}
+                        >
+                          <button
+                            onClick={() => handleEdit(user)}
+                            className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                          >
+                            <Pencil size={14} />
+                            Edit User
+                          </button>
+                          <button
+                            onClick={() => handleDeleteClick(user.id)}
+                            className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                          >
+                            <Trash2 size={14} />
+                            Delete User
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))
@@ -193,10 +210,8 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
               <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
                 <Trash2 size={20} className="text-red-600" />
               </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                  Delete User
-                </h3>
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-gray-900 mb-1">Delete User</h3>
                 <p className="text-sm text-gray-600">
                   Are you sure you want to delete this user? This action cannot be undone.
                 </p>
