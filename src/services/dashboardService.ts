@@ -6,6 +6,7 @@ import type {
   ConvertedLeadByOwner,
   ConvertedLeadBySource,
   MonthlyAttainment,
+  QuarterlyTrend,
 } from '../types/dashboard';
 
 export interface DashboardData {
@@ -15,6 +16,7 @@ export interface DashboardData {
   convertedLeadsByOwner: ConvertedLeadByOwner[];
   convertedLeadsBySource: ConvertedLeadBySource[];
   monthlyAttainment: MonthlyAttainment;
+  quarterlyTrend: QuarterlyTrend[];
 }
 
 export interface DashboardFilters {
