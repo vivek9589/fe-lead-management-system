@@ -122,12 +122,13 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
                       {user.role}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{user.salesTarget?.monthlyTarget !== undefined
-                    ? user.salesTarget.monthlyTarget.toLocaleString('en-US', {
-                      style: 'currency',
-                      currency: 'USD',
-                    })
-                    : ''}</td>
+                  <td className="px-4 py-3 text-sm text-gray-700">{typeof user.salesTarget?.monthlyTarget === 'number'
+    ? user.salesTarget.monthlyTarget.toLocaleString('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0,
+      })
+    : '-'}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2.5 py-1 rounded text-xs font-medium ${user.isActive
                         ? 'bg-green-100 text-green-800'
