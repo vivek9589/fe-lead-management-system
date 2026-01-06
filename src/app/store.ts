@@ -14,7 +14,7 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
-        ignoredActions: ['persist/PERSIST', 'leads/fetchLeads/fulfilled'],
+        ignoredActions: ['persist/PERSIST', 'leads/fetchLeads/fulfilled', 'profile/updateProfile/fulfilled', 'profile/getProfile/fulfilled', 'leads/fetchLeadsByOwner/fulfilled', 'leads/updateLeadStatus/fulfilled','leads/updateLead/fulfilled'],
         ignoredPaths: ['leads.leads'],
       },
     }),
