@@ -83,7 +83,7 @@ export const dashboardService = {
 
   getLeadOwners: async (): Promise<LeadOwner[]> => {
     try {
-      const response = await api.get('/lead/owners');
+      const response = await api.get('/sales-user/active');
       if (response.data.success) {
         return response.data.data;
       }
