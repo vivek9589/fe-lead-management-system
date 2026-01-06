@@ -231,7 +231,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
               onValueChange={(value) =>
                 setFormData({ ...formData, role: value })
               }
-              disabled={!isEditing}
+              disabled={!isEditing || formData.role === 'SALES_USER'}
             >
               <SelectTrigger
                 id="role"
