@@ -7,6 +7,7 @@ import type { AdminProfile } from '../../../types/profile';
 import 'react-phone-number-input/style.css';
 import CountrySelect from 'react-phone-number-input';
 import { getCountries, getCountryCallingCode } from 'react-phone-number-input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select';
 
 interface PersonalInfoProps {
   profile: AdminProfile;
@@ -33,17 +34,17 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
     return role || '';
   };
 
-const dialCodeToCountry = (dialCode?: string): string => {
-  if (!dialCode) return 'IN';
+  const dialCodeToCountry = (dialCode?: string): string => {
+    if (!dialCode) return 'IN';
 
-  const clean = dialCode.replace('+', '');
+    const clean = dialCode.replace('+', '');
 
-  return (
-    getCountries().find(
-      (c) => getCountryCallingCode(c) === clean
-    ) || 'IN'
-  );
-};
+    return (
+      getCountries().find(
+        (c) => getCountryCallingCode(c) === clean
+      ) || 'IN'
+    );
+  };
 
 
   const [formData, setFormData] = React.useState({
@@ -163,7 +164,7 @@ const dialCodeToCountry = (dialCode?: string): string => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 m-1">
               Phone
             </label>
 
@@ -171,8 +172,8 @@ const dialCodeToCountry = (dialCode?: string): string => {
               {/* Country Code */}
               <div>
                 <CountrySelect
-                defaultCountry={dialCodeToCountry(formData.countryCode) as any ||"IN"}
-                  value={formData.countryCode as any} 
+                  defaultCountry={dialCodeToCountry(formData.countryCode) as any || "IN"}
+                  value={formData.countryCode as any}
                   onChange={(country) =>
                     setFormData((prev) => ({
                       ...prev,
@@ -180,7 +181,7 @@ const dialCodeToCountry = (dialCode?: string): string => {
                     }))
                   }
                   disabled={!isEditing}
-                  className={`h-[40px] w-11 rounded-lg border border-gray-300 px-2 text-sm 
+                  className={`h-[41.5px] w-11 rounded-lg border border-gray-300 px-2 text-sm 
     ${isEditing ? 'bg-white' : 'bg-gray-100 cursor-not-allowed'}
   `}
                 />
@@ -217,26 +218,49 @@ const dialCodeToCountry = (dialCode?: string): string => {
           </div>
 
 
-          <div>
-            <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
+          <div className="space-y-1">
+            <label
+              htmlFor="role"
+              className="block text-sm font-medium text-gray-700"
+            >
               Role
             </label>
-            <select
-              id="role"
-              name="role"
-              disabled={!isEditing}
+
+            <Select
               value={formData.role}
-              onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-              className="w-full h-[42px] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none bg-white disabled:bg-gray-100 disabled:cursor-not-allowed text-base"
+              onValueChange={(value) =>
+                setFormData({ ...formData, role: value })
+              }
+              disabled={!isEditing}
             >
-              <option value="ADMIN">Admin</option>
-              <option value="SALES_USER">Sales User</option>
-            </select>
+              <SelectTrigger
+                id="role"
+                className={`
+        h-[42px] w-full rounded-lg border border-gray-300 px-3 text-base
+        bg-white
+        focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0
+        disabled:bg-gray-100 disabled:cursor-not-allowed
+      `}
+              >
+                <SelectValue placeholder="Select role" />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="ADMIN">Admin</SelectItem>
+                <SelectItem value="SALES_USER">Sales User</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {errors.role && (
+              <p className="text-sm text-red-500 mt-1">{errors.role}</p>
+            )}
           </div>
 
-          <div className='mt-[-5px]'>
+
+
+          <div>
             <Input
-              className="mb-2 mt-0"
+              className="mt-[-4px]"
               label="Date of Birth"
               type="date"
               value={formData.dob}
