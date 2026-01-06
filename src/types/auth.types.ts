@@ -19,6 +19,7 @@ export interface User {
     email: string;
     role: 'ADMIN' | 'SALES_USER';
     isActive: boolean;
+    target?: number;
 }
   
   export interface LoginCredentials {

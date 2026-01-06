@@ -14,16 +14,18 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
   onSave,
 }) => {
   const [formData, setFormData] = useState<EditUserFormData>({
-  name: user.name,
-  email: user.email ?? '',
-  role: user.role ?? 'Sales User',
-  isActive: user.isActive ?? true,
-});
+    name: user.name,
+    email: user.email ?? '',
+    role: user.role ?? 'Sales User',
+    isActive: user.isActive ?? true,
+    target: user.target ?? undefined,
+  });
 
 
   const [errors, setErrors] = useState<{
     name?: string;
     email?: string;
+    target?: string;
   }>({});
 
   const validateEmail = (email: string): boolean => {
@@ -33,14 +35,15 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-     setFormData(prev => ({
-    ...prev,
-    [name]:
-      name === 'role'
-        ? (value as EditUserFormData['role'])
-        : value,
-  }));
-    
+    if (name === 'target') return;
+    setFormData(prev => ({
+      ...prev,
+      [name]:
+        name === 'role'
+          ? (value as EditUserFormData['role'])
+          : value,
+    }));
+
     if (errors[name as keyof typeof errors]) {
       setErrors(prev => ({ ...prev, [name]: undefined }));
     }
@@ -54,7 +57,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
     e.preventDefault();
 
     // Validate
-    const newErrors: { name?: string; email?: string } = {};
+    const newErrors: { name?: string; email?: string; target?: string; } = {};
 
     if (!formData.name.trim()) {
       newErrors.name = 'Name is required';
@@ -64,6 +67,10 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
       newErrors.email = 'Email is required';
     } else if (!validateEmail(formData.email)) {
       newErrors.email = 'Invalid email format';
+    }
+
+    if (formData.target !== undefined && formData.target < 0) {
+      newErrors.target = 'Target must be 0 or greater';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -78,6 +85,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
       email: formData.email,
       role: formData.role,
       isActive: formData.isActive,
+      target: formData.target,
     };
 
     onSave(updatedUser);
@@ -110,9 +118,8 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none ${
-                errors.name ? 'border-red-300 bg-red-50' : 'border-gray-300'
-              }`}
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none ${errors.name ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                }`}
               placeholder="Enter full name"
             />
             {errors.name && (
@@ -131,33 +138,71 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none ${
-                errors.email ? 'border-red-300 bg-red-50' : 'border-gray-300'
-              }`}
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none ${errors.email ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                }`}
               placeholder="user@example.com"
             />
             {errors.email && (
               <p className="mt-1 text-sm text-red-600">{errors.email}</p>
             )}
           </div>
+          <div className="flex gap-4">
+            {/* Target */}
+            <div className="flex-1">
 
-          {/* Role */}
-          <div>
-            <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
-              Role
-            </label>
-            <select
-              id="role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
-            >
-              <option value="Admin">Admin</option>
-              <option value="Sales User">Sales User</option>
-            </select>
+              <label
+                htmlFor="target"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Target
+              </label>
+
+              <input
+                type="number"
+                id="target"
+                name="target"
+                value={formData.target ?? ''}
+                onChange={(e) => {
+                  const value = e.target.value;
+
+                  setFormData((prev) => ({
+                    ...prev,
+                    target: value === '' ? undefined : Number(value),
+                  }));
+
+                  if (errors.target) {
+                    setErrors((prev) => ({ ...prev, target: undefined }));
+                  }
+                }}
+
+                className={`w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.target ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                  }`}
+                placeholder="Enter target"
+                min={0}
+              />
+
+              {errors.target && (
+                <p className="mt-1 text-sm text-red-600">{errors.target}</p>
+              )}
+            </div>
+
+            {/* Role */}
+            <div className="flex-1">
+              <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
+                Role
+              </label>
+              <select
+                id="role"
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
+              >
+                <option value="Admin">Admin</option>
+                <option value="Sales User">Sales User</option>
+              </select>
+            </div>
           </div>
-
           {/* Status Toggle */}
           <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
             <div>
@@ -169,14 +214,12 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
             <button
               type="button"
               onClick={handleStatusToggle}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                formData.isActive ? 'bg-green-600' : 'bg-gray-300'
-              }`}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${formData.isActive ? 'bg-green-600' : 'bg-gray-300'
+                }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  formData.isActive ? 'translate-x-6' : 'translate-x-1'
-                }`}
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.isActive ? 'translate-x-6' : 'translate-x-1'
+                  }`}
               />
             </button>
           </div>

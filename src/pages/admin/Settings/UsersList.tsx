@@ -85,6 +85,7 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
               <th className="px-4 py-3 text-left text-sm font-semibold">Name</th>
               <th className="px-4 py-3 text-left text-sm font-semibold">Email</th>
               <th className="px-4 py-3 text-left text-sm font-semibold">Role</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold">Target</th>
               <th className="px-4 py-3 text-left text-sm font-semibold">Status</th>
               <th className="px-4 py-3 text-center text-sm font-semibold">Actions</th>
             </tr>
@@ -122,7 +123,7 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
                       {user.role}
                     </span>
                   </td>
-
+                  <td className="px-4 py-3 text-sm text-gray-700">{user.target ?? ''}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2.5 py-1 rounded text-xs font-medium ${
                       user.isActive 

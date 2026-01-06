@@ -28,6 +28,7 @@ export interface MenuItem {
   isActive?: boolean | null;
   firstName?: string;
   lastName?: string;
+  target?:number;
 }
 
 export interface InviteUserRequest {
@@ -46,4 +47,5 @@ export interface EditUserFormData {
   email: string;
   role: 'Admin' | 'Sales User';
   isActive: boolean;
+  target?: number;
 };

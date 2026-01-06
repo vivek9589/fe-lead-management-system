@@ -59,6 +59,7 @@ export const UsersManagement: React.FC = () => {
       avatar: getInitials(apiUser.firstName, apiUser.lastName),
       avatarColor: getAvatarColor(apiUser.role),
       isActive: apiUser.isActive,
+      target: apiUser.target ?? undefined,
     };
   };
 
@@ -71,6 +72,7 @@ export const UsersManagement: React.FC = () => {
       email: user.email,
       role: user.role === 'Admin' ? 'ADMIN' : 'SALES_USER',
       isActive: user.isActive,
+      target: user.target ?? null,
     };
   };
 
