@@ -29,9 +29,6 @@ export const BarChart: React.FC<BarChartProps> = ({ title, data }) => {
     setHoveredIndex(null);
   };
 
-  useEffect(() => {
-    console.log("owner", data.map((item) => item.owner))
-  }, [data])
 
   return (
     <>
