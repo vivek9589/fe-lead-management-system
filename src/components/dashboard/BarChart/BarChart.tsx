@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { LeadByOwner } from '../../../types/dashboard';
 
 interface BarChartProps {
@@ -28,6 +28,10 @@ export const BarChart: React.FC<BarChartProps> = ({ title, data }) => {
   const handleMouseLeave = () => {
     setHoveredIndex(null);
   };
+
+  useEffect(() => {
+    console.log("owner", data.map((item) => item.owner))
+  }, [data])
 
   return (
     <>
@@ -61,7 +65,7 @@ export const BarChart: React.FC<BarChartProps> = ({ title, data }) => {
                   onMouseLeave={handleMouseLeave}
                 >
                   <div
-                    className="w-full rounded-t transition-all duration-300 hover:bg-orange-400 cursor-pointer"
+                    className={` rounded-t transition-all duration-300 hover:bg-orange-400 cursor-pointer ${item.owner.length === 1 ? "w-8" : "w-16"}`}
                     style={{ height: `${(item.count / roundedMax) * 100}%`,backgroundColor: item.color || '#FB923C' }}
                   ></div>
                 </div>
@@ -72,6 +76,7 @@ export const BarChart: React.FC<BarChartProps> = ({ title, data }) => {
 
         <div className="flex justify-around mt-2 ml-11">
           {data.map((item, index) => (
+
             <div key={index} className="flex-1 text-center">
               <p className="text-xs text-gray-700">{item.owner}</p>
             </div>
