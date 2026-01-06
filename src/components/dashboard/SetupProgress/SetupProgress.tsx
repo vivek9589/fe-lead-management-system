@@ -23,6 +23,7 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
 
   const total = data.reduce((sum, item) => sum + item.count, 0);
+  const hasData = total > 0;
 
   const polarToCartesian = (
     centerX: number,
@@ -70,9 +71,9 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
     };
   });
 
-  // Needle based on achieved %
   const needleAngle = 180 + (Math.min(needleValue, 100) / 100) * 180;
-  const needleTip = polarToCartesian(100, 100, 65, needleAngle);
+  const needleTipRadius = 67;
+  const needleTip = polarToCartesian(100, 100, needleTipRadius, needleAngle);
 
   return (
     <div className="relative h-full">
@@ -91,7 +92,16 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
 
           <div className="relative" style={{ width: '280px', height: '160px' }}>
             <svg viewBox="0 0 200 120" className="w-full h-full">
-              {segments.map((segment, index) => (
+              {/* Show empty state arc when no data */}
+              {!hasData && (
+                <path
+                  d={createArc(180, 360)}
+                  fill="#FAAF48"
+                  opacity="0.5"
+                />
+              )}
+              
+              {hasData && segments.map((segment, index) => (
                 <path
                   key={index}
                   d={createArc(segment.startAngle, segment.endAngle)}
@@ -105,7 +115,7 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
                 />
               ))}
 
-              {showNeedle && (
+              {showNeedle && hasData && (
                 <g>
                   <line
                     x1="100"
@@ -113,10 +123,10 @@ export const SetupProgress: React.FC<SetupProgressProps> = ({
                     x2={needleTip.x}
                     y2={needleTip.y}
                     stroke="#374151"
-                    strokeWidth="5"
+                    strokeWidth="3"
                     strokeLinecap="round"
                   />
-                  <circle cx="100" cy="100" r="5" fill="#374151" />
+                  <circle cx="100" cy="100" r="4" fill="#374151" />
                 </g>
               )}
 
