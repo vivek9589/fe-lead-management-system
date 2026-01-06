@@ -59,6 +59,12 @@ export const UsersManagement: React.FC = () => {
       avatar: getInitials(apiUser.firstName, apiUser.lastName),
       avatarColor: getAvatarColor(apiUser.role),
       isActive: apiUser.isActive,
+      salesTarget: {
+        monthlyTarget: apiUser.salesTarget?.monthlyTarget,
+        quarterlyTarget: apiUser.salesTarget?.quarterlyTarget,
+        targetMonth: apiUser.salesTarget?.targetMonth,
+        targetYear: apiUser.salesTarget?.targetYear,
+      },
     };
   };
 
@@ -71,6 +77,12 @@ export const UsersManagement: React.FC = () => {
       email: user.email,
       role: user.role === 'Admin' ? 'ADMIN' : 'SALES_USER',
       isActive: user.isActive,
+      salesTarget: {
+        monthlyTarget: user.salesTarget?.monthlyTarget,
+        quarterlyTarget: user.salesTarget?.quarterlyTarget,
+        targetMonth: user.salesTarget?.targetMonth,
+        targetYear: user.salesTarget?.targetYear,
+      },
     };
   };
 

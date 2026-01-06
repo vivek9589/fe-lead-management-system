@@ -19,6 +19,12 @@ export interface User {
     email: string;
     role: 'ADMIN' | 'SALES_USER';
     isActive: boolean;
+    salesTarget?: {
+      monthlyTarget?: number;
+      quarterlyTarget?: number;
+      targetMonth?: number;
+      targetYear?: number;
+    };
 }
   
   export interface LoginCredentials {

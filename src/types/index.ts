@@ -28,6 +28,12 @@ export interface MenuItem {
   isActive?: boolean | null;
   firstName?: string;
   lastName?: string;
+  salesTarget?: {
+    monthlyTarget?: number;
+    quarterlyTarget?: number;
+    targetMonth?: number;
+    targetYear?: number;
+  };
 }
 
 export interface InviteUserRequest {
@@ -46,4 +52,10 @@ export interface EditUserFormData {
   email: string;
   role: 'Admin' | 'Sales User';
   isActive: boolean;
+  salesTarget?: {
+    monthlyTarget?: number;
+    quarterlyTarget?: number;
+    targetMonth?: number;
+    targetYear?: number;
+  };
 };
