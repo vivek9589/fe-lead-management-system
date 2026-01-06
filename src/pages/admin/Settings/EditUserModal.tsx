@@ -18,14 +18,19 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
     email: user.email ?? '',
     role: user.role ?? 'Sales User',
     isActive: user.isActive ?? true,
-    target: user.target ?? undefined,
+    salesTarget: {
+      monthlyTarget: user.salesTarget?.monthlyTarget,
+      quarterlyTarget: user.salesTarget?.quarterlyTarget,
+      targetMonth: user.salesTarget?.targetMonth,
+      targetYear: user.salesTarget?.targetYear,
+    },
   });
 
 
   const [errors, setErrors] = useState<{
     name?: string;
     email?: string;
-    target?: string;
+    monthlyTarget?: string;
   }>({});
 
   const validateEmail = (email: string): boolean => {
@@ -57,7 +62,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
     e.preventDefault();
 
     // Validate
-    const newErrors: { name?: string; email?: string; target?: string; } = {};
+    const newErrors: { name?: string; email?: string; monthlyTarget?: string; } = {};
 
     if (!formData.name.trim()) {
       newErrors.name = 'Name is required';
@@ -69,9 +74,14 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
       newErrors.email = 'Invalid email format';
     }
 
-    if (formData.target !== undefined && formData.target < 0) {
-      newErrors.target = 'Target must be 0 or greater';
+    if (
+      formData.salesTarget?.monthlyTarget !== undefined &&
+      formData.salesTarget?.monthlyTarget < 0
+    ) {
+      newErrors.monthlyTarget = 'Monthly target must be 0 or greater';
     }
+
+
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -85,7 +95,10 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
       email: formData.email,
       role: formData.role,
       isActive: formData.isActive,
-      target: formData.target,
+      salesTarget: {
+        ...user.salesTarget,
+        monthlyTarget: formData.salesTarget?.monthlyTarget,
+      },
     };
 
     onSave(updatedUser);
@@ -158,31 +171,36 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
               </label>
 
               <input
-                type="number"
-                id="target"
-                name="target"
-                value={formData.target ?? ''}
-                onChange={(e) => {
-                  const value = e.target.value;
+  type="number"
+  id="monthlyTarget"
+  name="monthlyTarget"
+  value={formData.salesTarget?.monthlyTarget ?? ''}
+  onChange={(e) => {
+    const value = e.target.value;
 
-                  setFormData((prev) => ({
-                    ...prev,
-                    target: value === '' ? undefined : Number(value),
-                  }));
+    setFormData((prev) => ({
+      ...prev,
+      salesTarget: {
+        ...prev.salesTarget,
+        monthlyTarget: value === '' ? undefined : Number(value),
+      },
+    }));
 
-                  if (errors.target) {
-                    setErrors((prev) => ({ ...prev, target: undefined }));
-                  }
-                }}
+    if (errors.monthlyTarget) {
+      setErrors((prev) => ({ ...prev, monthlyTarget: undefined }));
+    }
+  }}
+  className={`w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${
+    errors.monthlyTarget ? 'border-red-300 bg-red-50' : 'border-gray-300'
+  }`}
+  placeholder="Enter monthly target"
+  min={0}
+/>
 
-                className={`w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.target ? 'border-red-300 bg-red-50' : 'border-gray-300'
-                  }`}
-                placeholder="Enter target"
-                min={0}
-              />
 
-              {errors.target && (
-                <p className="mt-1 text-sm text-red-600">{errors.target}</p>
+
+              {errors.monthlyTarget && (
+                <p className="mt-1 text-sm text-red-600">{errors.monthlyTarget}</p>
               )}
             </div>
 

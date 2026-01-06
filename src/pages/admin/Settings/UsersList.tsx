@@ -28,7 +28,7 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
     const button = event.currentTarget as HTMLElement;
     const rect = button.getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
-    
+
     setMenuPosition(spaceBelow < 150 ? 'top' : 'bottom');
     setOpenMenuId(userId);
   };
@@ -115,28 +115,31 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
                   <td className="px-4 py-3 text-sm text-gray-700">{user.email}</td>
 
                   <td className="px-4 py-3">
-                    <span className={`px-2.5 py-1 rounded text-xs font-medium ${
-                      user.role === 'Admin' 
-                        ? 'bg-indigo-100 text-indigo-800' 
+                    <span className={`px-2.5 py-1 rounded text-xs font-medium ${user.role === 'Admin'
+                        ? 'bg-indigo-100 text-indigo-800'
                         : 'bg-blue-100 text-blue-800'
-                    }`}>
+                      }`}>
                       {user.role}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{user.target ?? ''}</td>
+                  <td className="px-4 py-3 text-sm text-gray-700">{user.salesTarget?.monthlyTarget !== undefined
+                    ? user.salesTarget.monthlyTarget.toLocaleString('en-US', {
+                      style: 'currency',
+                      currency: 'USD',
+                    })
+                    : ''}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2.5 py-1 rounded text-xs font-medium ${
-                      user.isActive 
-                        ? 'bg-green-100 text-green-800' 
+                    <span className={`px-2.5 py-1 rounded text-xs font-medium ${user.isActive
+                        ? 'bg-green-100 text-green-800'
                         : 'bg-gray-100 text-gray-800'
-                    }`}>
+                      }`}>
                       {user.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
 
                   <td className="px-4 py-3 text-center">
                     <div className="relative">
-                      <button 
+                      <button
                         onClick={(e) => toggleMenu(user.id, e)}
                         className="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-100 transition-colors"
                       >
@@ -147,15 +150,14 @@ export const UsersList: React.FC<ManageUsersTableProps> = ({
                       {openMenuId === user.id && (
                         <>
                           {/* Backdrop */}
-                          <div 
-                            className="fixed inset-0 z-10" 
+                          <div
+                            className="fixed inset-0 z-10"
                             onClick={() => setOpenMenuId(null)}
                           />
-                          
+
                           {/* Menu */}
-                          <div className={`absolute right-0 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20 ${
-                            menuPosition === 'top' ? 'bottom-full mb-1' : 'mt-1'
-                          }`}>
+                          <div className={`absolute right-0 w-40 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20 ${menuPosition === 'top' ? 'bottom-full mb-1' : 'mt-1'
+                            }`}>
                             <button
                               onClick={() => handleEdit(user)}
                               className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
