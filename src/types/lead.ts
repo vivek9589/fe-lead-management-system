@@ -54,3 +54,6 @@ export interface UpdateLeadPayload {
   notes?: string;
 }
 
+export interface SearchLeadsParams {
+query: string;
+}
