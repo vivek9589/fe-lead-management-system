@@ -64,28 +64,56 @@ export const SidebarMenuItem: React.FC<SidebarMenuItemProps> = ({
         )}
       </button>
 
-      {!isCollapsed && item.submenu && isSubmenuOpen && (
-  <div className="ml-9 mt-1 space-y-1">
-    {(item.submenu as SubMenuItem[]).map((subItem) => {
-      const SubIcon = ICON_MAP[subItem.icon] || ICON_MAP.default;
       
-      return (
-        <button
-          key={subItem.id}
-          onClick={() => onSubMenuClick(subItem.path)}
-          className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex gap-4 ${
-            isSubMenuActive(subItem.path)
-              ? `${COLORS.primary.bgLight} ${COLORS.primary.text} font-medium`
-              : `${COLORS.secondary.text} ${COLORS.secondary.bgHover}`
-          }`}
-        >
-          <SubIcon size={18} />
-          {subItem.label}
-        </button>
-      );
-    })}
-  </div>
-)}
+      {item.submenu && isSubmenuOpen && (
+        <>
+         
+          {isCollapsed ? (
+            <div className="mt-1 space-y-1">
+              {(item.submenu as SubMenuItem[]).map((subItem) => {
+                const SubIcon = ICON_MAP[subItem.icon] || ICON_MAP.default;
+                
+                return (
+                  <button
+                    key={subItem.id}
+                    onClick={() => onSubMenuClick(subItem.path)}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                      isSubMenuActive(subItem.path)
+                        ? `${COLORS.primary.bgLight} ${COLORS.primary.text}`
+                        : `text-gray-700 ${COLORS.secondary.bgHover}`
+                    }`}
+                    title={subItem.label}
+                  >
+                    <SubIcon size={20} />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+           
+            <div className="ml-9 mt-1 space-y-1">
+              {(item.submenu as SubMenuItem[]).map((subItem) => {
+                const SubIcon = ICON_MAP[subItem.icon] || ICON_MAP.default;
+                
+                return (
+                  <button
+                    key={subItem.id}
+                    onClick={() => onSubMenuClick(subItem.path)}
+                    className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex gap-4 ${
+                      isSubMenuActive(subItem.path)
+                        ? `${COLORS.primary.bgLight} ${COLORS.primary.text} font-medium`
+                        : `${COLORS.secondary.text} ${COLORS.secondary.bgHover}`
+                    }`}
+                  >
+                    <SubIcon size={18} />
+                    {subItem.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };
