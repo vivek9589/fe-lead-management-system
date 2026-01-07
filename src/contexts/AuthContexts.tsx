@@ -16,45 +16,44 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     const token = localStorage.getItem('authToken');
     const userStr = localStorage.getItem('user');
-
-
+  
     if (token && userStr) {
       try {
         const user = JSON.parse(userStr);
         dispatch(restoreAuth({ user, token }));
-        
-        // Set token in axios headers for all future requests
         api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      } catch (error) {
-        localStorage.removeItem('authToken');
-        localStorage.removeItem('user');
+      } catch {
+        localStorage.clear();
         dispatch(initializeAuth());
       }
     } else {
       dispatch(initializeAuth());
     }
-
+  
     const interceptor = api.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401) {
+        const status = error.response?.status;
+        const token = localStorage.getItem('authToken');
+  
+        if (status === 401 && token) {
           dispatch(logout());
           localStorage.removeItem('authToken');
           localStorage.removeItem('user');
           delete api.defaults.headers.common['Authorization'];
+  
           toast.error('Session expired. Please login again.');
-          // Redirect will be handled by the auth state change
-          window.location.href = '/login';
         }
+  
         return Promise.reject(error);
       }
     );
-
-    // Cleanup interceptor on unmount
+  
     return () => {
       api.interceptors.response.eject(interceptor);
     };
   }, [dispatch]);
+  
 
   return <>{children}</>;
 };

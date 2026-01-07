@@ -89,9 +89,15 @@ export const LoginPage: React.FC = () => {
       
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Login failed. Please try again.';
-      
       dispatch(loginFailure(errorMessage));
-      setErrors({ email: errorMessage });
+      if (errorMessage.toLowerCase().includes('email')) {
+        setErrors({ email: errorMessage });
+      } else if (errorMessage.toLowerCase().includes('password')) {
+        setErrors({ password: errorMessage });
+      } else {
+        setErrors({ email: errorMessage });
+      }
+    
       toast.error(errorMessage || 'Login Failed!');
       setIsLoading(false);
     }

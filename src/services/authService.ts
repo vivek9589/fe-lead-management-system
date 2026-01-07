@@ -1,4 +1,5 @@
 
+import axios from 'axios';
 import { api } from './api';
 
 export const authService = {
@@ -14,15 +15,31 @@ export const authService = {
        
         localStorage.setItem('authToken', response.data.token);
       }
-      
       return response.data;
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        throw error;
+      
+    }catch (err: unknown) {
+      if (axios.isAxiosError(err) && err.response) {
+        const { status, data } = err.response;
+        if (status === 401) {
+          console.log("data?.message",data?.message)
+          throw new Error(data?.message || 'Wrong password');
+        }
+
+        if (status === 404) {
+          throw new Error(data?.message || 'Email does not exist');
+        }
+
+        if (status === 400) {
+          throw new Error(data?.message || 'Authentication error');
+        }
+
+        throw new Error(data?.message || 'Login failed');
       }
-      throw new Error('Login failed. Please try again.');
+
+      throw new Error('Network error. Please try again.');
     }
   },
+
 
   forgotPassword: async (email: string) => {
     try {
