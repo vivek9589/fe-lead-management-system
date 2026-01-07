@@ -1,5 +1,5 @@
 import type { LeadBySource } from "../types/dashboard";
-import type { CreateLeadPayload, Lead, UpdateLeadPayload } from "../types/lead";
+import type { CreateLeadPayload, Lead, SearchLeadsParams, UpdateLeadPayload } from "../types/lead";
 import { api } from './api';
 
 export const leadService = {
@@ -260,11 +260,24 @@ async suggestLeadSources(query: string): Promise<any[]> {
         request?: unknown;
         message?: string;
       };
-      
-      console.error('Error fetching source suggestions:', error);
-      
-      // Return empty array on error instead of throwing
       return [];
     }
   },
-};
+
+  async searchLeads(query: string): Promise<Lead[]> {
+    const response = await api.get(`/lead/search?query=${encodeURIComponent(query)}`);
+    if (response.status !== 200) {
+      throw new Error('Failed to search leads');
+    }
+    const data = response.data;
+    if (data.success) {
+      return data.data.map((lead: any) => ({
+        ...lead,
+        createdAt: new Date(lead.createdAt),
+        updatedAt: new Date(lead.updatedAt),
+      }));
+    }
+    return [];
+  },
+
+}

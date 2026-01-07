@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchLeads, fetchLeadsByOwner, updateLeadStatus } from '../../features/lead/leadSlice';
 import { PipelineColumn } from '../../components/pipeline/PipelineColumn';
@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../components/ui/select';
-import { Search, Users } from 'lucide-react';
+import { Search, Users, Loader2 } from 'lucide-react';
 import type { Lead, LeadStatus } from '../../types/lead';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../app/store'
@@ -19,6 +19,7 @@ import { QuickAddLead } from '../../components/pipeline/QuickAddLead';
 import { toast } from 'sonner';
 import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
 import { dashboardService, type LeadOwner } from '../../services/dashboardService';
+import { leadService } from '../../services/leadService';
 
 
 export const Pipeline = () => {
@@ -34,6 +35,9 @@ export const Pipeline = () => {
   const [ownerName, setOwnerName] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new');
   const [owners, setOwners] = useState<LeadOwner[]>([]);
+  const [searchResults, setSearchResults] = useState<Lead[] | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const fetchOwners = async () => {
@@ -61,18 +65,60 @@ export const Pipeline = () => {
     fetchLeadsByRole();
   }, [dispatch, user]);
 
+  // Debounced search function
+  const performSearch = useCallback(async (query: string) => {
+    if (!query.trim()) {
+      setSearchResults(null);
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+     const results = await leadService.searchLeads(query);
+      setSearchResults(results);
+    } catch (error) {
+      console.error('Search failed:', error);
+      setSearchResults(null);
+    } finally {
+      setIsSearching(false);
+    }
+  }, []);
+
+  // Handle search input with debounce
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchQuery(value);
+
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    if (!value.trim()) {
+      setSearchResults(null);
+      return;
+    }
+
+    searchTimeoutRef.current = setTimeout(() => {
+      performSearch(value);
+    }, 500);
+  }, [performSearch]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const statuses: LeadStatus[] = ['new', 'qualified', 'proposition', 'won', 'rejected'];
 
-  const filteredLeads = leads.filter(lead => {
-    const searchLower = searchQuery.toLowerCase();
-    const matchesSearch =
-      (lead.opportunityName?.toLowerCase() || '').includes(searchLower) ||
-      (lead.company?.toLowerCase() || '').includes(searchLower) ||
-      (lead.contactName?.toLowerCase() || '').includes(searchLower);
+  // Use search results if available, otherwise filter from Redux store
+  const baseLeads = searchResults !== null ? searchResults : leads;
 
-    const matchesTeam = selectedTeam === 'all' || (lead.owner?.toLowerCase() || '').includes(selectedTeam.toLowerCase());
-
-    return matchesSearch && matchesTeam;
+  const filteredLeads = baseLeads.filter(lead => {
+    const matchesTeam = selectedTeam === 'all' || lead.owner.toLowerCase().includes(selectedTeam.toLowerCase());
+    return matchesTeam;
   });
 
 
@@ -148,15 +194,16 @@ export const Pipeline = () => {
     setDraggedLead(null);
   };
 
-  const totalValue = filteredLeads.reduce((sum, lead) => sum + lead.value, 0);
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value);
-  };
+  // const totalValue = filteredLeads.reduce((sum, lead) => sum + lead.value, 0);
+  
+  // const formatCurrency = (value: number) => {
+  //   return new Intl.NumberFormat('en-US', {
+  //     style: 'currency',
+  //     currency: 'USD',
+  //     minimumFractionDigits: 0,
+  //     maximumFractionDigits: 0,
+  //   }).format(value);
+  // };
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -225,13 +272,17 @@ export const Pipeline = () => {
           </div>
 
 
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <div className="relative w-80  ">
+            {isSearching ? (
+              <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground animate-spin" />
+            ) : (
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            )}
             <Input
-              placeholder="Search leads..."
+              placeholder="Search by name, email, company, opportunity name."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 w-full"
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="pl-10 w-full bg-card"  
             />
           </div>
         </div>
