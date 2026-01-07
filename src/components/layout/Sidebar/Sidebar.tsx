@@ -61,9 +61,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const handleSignOut = () => {
-    dispatch(logout());          
-    localStorage.clear();        
-    navigate('/login');          
+    dispatch(logout());
+    localStorage.clear();
+    navigate('/login');
   };
 
   return (
@@ -108,29 +108,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ))}
       </nav>
 
-      {/* Help Section */}
-      {!collapsed && (
-        <div className="border-t border-gray-200 p-4">
-          {/* <div className="bg-blue-50 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-colors mb-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-blue-900">Knowledge Base</span>
-              <HelpCircle size={16} className="text-blue-600" />
-            </div>
-            <p className="text-xs text-blue-600 mt-1">Get help & support</p>
-          </div> */}
-
-          {/* Sign Out */}
-          <button
-            onClick={handleSignOut}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                 text-gray-700 hover:text-red-600 hover:bg-red-50
-                 transition-colors"
-          >
-            <LogOut size={16} />
-            Sign Out
-          </button>
-        </div>
-      )}
+      <div className="border-t border-gray-200 p-2">
+        <button
+          onClick={handleSignOut}
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
+      text-gray-700 hover:text-red-600 hover:bg-red-50 transition-colors
+      ${collapsed ? 'justify-center' : ''}`}
+          title={collapsed ? 'Sign Out' : ''}
+        >
+          <LogOut size={18} />
+          {!collapsed && <span>Sign Out</span>}
+        </button>
+      </div>
     </aside>
   );
 };
