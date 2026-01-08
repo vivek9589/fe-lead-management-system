@@ -37,7 +37,7 @@ export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
   }, []);
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6 ">
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
           <Cloud className="text-white" size={24} />

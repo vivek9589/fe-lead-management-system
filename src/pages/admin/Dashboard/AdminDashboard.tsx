@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { StatsCard } from '../../../components/dashboard/StatsCard';
-import { BarChart } from '../../../components/dashboard/BarChart';
-import { DonutChart } from '../../../components/dashboard/DonutChart';
 import { LeadsOverviewHeader } from '../../../components/dashboard/LeadsOverviewHeader/LeadsOverviewHeader';
 import { dashboardService, type DashboardData, type DashboardFilters } from '../../../services/dashboardService';
 import type { RootState } from '../../../app/store';
 import { useSelector } from 'react-redux';
+import { StackedBarChart, transformDataForStackedChart } from '../../../components/dashboard/StackedBarChart/StackedBarChart';
+import { CombinedDonutChart } from '../../../components/dashboard/CombinedDonutChart';
 
 export const AdminDashboard: React.FC = () => {
   const [createdDate, setCreatedDate] = useState('All');
@@ -16,14 +16,14 @@ export const AdminDashboard: React.FC = () => {
   const [error, setError] = useState('');
   const { user } = useSelector((state: RootState) => state.auth);
   const userRole = user?.role;
-  
+
   const fetchDashboardData = async (filters?: DashboardFilters) => {
     setIsLoading(true);
     setError('');
 
     try {
       const data = await dashboardService.getDashboardMetrics(filters);
-      
+
       setDashboardData(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
@@ -35,7 +35,7 @@ export const AdminDashboard: React.FC = () => {
 
   useEffect(() => {
     const filters: DashboardFilters = {};
-    
+
     if (userRole === 'SALES_USER') {
       filters.range = 'this_year';
       filters.ownerName = 'Tarun Upadhyay';
@@ -43,12 +43,12 @@ export const AdminDashboard: React.FC = () => {
       if (createdDate !== 'All') {
         filters.range = createdDate;
       }
-      
+
       if (opportunityOwner !== 'All') {
         filters.ownerName = opportunityOwner;
       }
     }
-    
+
     fetchDashboardData(filters);
   }, [createdDate, opportunityOwner, userRole]);
 
@@ -102,56 +102,52 @@ export const AdminDashboard: React.FC = () => {
           onOwnerChange={setOpportunityOwner}
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
-          <StatsCard 
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
+          <StatsCard
             title={`Lead${dashboardData.leadStats.totalLeads === 1 ? '' : 's'} Generated`}
-            value={dashboardData.leadStats.totalLeads} 
-            variant="default" 
+            value={dashboardData.leadStats.totalLeads}
+            variant="success"
           />
           <StatsCard
             title={`Lead${dashboardData.leadStats.convertedLeads === 1 ? '' : 's'} Converted`}
             value={dashboardData.leadStats.convertedLeads}
-            variant="success"
+            variant="default"
           />
           <StatsCard
             title="Conversion Performance"
             value={`${dashboardData.leadStats.conversionRate}%`}
             variant="info"
           />
+          <StatsCard
+            title="Pipeline Value"
+            value={`$${dashboardData.leadStats.totalPipelineValue.toLocaleString()}`}
+            variant="teal"
+          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="min-h-[400px]">
-            <BarChart 
-              title="Lead Distribution by Owner" 
-              data={dashboardData.leadsByOwner} 
+            <StackedBarChart
+              title="Lead Distribution & Conversion by Owner"
+              data={transformDataForStackedChart(
+                dashboardData.leadsByOwner,
+                dashboardData.convertedLeadsByOwner
+              )}
             />
           </div>
 
           <div className="min-h-[400px]">
-            <DonutChart
-              title="Lead Distribution by Source"
-              data={dashboardData.leadsBySource}
-              centerText={`${dashboardData.leadStats.totalLeads}`}
-              centerSubtext={dashboardData.leadStats.totalLeads === 1 ? "lead" : "leads"}
+            <CombinedDonutChart
+              title="Lead Distribution & Conversion by Source"
+              totalData={dashboardData.leadsBySource}
+              convertedData={dashboardData.convertedLeadsBySource}
+
             />
           </div>
 
-          <div className="min-h-[400px]">
-            <BarChart
-              title="Converted Lead Distribution by Owner"
-              data={dashboardData.convertedLeadsByOwner}
-            />
-          </div>
 
-          <div className="min-h-[400px]">
-            <DonutChart
-              title="Converted Lead Distribution by Source"
-              data={dashboardData.convertedLeadsBySource}
-              centerText={`${dashboardData.leadStats.convertedLeads}`}
-              centerSubtext={dashboardData.leadStats.convertedLeads === 1 ? "converted lead" : "converted leads"}
-            />
-          </div>
+
+
         </div>
       </div>
     </div>

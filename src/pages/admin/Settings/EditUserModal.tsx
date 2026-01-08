@@ -108,7 +108,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
+        <div className="flex items-center justify-between p-4 border-b">
           <h2 className="text-xl font-semibold text-gray-900">Edit User</h2>
           <button
             onClick={onClose}
@@ -159,53 +159,8 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
               <p className="mt-1 text-sm text-red-600">{errors.email}</p>
             )}
           </div>
-          <div className="flex gap-4">
-            {/* Target */}
-            <div className="flex-1">
 
-              <label
-                htmlFor="target"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Target
-              </label>
-
-              <input
-  type="number"
-  id="monthlyTarget"
-  name="monthlyTarget"
-  value={formData.salesTarget?.monthlyTarget ?? ''}
-  onChange={(e) => {
-    const value = e.target.value;
-
-    setFormData((prev) => ({
-      ...prev,
-      salesTarget: {
-        ...prev.salesTarget,
-        monthlyTarget: value === '' ? undefined : Number(value),
-      },
-    }));
-
-    if (errors.monthlyTarget) {
-      setErrors((prev) => ({ ...prev, monthlyTarget: undefined }));
-    }
-  }}
-  className={`w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${
-    errors.monthlyTarget ? 'border-red-300 bg-red-50' : 'border-gray-300'
-  }`}
-  placeholder="Enter monthly target"
-  min={0}
-/>
-
-
-
-              {errors.monthlyTarget && (
-                <p className="mt-1 text-sm text-red-600">{errors.monthlyTarget}</p>
-              )}
-            </div>
-
-            {/* Role */}
-            <div className="flex-1">
+          <div className="">
               <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1">
                 Role
               </label>
@@ -220,6 +175,93 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
                 <option value="Sales User">Sales User</option>
               </select>
             </div>
+          <div className="flex gap-4">
+            {/* Target */}
+            <div className="flex-1">
+
+              <label
+                htmlFor="target"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Yearly Target
+              </label>
+
+              <input
+                type="number"
+                id="monthlyTarget"
+                name="monthlyTarget"
+                value={formData.salesTarget?.monthlyTarget ?? ''}
+                onChange={(e) => {
+                  const value = e.target.value;
+
+                  setFormData((prev) => ({
+                    ...prev,
+                    salesTarget: {
+                      ...prev.salesTarget,
+                      monthlyTarget: value === '' ? undefined : Number(value),
+                    },
+                  }));
+
+                  if (errors.monthlyTarget) {
+                    setErrors((prev) => ({ ...prev, monthlyTarget: undefined }));
+                  }
+                }}
+                className={`w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${errors.monthlyTarget ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                  }`}
+                placeholder="Enter monthly target"
+                min={0}
+              />
+
+
+
+              {errors.monthlyTarget && (
+                <p className="mt-1 text-sm text-red-600">{errors.monthlyTarget}</p>
+              )}
+            </div>
+            <div className="flex-1">
+
+              <label
+                htmlFor="target"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Monthly Target
+              </label>
+
+              <input
+                type="number"
+                id="monthlyTarget"
+                name="monthlyTarget"
+                value={formData.salesTarget?.monthlyTarget ?? ''}
+                onChange={(e) => {
+                  const value = e.target.value;
+
+                  setFormData((prev) => ({
+                    ...prev,
+                    salesTarget: {
+                      ...prev.salesTarget,
+                      monthlyTarget: value === '' ? undefined : Number(value),
+                    },
+                  }));
+
+                  if (errors.monthlyTarget) {
+                    setErrors((prev) => ({ ...prev, monthlyTarget: undefined }));
+                  }
+                }}
+                className={`w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${errors.monthlyTarget ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                  }`}
+                placeholder="Enter monthly target"
+                min={0}
+              />
+
+
+
+              {errors.monthlyTarget && (
+                <p className="mt-1 text-sm text-red-600">{errors.monthlyTarget}</p>
+              )}
+            </div>
+
+            
+            
           </div>
           {/* Status Toggle */}
           <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">

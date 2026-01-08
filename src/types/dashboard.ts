@@ -2,6 +2,7 @@ export interface LeadStats {
     totalLeads: number;
     convertedLeads: number;
     conversionRate: number;
+    totalPipelineValue: number;
   }
   
   export interface LeadByOwner {
