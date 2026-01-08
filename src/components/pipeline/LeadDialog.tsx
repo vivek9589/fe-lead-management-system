@@ -19,7 +19,7 @@ import { Building2, Mail, DollarSign, User, CheckCircle2, Trash2, Pencil, Plus }
 import { toast } from 'sonner';
 import type { Lead, LeadSource, LeadStatus } from '../../types/lead';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { createNewLead, updateLead, updateLeadStatus, deleteLead } from '../../features/lead/leadSlice';
+import { createNewLead, updateLead, updateLeadStatus, deleteLead, fetchLeadsByOwner, fetchLeads } from '../../features/lead/leadSlice';
 import { Label } from '../ui/label';
 import { cn } from '../../utils/utils';
 import { z } from 'zod';
@@ -35,6 +35,7 @@ import {
 import CountrySelect, { getCountries, getCountryCallingCode } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { OwnerSelect } from '../getOwner/owner-select';
+import type { RootState } from '../../app/store';
 
 
 
@@ -78,6 +79,7 @@ interface LeadFormData {
 }
 
 export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) => {
+  const { user } = useAppSelector((state: RootState) => state.auth);
   const dispatch = useAppDispatch();
   const { isSubmitting } = useAppSelector((state) => state.leads)
   const sources = useAppSelector(selectLeadSources);
@@ -267,6 +269,17 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   };
 
 
+    const fetchLeadsByRole = async () => {
+    if (!user) return;
+    if (user.role === 'ADMIN') {
+      await dispatch(fetchLeads());
+    } else if (user.id) {
+      await dispatch(fetchLeadsByOwner(String(user.id)));
+    }
+  };
+  useEffect(() => {
+    fetchLeadsByRole();
+  }, [dispatch, user]);
   const handleSave = async () => {
     if (!validateForm()) {
       toast.error('Please fix validation errors');
@@ -287,6 +300,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
       } else if (lead) {
         await dispatch(updateLead({ id: lead.id, updates: payload })).unwrap();
         toast.success('Lead updated successfully!');
+          fetchLeadsByRole();
       }
       onOpenChange(false);
     } catch (error) {
