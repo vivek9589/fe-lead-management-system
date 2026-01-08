@@ -18,6 +18,37 @@ export const DonutChart: React.FC<DonutChartProps> = ({
 
   const total = data.reduce((sum, item) => sum + item.count, 0);
 
+  if (total === 0 || data.length === 0) {
+    return (
+      <div className="relative">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full flex flex-col">
+          <h3 className="text-base font-semibold text-gray-900 mb-6">{title}</h3>
+          
+          <div className="flex-1 flex items-center justify-center min-h-0 mb-6">
+            <div className="relative w-64 h-64">
+              <svg viewBox="0 0 200 200" className="w-full h-full transform -rotate-90">
+                <path
+                  d="M 100 25 A 75 75 0 1 1 100 175 A 75 75 0 1 1 100 25 M 100 50 A 50 50 0 1 0 100 150 A 50 50 0 1 0 100 50 Z"
+                  fill="#E5E7EB"
+                  className="opacity-30"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <p className="text-xl font-bold text-gray-400 leading-tight">No Data</p>
+                <p className="text-xs text-gray-400 mt-1">0 leads</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="border-t border-gray-200 pt-4">
+            <p className="text-sm font-semibold text-gray-700 mb-3">Stage</p>
+            <p className="text-xs text-gray-400 text-center py-2">No stages available</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const createArc = (startAngle: number, endAngle: number) => {
     // Handle full circle case (360 degrees) - draw complete donut ring
     if (endAngle - startAngle >= 359.9) {
@@ -41,7 +72,6 @@ export const DonutChart: React.FC<DonutChartProps> = ({
     return `M ${start.x} ${start.y} A 75 75 0 ${largeArcFlag} 0 ${end.x} ${end.y} L ${innerEnd.x} ${innerEnd.y} A 50 50 0 ${largeArcFlag} 1 ${innerStart.x} ${innerStart.y} Z`;
   };
 
-  
   const polarToCartesian = (centerX: number, centerY: number, radius: number, angleInDegrees: number) => {
     const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
     return {
@@ -123,8 +153,8 @@ export const DonutChart: React.FC<DonutChartProps> = ({
 
       {hoveredIndex !== null && (
         <div 
-        className="fixed bg-gray-600 text-white px-2 py-1 rounded shadow-lg whitespace-nowrap z-50 pointer-events-none"
-        style={{
+          className="fixed bg-gray-600 text-white px-2 py-1 rounded shadow-lg whitespace-nowrap z-50 pointer-events-none"
+          style={{
             left: `${tooltipPosition.x + 15}px`,
             top: `${tooltipPosition.y - 10}px`,
           }}
