@@ -34,6 +34,7 @@ import CountrySelect, { getCountries, getCountryCallingCode } from 'react-phone-
 import 'react-phone-number-input/style.css';
 
 
+
 interface QuickAddLeadProps {
   defaultStatus?: LeadStatus;
 }
@@ -70,7 +71,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     source: '',
     value: 0,
     ownerId: user?.id,
-    owner: '',
+    owner: ownerName,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -133,7 +134,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       source: '',
       value: 0,
       ownerId: user?.id,
-      owner:"",
+      owner: ownerName,
     });
     setErrors({});
     setSelectedStatus(defaultStatus);
@@ -178,7 +179,8 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           status: selectedStatus,
           source: formData.source,
           contactPhone: formData.contactPhone,
-        owner: formData.owner || ownerName,
+          owner: ownerName,
+          // owner: formData.owner || ownerName,
         })
       ).unwrap();
 
@@ -444,6 +446,17 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
               <p className="text-xs text-red-500 mt-1">{errors.source}</p>
             )}
           </div>
+
+          {/* Owner
+          <div className="flex items-center gap-2">
+            <User className="w-4 h-4 text-muted-foreground shrink-0" />
+            <OwnerSelect
+              value={formData.owner}
+              onChange={(value:any) => setFormData({ ...formData, owner: value })}
+              placeholder="Select owner"
+              className="flex-1 h-9 text-sm"
+            />
+          </div> */}
 
           {/* Company */}
           <div>
