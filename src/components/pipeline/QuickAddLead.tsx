@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '../../utils/utils';
-import type { LeadSource, LeadStatus } from '../../types/lead';
+import type { LeadStatus } from '../../types/lead';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { createNewLead } from '../../features/lead/leadSlice';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -605,6 +605,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
             <DollarSign className="w-4 h-4 shrink-0 text-muted-foreground" />
             <Input
               type="number"
+              min={0}
               className='flex-1 w-full'
               value={formData.value || ''}
               onChange={(e) =>

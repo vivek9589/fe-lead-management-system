@@ -92,7 +92,6 @@ export const profileReducer = profileSlice.reducer;
 // Selector to get full name
 export const selectFullName = (state: { profile: ProfileState }) => {
     const profile = state.profile.profile;
-    console.log(`asdflkasjdlfjdsflasd your name is ${profile?.firstName}`);
     return `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim();
 };
 
