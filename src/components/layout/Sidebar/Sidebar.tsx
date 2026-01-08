@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarMenuItem } from './SidebarMenuItem';
 import { ADMIN_MENU_ITEMS, SALES_MENU_ITEMS } from '../../../constants/menuItems';
 import { COLORS } from '../../../constants/color';
-import Bi_BlackLogo from '../../../../public/bilogo.png'
+import Bi_BlackLogo from '../../../../public/Invento-Track logo.png'
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../../app/store'
 import { LogOut } from 'lucide-react';
@@ -73,17 +73,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
         {!collapsed && (
           <div className="flex items-center gap-2">
-            <div className="w-18 h-14 bg-gradient-to-br rounded-lg flex items-center justify-center">
+            <div className="w-[178px] bg-gradient-to-br rounded-lg flex items-center justify-center">
               <img
                 src={Bi_BlackLogo}
                 alt="Logo"
-                className="block dark:block object-contain"
+                className="block dark:block object-contain bg-transparent "
               />
             </div>
-            <div>
+            {/* <div>
               <div className="font-bold text-gray-900">InventoTrack</div>
 
-            </div>
+            </div> */}
           </div>
         )}
         <button
