@@ -74,7 +74,7 @@ export const Pipeline = () => {
 
     setIsSearching(true);
     try {
-     const results = await leadService.searchLeads(query);
+      const results = await leadService.searchLeads(query);
       setSearchResults(results);
     } catch (error) {
       console.error('Search failed:', error);
@@ -195,7 +195,7 @@ export const Pipeline = () => {
   };
 
   // const totalValue = filteredLeads.reduce((sum, lead) => sum + lead.value, 0);
-  
+
   // const formatCurrency = (value: number) => {
   //   return new Intl.NumberFormat('en-US', {
   //     style: 'currency',
@@ -274,15 +274,17 @@ export const Pipeline = () => {
 
           <div className="relative w-80  ">
             {isSearching ? (
-              <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground animate-spin" />
+              <span className="absolute left-3 top-1/2 -translate-y-1/2">
+                <Loader2 className="w-4 h-4 text-muted-foreground animate-spin" />
+              </span>
             ) : (
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             )}
             <Input
               placeholder="Search by name, email, company, opportunity name."
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="pl-10 w-full bg-card"  
+              className="pl-10 w-full bg-card"
             />
           </div>
         </div>
