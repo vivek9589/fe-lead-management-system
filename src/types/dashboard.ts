@@ -11,12 +11,22 @@ export interface LeadStats {
     color: string;
   }
   
+  export interface SourceConversionData {
+    source: string;
+    total: number;
+    converted: number;
+  }
   export interface LeadBySource {
     source: string;
     count: number;
     color: string;
   }
   
+  export interface BackendSourceItem {
+    source: string;
+    count: number;
+    color: string;
+  }
   export interface ConvertedLeadByOwner {
     owner: string;
     count: number;

@@ -7,8 +7,11 @@ import type { RootState } from '../../../app/store';
 import { useSelector } from 'react-redux';
 import { StackedBarChart, transformDataForStackedChart } from '../../../components/dashboard/StackedBarChart/StackedBarChart';
 import { CombinedDonutChart } from '../../../components/dashboard/CombinedDonutChart';
+import { mapLeadsToSourceConversionData } from '../../../utils/utils';
+
 
 export const AdminDashboard: React.FC = () => {
+
   const [createdDate, setCreatedDate] = useState('All');
   const [opportunityOwner, setOpportunityOwner] = useState('All');
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
@@ -25,6 +28,7 @@ export const AdminDashboard: React.FC = () => {
       const data = await dashboardService.getDashboardMetrics(filters);
 
       setDashboardData(data);
+
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
       console.error('Dashboard fetch error:', err);
@@ -32,22 +36,26 @@ export const AdminDashboard: React.FC = () => {
       setIsLoading(false);
     }
   };
+  const leadsBySource = dashboardData?.leadsBySource;
+  const convertedLeadsBySource = dashboardData?.convertedLeadsBySource;
+
+  const sourceConversionData = mapLeadsToSourceConversionData(
+    leadsBySource,
+    convertedLeadsBySource
+  );
+
 
   useEffect(() => {
     const filters: DashboardFilters = {};
 
-    if (userRole === 'SALES_USER') {
-      filters.range = 'this_year';
-      filters.ownerName = 'Tarun Upadhyay';
-    } else {
-      if (createdDate !== 'All') {
-        filters.range = createdDate;
-      }
-
-      if (opportunityOwner !== 'All') {
-        filters.ownerName = opportunityOwner;
-      }
+    if (createdDate !== 'All') {
+      filters.range = createdDate;
     }
+
+    if (opportunityOwner !== 'All') {
+      filters.ownerName = opportunityOwner;
+    }
+
 
     fetchDashboardData(filters);
   }, [createdDate, opportunityOwner, userRole]);
@@ -92,6 +100,7 @@ export const AdminDashboard: React.FC = () => {
     );
   }
 
+
   return (
     <div className="p-2 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
@@ -125,7 +134,7 @@ export const AdminDashboard: React.FC = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="flex flex-col gap-4">
           <div className="min-h-[400px]">
             <StackedBarChart
               title="Lead Distribution & Conversion by Owner"
@@ -139,15 +148,9 @@ export const AdminDashboard: React.FC = () => {
           <div className="min-h-[400px]">
             <CombinedDonutChart
               title="Lead Distribution & Conversion by Source"
-              totalData={dashboardData.leadsBySource}
-              convertedData={dashboardData.convertedLeadsBySource}
-
+              data={sourceConversionData}
             />
           </div>
-
-
-
-
         </div>
       </div>
     </div>

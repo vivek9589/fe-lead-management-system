@@ -1,5 +1,14 @@
 import React from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell
+} from 'recharts';
 
 interface StackedBarChartProps {
   title: string;
@@ -13,50 +22,24 @@ interface StackedBarChartProps {
 }
 
 const COLOR_PALETTE = [
-  { light: '#93c5fd', dark: '#3b82f6' },  // Blue
-  { light: '#a78bfa', dark: '#8b5cf6' },  // Purple
-  { light: '#fca5a5', dark: '#ef4444' },  // Red
-  { light: '#6ee7b7', dark: '#10b981' },  // Green
-  { light: '#fcd34d', dark: '#f59e0b' },  // Yellow
-  { light: '#fbbf24', dark: '#d97706' },  // Amber
-  { light: '#fb923c', dark: '#ea580c' },  // Orange
-  { light: '#f472b6', dark: '#db2777' },  // Pink
-  { light: '#a5b4fc', dark: '#6366f1' },  // Indigo
-  { light: '#86efac', dark: '#22c55e' },  // Lime
+  { light: '#dbeafe', dark: '#3b82f6' }, // Blue
+  { light: '#ede9fe', dark: '#8b5cf6' }, // Purple
+  { light: '#fee2e2', dark: '#ef4444' }, // Red
+  { light: '#d1fae5', dark: '#10b981' }, // Green
+  { light: '#fef3c7', dark: '#f59e0b' }, // Yellow
+  { light: '#ffedd5', dark: '#ea580c' }, // Orange
+  { light: '#fce7f3', dark: '#db2777' }, // Pink
+  { light: '#e0e7ff', dark: '#6366f1' }  // Indigo
 ];
 
-const lightenColor = (hex: string, percent: number = 40): string => {
 
-  hex = hex.replace('#', '');
 
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-
-  const newR = Math.min(255, Math.floor(r + (255 - r) * (percent / 100)));
-  const newG = Math.min(255, Math.floor(g + (255 - g) * (percent / 100)));
-  const newB = Math.min(255, Math.floor(b + (255 - b) * (percent / 100)));
-
-  return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
-};
-
-const generateOwnerColors = (data: Array<{ owner: string; color?: string }>) => {
-  const colorMap: Record<string, { light: string; dark: string }> = {};
-
+const generateOwnerColors = (data: any[]) => {
+  const map: Record<string, { light: string; dark: string }> = {};
   data.forEach((item, index) => {
-    if (!colorMap[item.owner]) {
-      if (item.color) {
-        colorMap[item.owner] = {
-          light: lightenColor(item.color, 40),
-          dark: item.color
-        };
-      } else {
-        colorMap[item.owner] = COLOR_PALETTE[index % COLOR_PALETTE.length];
-      }
-    }
+    map[item.owner] = COLOR_PALETTE[index % COLOR_PALETTE.length];
   });
-
-  return colorMap;
+  return map;
 };
 
 export const StackedBarChart: React.FC<StackedBarChartProps> = ({
@@ -64,101 +47,82 @@ export const StackedBarChart: React.FC<StackedBarChartProps> = ({
   data,
   ownerColors
 }) => {
-  const colors = ownerColors || generateOwnerColors(data);
+  const colors = generateOwnerColors(data);
   const hasData = data.some(
-    item => item.remainingLeads > 0 || item.convertedLeads > 0
+    d => d.remainingLeads > 0 || d.convertedLeads > 0
   );
 
-  
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full flex flex-col">
+    <div className="bg-white rounded-lg border border-gray-200 p-6 h-full">
       <h3 className="text-base font-semibold text-gray-900 mb-6">{title}</h3>
-      {hasData ? (
-      <ResponsiveContainer width="100%" height={272}>
-      
-        <BarChart data={data} margin={{ top: 20, right: 30, left: 0, bottom: 20 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-          <XAxis
-            dataKey="owner"
-            tick={false}
-            axisLine={{ stroke: '#e5e7eb' }}
-          />
-          <YAxis
-            tick={{ fill: '#6b7280', fontSize: 12 }}
-            axisLine={false}
-            tickLine={false}
-            domain={[0, (dataMax: number) => Math.ceil(dataMax / 10) * 10 + 10]}
-            ticks={[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}
-          />
-          <Tooltip
-            cursor={false}
-            wrapperStyle={{ outline: 'none' }}
-            content={({ active, payload }) => {
-              if (active && payload && payload.length) {
-                const data = payload[0].payload;
-                const totalLeads = data.remainingLeads + data.convertedLeads;
-                return (
-                  <div className="bg-gray-600 text-white px-2 py-1 rounded shadow-lg whitespace-nowrap">
-                    <div className="text-[10px] font-semibold">{data.owner}</div>
-                    <div className="text-[10px] text-gray-300">Total: {totalLeads} leads</div>
-                    <div className="text-[10px] text-gray-300">Converted: {data.convertedLeads} leads</div>
-                  </div>
-                );
-              }
-              return null;
-            }}
-          />
-          <Bar
-            dataKey="convertedLeads"
-            stackId="a"
-            name="Converted Leads"
-          >
-            {data.map((entry, index) => (
-              <Cell
-                key={`cell-converted-${index}`}
-                fill={colors[entry.owner]?.dark || '#6b7280'}
-              />
-            ))}
-          </Bar>
-          <Bar
-            dataKey="remainingLeads"
-            stackId="a"
-            name="Remaining Leads"
-          >
-            {data.map((entry, index) => (
-              <Cell
-                key={`cell-remaining-${index}`}
-                fill={colors[entry.owner]?.light || '#d1d5db'}
-              />
-            ))}
-          </Bar>
 
-        </BarChart>
-        
-      </ResponsiveContainer>
-      ) : (
-        <div className="flex items-center justify-center h-[272px]">
-    <div className="flex flex-col items-center text-gray-400">
-      
-      <p className="text-sm font-medium">No data available</p>
-      
-    </div>
-  </div>
-      )}
-      <div className="pt-2 border-t border-gray-200 mt-auto">
-        <h4 className="text-sm font-semibold text-gray-900 mb-4">Owners</h4>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-3">
-          {data.map((entry, index) => (
-            <div key={`legend-${index}`} className="flex items-center gap-2">
-              <div
-                className="w-3 h-3 rounded-full flex-shrink-0"
-                style={{ backgroundColor: colors[entry.owner]?.dark || '#6b7280' }}
-              />
-              <span className="text-xs text-gray-700 upp">{entry.owner}</span>
-            </div>
-          ))}
+      {hasData ? (
+        <div className="flex gap-6">
+          {/* LEFT : BAR CHART */}
+          <div className="flex-1 h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis tick={false} />
+                <YAxis />
+                <Tooltip
+                  cursor={false}
+                  content={({ active, payload }) => {
+                    if (active && payload?.length) {
+                      const d = payload[0].payload;
+                      return (
+                        <div className="bg-gray-700 text-white px-2 py-1 rounded text-xs">
+                          <p className="font-semibold">{d.owner}</p>
+                          <p>Total: {d.remainingLeads + d.convertedLeads}</p>
+                          <p>Converted: {d.convertedLeads}</p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+
+                <Bar dataKey="convertedLeads" stackId="a">
+                  {data.map((entry, index) => (
+                    <Cell
+                      key={index}
+                      fill={colors[entry.owner]?.dark}
+                    />
+                  ))}
+                </Bar>
+
+                <Bar dataKey="remainingLeads" stackId="a">
+                  {data.map((entry, index) => (
+                    <Cell
+                      key={index}
+                      fill={colors[entry.owner]?.light}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* RIGHT : OWNER NAMES */}
+          <div className="w-48 flex flex-col justify-center gap-3">
+            {data.map((entry, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <div
+                  className="w-3 h-3 rounded-full"
+                  style={{ backgroundColor: colors[entry.owner]?.dark }}
+                />
+                <span className="text-sm text-gray-700 capitalize">
+                  {entry.owner}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="flex items-center justify-center h-[300px] text-gray-400">
+          No data available
+        </div>
+      )}
     </div>
   );
 };
@@ -167,10 +131,10 @@ export const transformDataForStackedChart = (
   totalLeads: Array<{ owner: string; count: number; color?: string }>,
   convertedLeads: Array<{ owner: string; count: number; color?: string }>
 ) => {
-  const ownerMap = new Map();
+  const map = new Map<string, any>();
 
   totalLeads.forEach(item => {
-    ownerMap.set(item.owner, {
+    map.set(item.owner, {
       owner: item.owner,
       remainingLeads: item.count,
       convertedLeads: 0,
@@ -179,23 +143,12 @@ export const transformDataForStackedChart = (
   });
 
   convertedLeads.forEach(item => {
-    if (ownerMap.has(item.owner)) {
-      const data = ownerMap.get(item.owner);
-      data.convertedLeads = item.count;
-      data.remainingLeads = data.remainingLeads - item.count;
-      if (!data.color && item.color) {
-        data.color = item.color;
-      }
-    } else {
-      ownerMap.set(item.owner, {
-        owner: item.owner,
-        remainingLeads: 0,
-        convertedLeads: item.count,
-        color: item.color
-      });
+    const entry = map.get(item.owner);
+    if (entry) {
+      entry.convertedLeads = item.count;
+      entry.remainingLeads -= item.count;
     }
   });
 
-  return Array.from(ownerMap.values());
+  return Array.from(map.values());
 };
-
