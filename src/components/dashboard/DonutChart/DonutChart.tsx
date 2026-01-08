@@ -34,8 +34,8 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <p className="text-xl font-bold text-gray-400 leading-tight">No Data</p>
-                <p className="text-xs text-gray-400 mt-1">0 leads</p>
+                <p className="text-xl font-bold text-gray-400 leading-tight">No Leads</p>
+                {/* <p className="text-xs text-gray-400 mt-1">0 leads</p> */}
               </div>
             </div>
           </div>
