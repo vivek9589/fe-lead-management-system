@@ -628,6 +628,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                 name="value"
                 type="number"
                 value={formData.value}
+                min={0}
                 onChange={(e) => handleInputChange('value', Number(e.target.value))}
                 disabled={!isEditing && mode === 'view'}
                 className="h-9 pl-8 text-sm"

@@ -30,8 +30,6 @@ export const profileService = {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      console.log(formData)
-      console.log('file', file);
 
       const response = await api.post(`/sales-user/profile/pic/${userId}`, formData, {
         headers: {
