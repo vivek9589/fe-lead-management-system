@@ -16,7 +16,8 @@ export interface Lead {
   owner: string;
   createdAt: Date;
   updatedAt: Date;
-  notes?: string;
+  ownerId: number;
+  remark: string;
 }
 
 
@@ -51,9 +52,9 @@ export interface UpdateLeadPayload {
   status?: string;
   source?: string;
   owner?: string;
-  notes?: string;
+  remark?: string;
 }
 
 export interface SearchLeadsParams {
-query: string;
+  query: string;
 }

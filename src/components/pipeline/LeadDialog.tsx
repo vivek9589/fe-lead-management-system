@@ -36,6 +36,7 @@ import CountrySelect, { getCountries, getCountryCallingCode } from 'react-phone-
 import 'react-phone-number-input/style.css';
 import { OwnerSelect } from '../getOwner/owner-select';
 import type { RootState } from '../../app/store';
+import { Textarea } from '../ui/textarea';
 
 
 
@@ -76,6 +77,8 @@ interface LeadFormData {
   status: LeadStatus;
   source: LeadSource;
   owner: string;
+  ownerId: number;
+  remark: string;
 }
 
 export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) => {
@@ -98,6 +101,8 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     status: 'new' as LeadStatus,
     source: 'web' as LeadSource,
     owner: '',
+    ownerId: 0,
+    remark: '',
   });
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleteing, setIsDeleteing] = useState(false);
@@ -132,6 +137,8 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         status: lead.status?.trim().toLowerCase() as LeadStatus,
         source: lead.source,
         owner: lead.owner || '',
+        ownerId: lead.ownerId || 0,
+        remark: lead.remark || '',
       });
     } else {
       setFormData({
@@ -145,6 +152,8 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         status: 'new',
         source: '',
         owner: '',
+        ownerId: 0,
+        remark: '',
       });
     }
     setIsEditing(mode !== 'view');
@@ -220,6 +229,8 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         status: lead.status?.trim().toLowerCase() as LeadStatus,
         source: lead.source || '',
         owner: lead.owner || '',
+        ownerId: lead.ownerId || 0,
+        remark: lead.remark || '',
       }
       : {
         company: '',
@@ -232,10 +243,12 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         status: 'new' as LeadStatus,
         source: '',
         owner: '',
+        ownerId: 0,
+        remark: '',
       };
 
     setFormData(initialData);
-    initialFormDataRef.current = initialData; // ✅ store original
+    initialFormDataRef.current = initialData;
     setIsEditing(mode !== 'view');
     setErrors({});
   }, [lead, mode, open]);
@@ -292,6 +305,9 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         ...formData,
         countryCode: formData.countryCode,
         mobileNumber: formData.contactPhone,
+        owner: formData.owner,
+        ownerId: formData.ownerId,
+        remark: formData.remark,
       };
 
       if (mode === 'create') {
@@ -727,10 +743,27 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
           <div className="space-y-1">
             <Label className="text-xs">Owner</Label>
             <OwnerSelect
-              value={formData.owner}
-              onChange={(value:any) => setFormData({ ...formData, owner: value })}
+              value={formData.ownerId}
+              onChange={({ ownerId, ownerName }) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  ownerId,
+                  owner: ownerName,
+                }))
+              }
               disabled={!isEditing && mode === 'view'}
               placeholder="Select owner"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <Label className="text-xs">Remark</Label>
+            <Textarea
+              value={formData.remark}
+              onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
+              disabled={!isEditing && mode === 'view'}
+              placeholder="Add remark about this lead..."
+              rows={2}
             />
           </div>
         </div>
