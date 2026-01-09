@@ -318,7 +318,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm gap-2 w-72 justify-evenly items-center">
+        <Button className="font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm gap-2 w-full  sm:w-72 justify-evenly items-center">
           <Plus className="w-4 h-4" />
           New Lead
           <ChevronDown className="w-4 h-4" />

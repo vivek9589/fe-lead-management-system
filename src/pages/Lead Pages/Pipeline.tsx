@@ -238,7 +238,8 @@ export const Pipeline = () => {
     <div className="h-screen flex flex-col overflow-hidden ">
       {/* Header */}
       <div className="bg-white rounded-lg border p-4 mb-3 shrink-0">
-        <div className='flex justify-between items-center p-2'>
+        <div className="flex flex-col gap-3 md:flex-row md:justify-between md:items-center p-2">
+
           <h1 className="text-3xl font-bold text-foreground mb-2">
             {user?.role === 'ADMIN' ? 'Brain Inventory Leads' : `${ownerName} Pipelines`}
           </h1>
@@ -247,13 +248,15 @@ export const Pipeline = () => {
           </p> */}
         </div>
 
-        <div className="flex justify-between items-center gap-3">
-          <div className='flex justify-between gap-6'>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+
             <QuickAddLead />
 
             {user?.role === 'ADMIN' && (
               <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-                <SelectTrigger className="w-[296px] flex items-center gap-2">
+                <SelectTrigger className="w-full sm:w-[280px] flex items-center gap-2">
                   <Users className="w-4 h-4 ml-0" />
                   <span className="truncate">
                     {selectedTeam === 'all' ? 'All Team Members' : selectedTeam}
@@ -272,7 +275,7 @@ export const Pipeline = () => {
           </div>
 
 
-          <div className="relative w-80  ">
+          <div className="relative w-full sm:w-80">
             {isSearching ? (
               <span className="absolute left-3 top-1/2 -translate-y-1/2">
                 <Loader2 className="w-4 h-4 text-muted-foreground animate-spin" />
@@ -291,7 +294,7 @@ export const Pipeline = () => {
       </div>
 
       <div className="flex-1 overflow-x-auto overflow-y-hidden">
-        <div className=" flex gap-3 sm:gap-4 lg:gap-6 px-0 pb-4 min-w-max">
+        <div className="flex gap-3 sm:gap-4 lg:gap-6 pl-0 pr-2 sm:pr-4 pb-4 min-w-max">
           {statuses.map((status) => (
             <PipelineColumn
               key={status}
