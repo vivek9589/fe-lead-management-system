@@ -86,4 +86,24 @@ export const authService = {
     localStorage.removeItem('authToken');
     delete api.defaults.headers.common['Authorization'];
   },
+
+  getProfilePhoto: async (userId: number | string) => {
+    try {
+      const response = await api.get(`/sales-user/profile/pic/${userId}`);
+      return response.data;
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err) && err.response) {
+        const { status } = err.response;
+        
+        if (status === 404) {
+          return null;
+        }
+
+        if (status === 401) {
+          throw new Error('Unauthorized');
+        }
+      }
+      return null;
+    }
+  },
 };
