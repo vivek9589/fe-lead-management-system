@@ -1,18 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, AlertCircle, Cloud } from 'lucide-react';
 import { StatsCard } from '../../../components/dashboard/StatsCard';
-import { DonutChart } from '../../../components/dashboard/DonutChart';
-import { LeadsOverviewHeader } from '../../../components/dashboard/LeadsOverviewHeader/LeadsOverviewHeader';
-import { dashboardService, type DashboardData, type DashboardFilters, type SalesFilters } from '../../../services/dashboardService';
+import { dashboardService, type DashboardData } from '../../../services/dashboardService';
 import type { RootState } from '../../../app/store';
 import { useSelector } from 'react-redux';
 import { SetupStepCard } from '../../../components/dashboard/SetupStepCard';
-import { CONVERTED_LEADS_BY_SOURCE, LEAD_STATS } from '../../../constants/dashboardData';
 import { SetupProgress } from '../../../components/dashboard/SetupProgress';
+import { CombinedDonutChart } from '../../../components/dashboard/CombinedDonutChart';
+import { mapLeadsToSourceConversionData } from '../../../utils/utils';
 
 export const SalesDashboard: React.FC = () => {
-  const [createdDate, setCreatedDate] = useState('All');
-  const [opportunityOwner, setOpportunityOwner] = useState('All');
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -28,10 +25,9 @@ export const SalesDashboard: React.FC = () => {
       let data;
 
       if (userRole === 'SALES_USER' && userId) {
-        // Use sales user specific API
+        
         data = await dashboardService.getSalesUser(userId.toString());
       } else {
-        // Use admin dashboard API
         data = await dashboardService.getDashboardMetrics();
       }
 
@@ -46,7 +42,7 @@ export const SalesDashboard: React.FC = () => {
 
   useEffect(() => {
     fetchDashboardData();
-  }, [createdDate, opportunityOwner, userRole, userId]);
+  }, [userRole, userId]);
 
 
 
@@ -89,6 +85,14 @@ export const SalesDashboard: React.FC = () => {
     );
   }
 
+  const leadsBySource = dashboardData?.leadsBySource;
+  const convertedLeadsBySource = dashboardData?.convertedLeadsBySource;
+
+  const sourceConversionData = mapLeadsToSourceConversionData(
+    leadsBySource,
+    convertedLeadsBySource
+  );
+
   const { monthlyAttainment } = dashboardData;
 
   const achievedPercent = Math.min(
@@ -103,7 +107,7 @@ export const SalesDashboard: React.FC = () => {
 
   const quarterlyForecastData = dashboardData.quarterlyTrend?.map((item: { monthName: string; closedRevenue: number; targetValue: number }) => ({
     label: item.monthName,
-    closedRevenue: item.closedRevenue,  // Changed from 'actual'
+    closedRevenue: item.closedRevenue,  
     targetValue: item.targetValue 
   })) || [];
 
@@ -155,26 +159,26 @@ export const SalesDashboard: React.FC = () => {
           </div>
 
 
-          <div className="min-h-[400px]">
+          {/* <div className="min-h-[400px]">
             <DonutChart
               title="Lead Distribution by Source"
               data={dashboardData.leadsBySource}
               centerText={`${dashboardData.leadStats.totalLeads}`}
               centerSubtext={dashboardData.leadStats.totalLeads === 1 ? "lead" : "leads"}
             />
-          </div>
+          </div> */}
 
 
 
 
-          <div className="min-h-[400px]">
+          {/* <div className="min-h-[400px]">
             <DonutChart
               title="Converted Lead Distribution by Source"
               data={dashboardData.convertedLeadsBySource}
               centerText={`${dashboardData.leadStats.convertedLeads}`}
               centerSubtext={dashboardData.leadStats.convertedLeads === 1 ? "converted lead" : "converted leads"}
             />
-          </div>
+          </div> */}
           <div className="min-h-[400px]">
           <SetupStepCard
               title="Forecast this quarter"
@@ -183,6 +187,12 @@ export const SalesDashboard: React.FC = () => {
           </div>
 
         </div>
+        <div className="mt-6">
+            <CombinedDonutChart
+              title="Lead Distribution & Conversion by Source"
+              data={sourceConversionData}
+            />
+          </div>
       </div>
     </div>
   );

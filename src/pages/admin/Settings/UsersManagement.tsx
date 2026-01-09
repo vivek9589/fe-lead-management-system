@@ -64,6 +64,7 @@ export const UsersManagement: React.FC = () => {
         quarterlyTarget: apiUser.salesTarget?.quarterlyTarget,
         targetMonth: apiUser.salesTarget?.targetMonth,
         targetYear: apiUser.salesTarget?.targetYear,
+        yearlyTarget: apiUser.salesTarget?.yearlyTarget,
       },
     };
   };
@@ -82,6 +83,7 @@ export const UsersManagement: React.FC = () => {
         quarterlyTarget: user.salesTarget?.quarterlyTarget,
         targetMonth: user.salesTarget?.targetMonth,
         targetYear: user.salesTarget?.targetYear,
+        yearlyTarget: user.salesTarget?.yearlyTarget,
       },
     };
   };

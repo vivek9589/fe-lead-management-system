@@ -24,6 +24,7 @@ export interface User {
       quarterlyTarget?: number;
       targetMonth?: number;
       targetYear?: number;
+      yearlyTarget?: number;
     };
 }
   

@@ -13,7 +13,7 @@ import { mapLeadsToSourceConversionData } from '../../../utils/utils';
 export const AdminDashboard: React.FC = () => {
 
   const [createdDate, setCreatedDate] = useState('All');
-  const [opportunityOwner, setOpportunityOwner] = useState('All');
+  const [opportunityOwner, setOpportunityOwner] = useState<number | 'All'>('All');
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -53,7 +53,7 @@ export const AdminDashboard: React.FC = () => {
     }
 
     if (opportunityOwner !== 'All') {
-      filters.ownerName = opportunityOwner;
+      filters.ownerId = opportunityOwner;
     }
 
 
