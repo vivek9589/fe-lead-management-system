@@ -33,6 +33,7 @@ export interface CreateLeadPayload {
   company: string;
   contactName: string;
   contactEmail: string;
+  countryCode: string;
   contactPhone: string;
   opportunityName: string;
   value: number;

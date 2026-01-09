@@ -1,13 +1,13 @@
 import React from 'react';
-import 'react-phone-number-input/style.css';
 import { Card } from '../../../components/common/Card';
 import { Input } from '../../../components/common/Input';
 import { Button } from '../../../components/common/Button';
 import type { AdminProfile } from '../../../types/profile';
-import 'react-phone-number-input/style.css';
-import CountrySelect from 'react-phone-number-input';
-import { getCountries, getCountryCallingCode } from 'react-phone-number-input';
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+
 
 interface PersonalInfoProps {
   profile: AdminProfile;
@@ -34,17 +34,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
     return role || '';
   };
 
-  const dialCodeToCountry = (dialCode?: string): string => {
-    if (!dialCode) return 'IN';
 
-    const clean = dialCode.replace('+', '');
-
-    return (
-      getCountries().find(
-        (c) => getCountryCallingCode(c) === clean
-      ) || 'IN'
-    );
-  };
 
 
   const [formData, setFormData] = React.useState({
@@ -170,20 +160,32 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
 
             <div className={`flex gap-2  ${isEditing ? '' : ' cursor-not-allowed'}`}>
               {/* Country Code */}
-              <div>
-                <CountrySelect
-                  defaultCountry={dialCodeToCountry(formData.countryCode) as any || "IN"}
-                  value={formData.countryCode as any}
-                  onChange={(country) =>
+              <div className={`${isEditing ? 'bg-white rounded-r-lg' : 'bg-gray-300 '} mr-12`}  >
+                <PhoneInput
+                  country={formData.countryCode.toLowerCase() || 'in'}
+                  disabled={!isEditing}
+                  enableSearch
+                  countryCodeEditable={false}
+                  onChange={(_, country: any) => {
                     setFormData((prev) => ({
                       ...prev,
-                      countryCode: country || 'IN',
-                    }))
-                  }
-                  disabled={!isEditing}
-                  className={`h-[41.5px] w-11 rounded-lg border border-gray-300 px-2 text-sm 
-    ${isEditing ? 'bg-white' : 'bg-gray-100 cursor-not-allowed'}
-  `}
+                      countryCode: country.countryCode.toUpperCase(), // IN, US
+                    }));
+                  }}
+                  inputStyle={{
+                    display: 'none',
+                  }}
+                  buttonStyle={{
+                    height: '42px',
+                    borderRadius: '8px',
+                    borderColor: '#d1d5db',
+                    padding: '3px',
+                    backgroundColor: `${isEditing ? 'white' : ' '}`,
+                  }}
+                  containerStyle={{
+                    width: 'fit-content',
+                    borderRadius: '8px',
+                  }}
                 />
 
               </div>
@@ -297,66 +299,6 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({ profile, onUpdate })
           )}
         </div>
       </div>
-
-      <style >{`
-        .phone-input-custom :global(.PhoneInputInput) {
-          width: 100%;
-          height: 40px;
-          padding: 0.5rem 0.75rem;
-          border: 0;
-          outline: none;
-          font-size: 1rem;
-          border-radius: 0.5rem;
-           padding-left: 0.5rem;
-        }
-
-        .phone-input-custom :global(.PhoneInputCountry) {
-          margin-right: 0.5rem;
-          padding: 0 0.5rem;
-           padding-left: 0.5rem;
-        }
-
-        .phone-input-custom {
-          display: flex;
-          align-items: center;
-          width: 100%;
-          height: 40px;
-          border: 1px solid #d1d5db;
-          border-radius: 0.5rem;
-          background: white;
-          transition: all 0.2s;
-          box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-          border-radius: 0.5rem;
-           padding-left: 0.5rem;
-        }
-
-        .phone-input-custom:focus-within {
-          outline: none;
-          border-color: #6366f1;
-          border-width: 2px;
-          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-          height: 40px;
-          border-radius: 0.5rem;
-          padding-left: 0.5rem;
-        }
-
-        .phone-input-disabled {
-          background-color: #f3f4f6;
-          cursor: not-allowed;
-          padding-left: 0.5rem;
-        }
-
-        .phone-input-disabled :global(.PhoneInputInput) {
-          background-color: transparent;
-          cursor: not-allowed;
-          padding-left: 0.5rem;
-        }
-
-        .phone-input-disabled :global(.PhoneInputCountrySelect) {
-          cursor: not-allowed;
-          padding-left: 0.5rem;
-        }
-      `}</style>
     </Card>
   );
 };

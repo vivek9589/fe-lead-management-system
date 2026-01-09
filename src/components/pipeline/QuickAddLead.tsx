@@ -30,8 +30,8 @@ import {
   clearSuggestions
 } from '../../features/lead/leadSourceSlice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import CountrySelect, { getCountries, getCountryCallingCode } from 'react-phone-number-input';
-import 'react-phone-number-input/style.css';
+import 'react-phone-input-2/lib/style.css';
+import PhoneInput from 'react-phone-input-2';
 
 
 
@@ -96,6 +96,11 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       newErrors.opportunityName = 'Opportunity name is required';
     }
 
+
+    // Country Code
+    if (!formData.countryCode.trim()) {
+      newErrors.countryCode = 'Country code is required';
+    }
     // Contact Name
     if (!formData.contactName.trim()) {
       newErrors.contactName = 'Contact name is required';
@@ -180,6 +185,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
           source: formData.source,
           contactPhone: formData.contactPhone,
           owner: ownerName,
+          countryCode: formData.countryCode,
           // owner: formData.owner || ownerName,
         })
       ).unwrap();
@@ -308,18 +314,6 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       }
     }
   }, [suggestions, newSourceName, dispatch]);
-
-  const dialCodeToCountry = (dialCode?: string): string => {
-    if (!dialCode) return 'IN';
-
-    const clean = dialCode.replace('+', '');
-
-    return (
-      getCountries().find(
-        (c) => getCountryCallingCode(c) === clean
-      ) || 'IN'
-    );
-  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -561,18 +555,37 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
               <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
 
               {/* Country Code Dropdown */}
-              <div className="w-[50px]">
-                <CountrySelect
-                  defaultCountry={dialCodeToCountry(formData.countryCode) as any || "IN"}
-                  value={formData.countryCode}
-                  onChange={(value: any) =>
+              <div className="w-[50px] ">
+                <PhoneInput
+                  country={formData.countryCode.toLowerCase() || 'in'}
+                  enableSearch
+                  countryCodeEditable={false}
+                  onChange={(_, country: any) => {
                     setFormData((prev) => ({
                       ...prev,
-                      countryCode: value || 'IN',
-                    }))
-                  }
-                  className="h-9 w-10 rounded-md border bg-background px-2 text-xs"
+                      countryCode: country.countryCode.toUpperCase(), // IN, US
+                    }));
+                  }}
+                  inputStyle={{
+                    display: 'none',
+
+
+                  }}
+                  buttonStyle={{
+                    height: '39px',
+                    borderRadius: '8px',
+                    borderColor: '#e5e7eb',
+                    padding: '3px',
+                    backgroundColor: '#f5f5f5',
+                    top: "-19px"
+
+                  }}
+                  containerStyle={{
+                    width: 'fit-content',
+                    borderRadius: '8px',
+                  }}
                 />
+
               </div>
 
               {/* Mobile Number Input */}

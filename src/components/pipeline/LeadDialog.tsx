@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
-import { PhoneInput } from '../ui/phone-input';
 import { Building2, Mail, DollarSign, User, CheckCircle2, Trash2, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Lead, LeadSource, LeadStatus } from '../../types/lead';
@@ -32,11 +31,12 @@ import {
   selectSourceSuggestions,
   clearSuggestions
 } from '../../features/lead/leadSourceSlice';
-import CountrySelect, { getCountries, getCountryCallingCode } from 'react-phone-number-input';
-import 'react-phone-number-input/style.css';
 import { OwnerSelect } from '../getOwner/owner-select';
 import type { RootState } from '../../app/store';
 import { Textarea } from '../ui/textarea';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+
 
 
 
@@ -282,7 +282,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   };
 
 
-    const fetchLeadsByRole = async () => {
+  const fetchLeadsByRole = async () => {
     if (!user) return;
     if (user.role === 'ADMIN') {
       await dispatch(fetchLeads());
@@ -316,7 +316,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
       } else if (lead) {
         await dispatch(updateLead({ id: lead.id, updates: payload })).unwrap();
         toast.success('Lead updated successfully!');
-          fetchLeadsByRole();
+        fetchLeadsByRole();
       }
       onOpenChange(false);
     } catch (error) {
@@ -358,14 +358,14 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     }
   };
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value);
-  };
+  // const formatCurrency = (value: number) => {
+  //   return new Intl.NumberFormat('en-US', {
+  //     style: 'currency',
+  //     currency: 'USD',
+  //     minimumFractionDigits: 0,
+  //     maximumFractionDigits: 0,
+  //   }).format(value);
+  // };
 
   const handleAddSource = async () => {
     if (!newSourceName.trim()) return;
@@ -425,20 +425,6 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     const { name, value } = e.target;
     handleInputChange(name, value);
   };
-
-
-  const dialCodeToCountry = (dialCode?: string): string => {
-    if (!dialCode) return 'IN';
-
-    const clean = dialCode.replace('+', '');
-
-    return (
-      getCountries().find(
-        (c) => getCountryCallingCode(c) === clean
-      ) || 'IN'
-    );
-  };
-
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -564,18 +550,33 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
             <div className="flex gap-2">
               {/* Country Code */}
-              <div className="">
-                <CountrySelect
-                  defaultCountry={dialCodeToCountry(formData.countryCode) as any || "IN"}
-                  value={formData.countryCode}
-                  onChange={(value) =>
+              <div className={`${isEditing ? 'bg-white rounded-r-lg' : 'bg-gray-300 '} mr-12`}  >
+                <PhoneInput
+                  country={formData.countryCode.toLowerCase() || 'in'}
+                  disabled={!isEditing}
+                  enableSearch
+                  countryCodeEditable={false}
+                  onChange={(_, country: any) => {
                     setFormData((prev) => ({
                       ...prev,
-                      countryCode: value || 'IN',
-                    }))
-                  }
-                  disabled={!isEditing && mode === 'view'}
-                  className="h-9 w-11 rounded-md border bg-background px-2 text-sm"
+                      countryCode: country.countryCode.toUpperCase(), // IN, US
+                    }));
+                  }}
+                  inputStyle={{
+                    display: 'none',
+                  }}
+                  buttonStyle={{
+                    height: '36px',
+                    borderRadius: '8px',
+                    borderColor: '#e5e7eb',
+                    padding: '3px',
+                    backgroundColor: `${isEditing ? '#f5f5f5' : '#f5f5f5'}`
+
+                  }}
+                  containerStyle={{
+                    width: 'fit-content',
+                    borderRadius: '8px',
+                  }}
                 />
               </div>
 
