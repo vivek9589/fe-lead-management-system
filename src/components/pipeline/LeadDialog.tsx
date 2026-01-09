@@ -348,6 +348,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     setIsDeleteing(true);
     try {
       await dispatch(deleteLead(lead.id)).unwrap();
+      fetchLeadsByRole();
       toast.success('Lead deleted successfully');
       setShowDeleteConfirm(false);
       onOpenChange(false);
@@ -789,7 +790,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                   <DialogHeader>
                     <DialogTitle>Delete Lead</DialogTitle>
                   </DialogHeader>
-                  <p>Are you sure you want to delete this lead? This action cannot be undone.</p>
+                  <p>Are you sure you want to delete this lead ?</p>
                   <div className="flex justify-end gap-2 mt-4">
                     <Button
                       variant="outline"

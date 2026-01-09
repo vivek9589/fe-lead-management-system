@@ -66,7 +66,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
     opportunityName: '',
     contactName: '',
     contactEmail: '',
-    countryCode: '',
+    countryCode: 'IN',
     contactPhone: '',
     source: '',
     value: 0,
@@ -563,7 +563,7 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                   onChange={(_, country: any) => {
                     setFormData((prev) => ({
                       ...prev,
-                      countryCode: country.countryCode.toUpperCase(), // IN, US
+                      countryCode: country.countryCode.toUpperCase() || 'IN', // IN, US
                     }));
                   }}
                   inputStyle={{
@@ -605,12 +605,18 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
                 }}
               />
             </div>
-
-            {errors.contactPhone && (
-              <p className="text-xs text-red-500 mt-1">
-                {errors.contactPhone}
-              </p>
-            )}
+            <div className="flex items-center gap-2">
+              {errors.countryCode && (
+                <p className="text-xs text-red-500 mt-1">
+                  {errors.countryCode}
+                </p>
+              )}
+              {errors.contactPhone && (
+                <p className="text-xs text-red-500 mt-1">
+                  {errors.contactPhone}
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Value */}
