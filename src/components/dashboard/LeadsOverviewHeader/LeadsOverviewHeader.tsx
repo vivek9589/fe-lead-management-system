@@ -6,10 +6,11 @@ import type { LeadOwner } from '../../../services/dashboardService';
 
 interface LeadsOverviewHeaderProps {
   createdDate: string;
-  opportunityOwner: string;
+  opportunityOwner: number | 'All';
   onCreatedDateChange: (value: string) => void;
-  onOwnerChange: (value: string) => void;
+  onOwnerChange: (value: number | 'All') => void;
 }
+
 
 export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
   createdDate,
@@ -71,8 +72,14 @@ export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
             Opportunity Owner
           </label>
           <Select 
-            value={opportunityOwner} 
-            onValueChange={onOwnerChange}
+            value={String(opportunityOwner)}
+            onValueChange={(value) => {
+              if (value === 'All') {
+                onOwnerChange('All');
+              } else {
+                onOwnerChange(Number(value));
+              }
+            }}
             disabled={isLoadingOwners}
           >
             <SelectTrigger className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
@@ -81,7 +88,7 @@ export const LeadsOverviewHeader: React.FC<LeadsOverviewHeaderProps> = ({
             <SelectContent>
               <SelectItem value="All">All</SelectItem>
               {leadOwners.map((owner) => (
-                <SelectItem key={owner.ownerId} value={owner.ownerName}>
+                <SelectItem key={owner.ownerId} value={String(owner.ownerId)}>
                   {owner.ownerName}
                 </SelectItem>
               ))}

@@ -21,7 +21,7 @@ export interface DashboardData {
 
 export interface DashboardFilters {
   range?: string;
-  ownerName?: string;
+  ownerId?: number;
 }
 export interface SalesFilters {
   userId?: number;
@@ -41,8 +41,8 @@ export const dashboardService = {
         params.append('range', filters.range);
       }
       
-      if (filters?.ownerName) {
-        params.append('ownerName', filters.ownerName);
+      if (filters?.ownerId !== undefined) {
+        params.append('ownerId', String(filters.ownerId));
       }
       
       const queryString = params.toString();
