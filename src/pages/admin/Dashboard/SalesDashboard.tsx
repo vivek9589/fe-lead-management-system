@@ -126,7 +126,7 @@ export const SalesDashboard: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
           <StatsCard
             title={`Lead${dashboardData.leadStats.totalLeads === 1 ? '' : 's'} Generated`}
             value={dashboardData.leadStats.totalLeads}
@@ -141,6 +141,11 @@ export const SalesDashboard: React.FC = () => {
             title="Conversion Performance"
             value={`${dashboardData.leadStats.conversionRate}%`}
             variant="info"
+          />
+          <StatsCard
+            title="Pipeline Value"
+            value={`$${dashboardData.leadStats.totalPipelineValue.toLocaleString()}`}
+            variant="teal"
           />
         </div>
 
