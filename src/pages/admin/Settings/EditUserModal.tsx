@@ -23,6 +23,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
       quarterlyTarget: user.salesTarget?.quarterlyTarget,
       targetMonth: user.salesTarget?.targetMonth,
       targetYear: user.salesTarget?.targetYear,
+      yearlyTarget: user.salesTarget?.yearlyTarget,
     },
   });
 
@@ -98,6 +99,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
       salesTarget: {
         ...user.salesTarget,
         monthlyTarget: formData.salesTarget?.monthlyTarget,
+        yearlyTarget: formData.salesTarget?.yearlyTarget,
       },
     };
 
@@ -188,9 +190,9 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
 
               <input
                 type="number"
-                id="monthlyTarget"
-                name="monthlyTarget"
-                value={formData.salesTarget?.monthlyTarget ?? ''}
+                id="yearlyTarget"
+                name="yearlyTarget"
+                value={formData.salesTarget?.yearlyTarget ?? ''}
                 onChange={(e) => {
                   const value = e.target.value;
 
@@ -198,7 +200,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
                     ...prev,
                     salesTarget: {
                       ...prev.salesTarget,
-                      monthlyTarget: value === '' ? undefined : Number(value),
+                      yearlyTarget: value === '' ? undefined : Number(value),
                     },
                   }));
 
@@ -208,7 +210,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
                 }}
                 className={`w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 ${errors.monthlyTarget ? 'border-red-300 bg-red-50' : 'border-gray-300'
                   }`}
-                placeholder="Enter monthly target"
+                placeholder="Enter yearly target"
                 min={0}
               />
 

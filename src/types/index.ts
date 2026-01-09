@@ -33,6 +33,7 @@ export interface MenuItem {
     quarterlyTarget?: number;
     targetMonth?: number;
     targetYear?: number;
+    yearlyTarget?: number;
   };
 }
 
@@ -57,5 +58,6 @@ export interface EditUserFormData {
     quarterlyTarget?: number;
     targetMonth?: number;
     targetYear?: number;
+    yearlyTarget?: number;
   };
 };
