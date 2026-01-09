@@ -28,13 +28,12 @@ export const Header: React.FC<HeaderProps> = ({ userName }) => {
         setIsLoading(true);
         const response = await authService.getProfilePhoto(user.id);
         
-        if (response.success && response.data) {
+        if (response && response.success && response.data) {
           setProfilePhotoUrl(response.data);
         } else {
           setProfilePhotoUrl(null);
         }
       } catch (error) {
-        console.error('Error fetching profile photo:', error);
         setProfilePhotoUrl(null);
       } finally {
         setIsLoading(false);

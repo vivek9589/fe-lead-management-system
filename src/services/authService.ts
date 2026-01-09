@@ -93,19 +93,17 @@ export const authService = {
       return response.data;
     } catch (err: unknown) {
       if (axios.isAxiosError(err) && err.response) {
-        const { status, data } = err.response;
+        const { status } = err.response;
         
         if (status === 404) {
-          throw new Error(data?.message || 'Profile photo not found');
+          return null;
         }
 
         if (status === 401) {
-          throw new Error(data?.message || 'Unauthorized');
+          throw new Error('Unauthorized');
         }
-
-        throw new Error(data?.message || 'Failed to fetch profile photo');
       }
-      throw new Error('Network error. Please try again.');
+      return null;
     }
   },
 };
