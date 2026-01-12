@@ -10,6 +10,9 @@ interface PipelineColumnProps {
   onAddLead?: () => void;
   onDragStart?: (e: React.DragEvent, lead: Lead) => void;
   onDrop?: (status: LeadStatus) => void;
+  onTouchStart?: (e: React.TouchEvent, lead: Lead, element: HTMLElement) => void;
+  onTouchMove?: (e: React.TouchEvent) => void;
+  onTouchEnd?: (e: React.TouchEvent) => void;
 }
 
 const statusConfig: Record<LeadStatus, { label: string; color: string; bgColor: string; totalNoLeadsBg: string }> = {
@@ -52,6 +55,9 @@ export const PipelineColumn = ({
   onAddLead,
   onDragStart,
   onDrop,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd,
 }: PipelineColumnProps) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const config = statusConfig[status];
@@ -69,6 +75,7 @@ export const PipelineColumn = ({
 
   return (
     <div
+      data-status-column={status}
       className={cn(
         // 🔒 Fixed width & height across devices
         "flex flex-col rounded-xl border transition-all duration-200",
@@ -123,6 +130,9 @@ export const PipelineColumn = ({
             lead={lead}
             onClick={() => onLeadClick(lead)}
             onDragStart={onDragStart}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
           />
         ))}
 

@@ -1,6 +1,6 @@
 
 import { Building2, Mail, User, GripVertical } from 'lucide-react';
-
+import { useRef } from 'react';
 import { cn } from '../../utils/utils';
 import type { Lead } from '../../types/lead';
 import { useAppSelector } from '../../hooks';
@@ -10,9 +10,13 @@ interface LeadCardProps {
   lead: Lead;
   onClick?: () => void;
   onDragStart?: (e: React.DragEvent, lead: Lead) => void;
+  onTouchStart?: (e: React.TouchEvent, lead: Lead, element: HTMLElement) => void;
+  onTouchMove?: (e: React.TouchEvent) => void;
+  onTouchEnd?: (e: React.TouchEvent) => void;
 }
 
-export const LeadCard = ({ lead, onClick, onDragStart }: LeadCardProps) => {
+export const LeadCard = ({ lead, onClick, onDragStart, onTouchStart, onTouchMove, onTouchEnd }: LeadCardProps) => {
+  const cardRef = useRef<HTMLDivElement>(null);
   const { user } = useAppSelector((state: RootState) => state.auth);
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -28,6 +32,13 @@ export const LeadCard = ({ lead, onClick, onDragStart }: LeadCardProps) => {
     onDragStart?.(e, lead);
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (cardRef.current && onTouchStart) {
+      onTouchStart(e, lead, cardRef.current);
+    }
+  };
+
+
   const LEAD_SOURCE_STYLES: Record<string, string> = {
     WEB: 'bg-blue-500/10 text-blue-500',
     REFERRAL: 'bg-purple-500/10 text-purple-500',
@@ -40,13 +51,17 @@ export const LeadCard = ({ lead, onClick, onDragStart }: LeadCardProps) => {
 
   return (
     <div
+      ref={cardRef}
       draggable
       onDragStart={handleDragStart}
+      onTouchStart={handleTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
       onClick={onClick}
       className={cn(
         "bg-card border border-border rounded-xl p-4 cursor-grab active:cursor-grabbing",
         "hover:shadow-lg hover:border-primary/30 hover:-translate-y-1",
-        "transition-all duration-200 group"
+        "transition-all duration-200 group touch-none"
       )}
     >
       <div className="flex items-start justify-between mb-3">

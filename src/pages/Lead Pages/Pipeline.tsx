@@ -20,6 +20,8 @@ import { toast } from 'sonner';
 import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
 import { dashboardService, type LeadOwner } from '../../services/dashboardService';
 import { leadService } from '../../services/leadService';
+import { useTouchDrag } from '../../hooks/use-touch-drag';
+
 
 
 export const Pipeline = () => {
@@ -223,16 +225,46 @@ export const Pipeline = () => {
     fetchProfile();
   }, [dispatch, user?.id]);
 
+  // Touch drag handler for mobile/tablet
+  const handleTouchDrop = useCallback(async (lead: Lead, status: LeadStatus) => {
+    if (lead.status !== status) {
+      try {
+        await dispatch(updateLeadStatus({ id: lead.id, status })).unwrap();
+        toast.success(`Lead moved to ${status}`);
+      } catch (error) {
+        toast.error(error as string || 'Failed to update lead status');
+      }
+    }
+  }, [dispatch]);
+
+  const { handleTouchStart, handleTouchMove, handleTouchEnd } = useTouchDrag(handleTouchDrop);
+
   // if (isLoading) {
-  //   return (
-  //     <div className="p-8 h-screen flex items-center justify-center">
-  //       <div className="text-center">
-  //         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-  //         <p className="text-muted-foreground">Loading leads...</p>
-  //       </div>
-  //     </div>
-  //   );
-  // }
+  if (isLoading) {
+    return (
+      <div className="p-8 h-screen flex items-center justify-center">
+        <div className="text-center">
+           <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading leads...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show empty state with instructions when no leads exist
+  const showEmptyState = !isLoading && leads.length === 0;
+
+  if (error && leads.length > 0) {
+    return (
+      <div className="p-8 h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-destructive mb-2">Error loading leads</p>
+          <p className="text-muted-foreground text-sm">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
 
   return (
     <div className="h-screen flex flex-col overflow-hidden ">
@@ -304,6 +336,9 @@ export const Pipeline = () => {
               onAddLead={status === 'new' ? handleAddLead : undefined}
               onDragStart={handleDragStart}
               onDrop={handleDrop}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
             />
           ))}
         </div>
