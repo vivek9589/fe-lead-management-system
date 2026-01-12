@@ -21,12 +21,13 @@ import { fetchUserProfile_2 } from '../../features/profile/profileSlice';
 import { dashboardService, type LeadOwner } from '../../services/dashboardService';
 import { leadService } from '../../services/leadService';
 import { useTouchDrag } from '../../hooks/use-touch-drag';
+import { Button } from '../../components/ui/button';
 
 
 
 export const Pipeline = () => {
   const dispatch = useAppDispatch();
-  const { leads, isLoading, error } = useAppSelector((state) => state.leads);
+  const { leads, error } = useAppSelector((state) => state.leads);
   const { user } = useSelector((state: RootState) => state.auth);
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -40,6 +41,7 @@ export const Pipeline = () => {
   const [searchResults, setSearchResults] = useState<Lead[] | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [loadingLeades, setLoadingLeades] = useState(false)
 
   useEffect(() => {
     const fetchOwners = async () => {
@@ -55,6 +57,7 @@ export const Pipeline = () => {
 
 
   useEffect(() => {
+    setLoadingLeades(true)
     const fetchLeadsByRole = async () => {
       if (!user) return;
       if (user.role === 'ADMIN') {
@@ -62,6 +65,7 @@ export const Pipeline = () => {
       } else if (user.id) {
         await dispatch(fetchLeadsByOwner(String(user.id)));
       }
+      setLoadingLeades(false)
     };
 
     fetchLeadsByRole();
@@ -235,12 +239,12 @@ export const Pipeline = () => {
         toast.error(error as string || 'Failed to update lead status');
       }
     }
-  }, [dispatch]);
+  }, [dispatch, status]);
 
   const { handleTouchStart, handleTouchMove, handleTouchEnd } = useTouchDrag(handleTouchDrop);
 
-  // if (isLoading) {
-  if (isLoading) {
+  //Loading
+  if (loadingLeades) {
     return (
       <div className="p-8 h-screen flex items-center justify-center">
         <div className="text-center">
@@ -251,8 +255,6 @@ export const Pipeline = () => {
     );
   }
 
-  // Show empty state with instructions when no leads exist
-  const showEmptyState = !isLoading && leads.length === 0;
 
   if (error && leads.length > 0) {
     return (
@@ -260,6 +262,7 @@ export const Pipeline = () => {
         <div className="text-center">
           <p className="text-destructive mb-2">Error loading leads</p>
           <p className="text-muted-foreground text-sm">{error}</p>
+          <Button onClick={() => window.location.reload()}>Retry</Button>
         </div>
       </div>
     );
