@@ -9,14 +9,16 @@ import { StackedBarChart, transformDataForStackedChart } from '../../../componen
 import { CombinedDonutChart } from '../../../components/dashboard/CombinedDonutChart';
 import { mapLeadsToSourceConversionData } from '../../../utils/utils';
 
+type FilterType = 'all' | 'generated' | 'converted';
 
 export const AdminDashboard: React.FC = () => {
-
   const [createdDate, setCreatedDate] = useState('All');
   const [opportunityOwner, setOpportunityOwner] = useState<number | 'All'>('All');
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [activeFilter, setActiveFilter] = useState<FilterType>('all');
+  
   const { user } = useSelector((state: RootState) => state.auth);
   const userRole = user?.role;
 
@@ -26,9 +28,7 @@ export const AdminDashboard: React.FC = () => {
 
     try {
       const data = await dashboardService.getDashboardMetrics(filters);
-
       setDashboardData(data);
-
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
       console.error('Dashboard fetch error:', err);
@@ -36,6 +36,7 @@ export const AdminDashboard: React.FC = () => {
       setIsLoading(false);
     }
   };
+
   const leadsBySource = dashboardData?.leadsBySource;
   const convertedLeadsBySource = dashboardData?.convertedLeadsBySource;
 
@@ -43,7 +44,6 @@ export const AdminDashboard: React.FC = () => {
     leadsBySource,
     convertedLeadsBySource
   );
-
 
   useEffect(() => {
     const filters: DashboardFilters = {};
@@ -56,10 +56,59 @@ export const AdminDashboard: React.FC = () => {
       filters.ownerId = opportunityOwner;
     }
 
-
     fetchDashboardData(filters);
   }, [createdDate, opportunityOwner, userRole]);
 
+  const handleStatsCardClick = (filterType: FilterType) => {
+    setActiveFilter(prev => prev === filterType ? 'all' : filterType);
+  };
+
+  const getFilteredChartData = () => {
+    if (!dashboardData) return [];
+
+    const transformedData = transformDataForStackedChart(
+      dashboardData.leadsByOwner,
+      dashboardData.convertedLeadsByOwner
+    );
+
+    if (activeFilter === 'all') {
+      return transformedData;
+    }
+
+    if (activeFilter === 'generated') {
+      return transformedData.map(item => ({
+        ...item,
+        convertedLeads: 0,
+        remainingLeads: item.remainingLeads + item.convertedLeads
+      }));
+    }
+
+    if (activeFilter === 'converted') {
+    
+      return transformedData.map(item => ({
+        ...item,
+        remainingLeads: 0
+      }));
+    }
+
+    return transformedData;
+  };
+
+  const getFilteredDonutData = () => {
+    if (activeFilter === 'all') {
+      return sourceConversionData;
+    }
+
+    if (activeFilter === 'generated') {
+      return sourceConversionData;
+    }
+
+    if (activeFilter === 'converted') {
+      return sourceConversionData.filter(item => item.converted > 0);
+    }
+
+    return sourceConversionData;
+  };
 
   if (isLoading) {
     return (
@@ -100,7 +149,6 @@ export const AdminDashboard: React.FC = () => {
     );
   }
 
-
   return (
     <div className="p-2 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
@@ -112,16 +160,32 @@ export const AdminDashboard: React.FC = () => {
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
-          <StatsCard
-            title={`Lead${dashboardData.leadStats.totalLeads === 1 ? '' : 's'} Generated`}
-            value={dashboardData.leadStats.totalLeads}
-            variant="success"
-          />
-          <StatsCard
-            title={`Lead${dashboardData.leadStats.convertedLeads === 1 ? '' : 's'} Converted`}
-            value={dashboardData.leadStats.convertedLeads}
-            variant="default"
-          />
+        <div 
+            onClick={() => handleStatsCardClick('generated')}
+            className={`cursor-pointer transition-all ${
+              activeFilter === 'generated' ? 'scale-105 shadow-xl' : ''
+            }`}
+          >
+            <StatsCard
+              title={`Lead${dashboardData.leadStats.totalLeads === 1 ? '' : 's'} Generated`}
+              value={dashboardData.leadStats.totalLeads}
+              variant="success"
+            />
+          </div>
+          
+          <div 
+            onClick={() => handleStatsCardClick('converted')}
+            className={`cursor-pointer transition-all ${
+              activeFilter === 'converted' ? 'scale-105 shadow-xl' : ''
+            }`}
+          >
+            <StatsCard
+              title={`Lead${dashboardData.leadStats.convertedLeads === 1 ? '' : 's'} Converted`}
+              value={dashboardData.leadStats.convertedLeads}
+              variant="default"
+            />
+          </div>
+          
           <StatsCard
             title="Conversion Performance"
             value={`${dashboardData.leadStats.conversionRate}%`}
@@ -137,18 +201,27 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex flex-col gap-4">
           <div className="min-h-[400px]">
             <StackedBarChart
-              title="Lead Distribution & Conversion by Owner"
-              data={transformDataForStackedChart(
-                dashboardData.leadsByOwner,
-                dashboardData.convertedLeadsByOwner
-              )}
+              title={
+                activeFilter === 'all' 
+                  ? "Lead Distribution & Conversion by Owner"
+                  : activeFilter === 'generated'
+                  ? "Total Leads Generated by Owner"
+                  : "Converted Leads by Owner"
+              }
+              data={getFilteredChartData()}
             />
           </div>
 
           <div className="min-h-[400px]">
             <CombinedDonutChart
-              title="Lead Distribution & Conversion by Source"
-              data={sourceConversionData}
+              title={
+                activeFilter === 'all'
+                  ? "Lead Distribution & Conversion by Source"
+                  : activeFilter === 'generated'
+                  ? "Total Leads Generated by Source"
+                  : "Converted Leads by Source"
+              }
+              data={getFilteredDonutData()}
             />
           </div>
         </div>
