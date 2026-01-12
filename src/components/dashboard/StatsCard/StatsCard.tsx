@@ -6,10 +6,10 @@ interface StatsCardProps {
   variant?: 'default' | 'success' | 'info' | 'teal';
 }
 
-export const StatsCard: React.FC<StatsCardProps> = ({ 
-  title, 
+export const StatsCard: React.FC<StatsCardProps> = ({
+  title,
   value,
-  variant = 'default' 
+  variant = 'default',
 }) => {
   const styles = {
     default: 'bg-gradient-to-br from-blue-500 to-blue-600',
