@@ -1,4 +1,3 @@
-
 import { Building2, Mail, User, GripVertical } from 'lucide-react';
 import { useRef } from 'react';
 import { cn } from '../../utils/utils';
@@ -15,17 +14,22 @@ interface LeadCardProps {
   onTouchEnd?: (e: React.TouchEvent) => void;
 }
 
-export const LeadCard = ({ lead, onClick, onDragStart, onTouchStart, onTouchMove, onTouchEnd }: LeadCardProps) => {
+export const LeadCard = ({
+  lead,
+  onClick,
+  onDragStart,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd,
+}: LeadCardProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const { user } = useAppSelector((state: RootState) => state.auth);
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
+
+  const formatCurrency = (value: number) =>
+    new Intl.NumberFormat('en-US', {
+      notation: 'compact',
+      maximumFractionDigits: 2,
     }).format(value);
-  };
 
   const handleDragStart = (e: React.DragEvent) => {
     e.dataTransfer.effectAllowed = 'move';
@@ -59,62 +63,101 @@ export const LeadCard = ({ lead, onClick, onDragStart, onTouchStart, onTouchMove
       onTouchEnd={onTouchEnd}
       onClick={onClick}
       className={cn(
-        "bg-card border border-border rounded-xl p-4 cursor-grab active:cursor-grabbing",
-        "hover:shadow-lg hover:border-primary/30 hover:-translate-y-1",
-        "transition-all duration-200 group touch-none"
+        'bg-card border border-border rounded-xl p-4',
+        'cursor-grab active:cursor-grabbing',
+        'hover:shadow-lg hover:border-primary/30 hover:-translate-y-1',
+        'transition-all duration-200 group touch-none',
+        'overflow-hidden' // 🔑 prevents any spill
       )}
     >
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <GripVertical className="w-4 h-4 text-muted-foreground/50 flex-shrink-0" />
+      {/* TOP SECTION */}
+      <div className="flex items-start justify-between mb-3 gap-2">
+        <div className="flex items-start gap-2 flex-1 min-w-0">
+          <GripVertical className="w-4 h-4 text-muted-foreground/50 flex-shrink-0 mt-1" />
+
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+            {/* Opportunity Name */}
+            <h4
+              className="
+                font-semibold text-foreground
+                break-words whitespace-normal
+                line-clamp-2
+                group-hover:text-primary transition-colors
+              "
+              title={lead.opportunityName}
+            >
               {lead.opportunityName}
             </h4>
-            <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
-              <Building2 className="w-3 h-3" />
-              {lead.company}
+
+            {/* Company */}
+            <p
+              className="
+                text-sm text-muted-foreground
+                flex items-center gap-1 mt-1
+                break-words truncate
+              "
+              title={lead.company}
+            >
+              <Building2 className="w-3 h-3 flex-shrink-0" />
+              <span className="truncate">{lead.company}</span>
             </p>
           </div>
         </div>
-        <div className="text-right flex-shrink-0">
-          <span className="text-lg font-bold text-success">
-            {formatCurrency(lead.value)}
+
+        {/* Value */}
+        <div className="text-right flex-shrink-0 max-w-[90px]">
+          <span
+            className="
+              block text-sm sm:text-base font-bold text-success
+              truncate
+            "
+            title={String(lead.value)}
+          >
+            ${formatCurrency(lead.value)}
           </span>
         </div>
       </div>
 
+      {/* CONTACT INFO */}
       <div className="space-y-2 text-sm text-muted-foreground">
-        <div className="flex items-center gap-2">
-          <User className="w-3.5 h-3.5" />
-          <span className="truncate">{lead.contactName}</span>
+        <div className="flex items-center gap-2 min-w-0">
+          <User className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="truncate" title={lead.contactName}>
+            {lead.contactName}
+          </span>
         </div>
-        <div className="flex items-center gap-2">
-          <Mail className="w-3.5 h-3.5" />
-          <span className="truncate">{lead.contactEmail}</span>
+
+        <div className="flex items-center gap-2 min-w-0">
+          <Mail className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="truncate" title={lead.contactEmail}>
+            {lead.contactEmail}
+          </span>
         </div>
       </div>
+
+      {/* ADMIN FOOTER */}
       {user?.role === 'ADMIN' && (
-        <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
+        <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
           <span
             className={cn(
               'text-xs px-2 py-1 rounded-full font-medium capitalize',
+              'truncate max-w-[100px]',
               LEAD_SOURCE_STYLES[lead.source] ||
               'bg-muted text-muted-foreground'
             )}
+            title={lead.source}
           >
             {lead.source}
           </span>
 
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground truncate">
             Owner:{' '}
-            <span className="text-foreground font-medium">
+            <span className="text-foreground font-medium truncate">
               {lead.owner.split(' ')[0]}
             </span>
           </span>
         </div>
       )}
-
     </div>
   );
 };

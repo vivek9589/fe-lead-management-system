@@ -73,7 +73,7 @@ interface LeadFormData {
   contactPhone: string;
   countryCode: string;
   opportunityName: string;
-  value: number;
+  value: number | '';
   status: LeadStatus;
   source: LeadSource;
   owner: string;
@@ -97,7 +97,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     contactPhone: '',
     countryCode: '',
     opportunityName: '',
-    value: 0,
+    value: '',
     status: 'new' as LeadStatus,
     source: 'web' as LeadSource,
     owner: '',
@@ -133,7 +133,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         contactEmail: lead.contactEmail || '',
         contactPhone: lead.contactPhone || '',
         opportunityName: lead.opportunityName || '',
-        value: lead.value || 0,
+        value: lead.value ?? '',
         status: lead.status?.trim().toLowerCase() as LeadStatus,
         source: lead.source,
         owner: lead.owner || '',
@@ -225,7 +225,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
         contactPhone: lead.contactPhone || '',
         countryCode: lead.countryCode || 'IN',
         opportunityName: lead.opportunityName || '',
-        value: lead.value || 0,
+        value: lead.value ?? '',
         status: lead.status?.trim().toLowerCase() as LeadStatus,
         source: lead.source || '',
         owner: lead.owner || '',
@@ -303,6 +303,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
 
       const payload = {
         ...formData,
+        value: typeof formData.value === 'string' ? Number(formData.value) : formData.value,
         countryCode: formData.countryCode,
         mobileNumber: formData.contactPhone,
         owner: formData.owner,
@@ -628,13 +629,19 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
               <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 name="value"
-                type="number"
+                type="text"
+                inputMode="numeric"
                 value={formData.value}
-                min={0}
-                onChange={(e) => handleInputChange('value', Number(e.target.value))}
                 disabled={!isEditing && mode === 'view'}
+                placeholder="Enter lead amount"
                 className="h-9 pl-8 text-sm"
-                placeholder="enter lead amount"
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/\D/g, '');
+                  setFormData((prev) => ({
+                    ...prev,
+                    value: raw === '' ? '' : Number(raw),
+                  }));
+                }}
               />
             </div>
           </div>
