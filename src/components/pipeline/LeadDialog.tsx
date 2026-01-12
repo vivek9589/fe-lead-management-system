@@ -110,6 +110,8 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   const [sourceSearch, setSourceSearch] = useState('');
   const suggestions = useAppSelector(selectSourceSuggestions);
   const initialFormDataRef = useRef<typeof formData | null>(null);
+  const [showRemarkConfirm, setShowRemarkConfirm] = useState(false);
+
 
   useEffect(() => {
     dispatch(fetchSources());
@@ -775,6 +777,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
               placeholder="Add remark about this lead..."
               rows={2}
             />
+
           </div>
         </div>
 
@@ -819,7 +822,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
             </>
           )}
 
-          <div className="flex gap-2 ml-auto">
+          <div className="flex gap-2 ml-auto relative">
             {mode === 'view' && !isEditing && (
               <Button className='font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm' variant="outline" onClick={() => setIsEditing(true)}>
                 <Pencil className="w-4 h-4 mr-2" />
@@ -851,10 +854,50 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                   Cancel
                 </Button>
 
-                <Button className='font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm' variant="gradient" onClick={handleSave} disabled={isSubmitting}>
+                <Button
+                  className='font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'
+                  variant="gradient"
+                  onClick={() => {
+                    if (formData.remark?.trim()) {
+                      setShowRemarkConfirm(true);
+                    } else {
+                      handleSave();
+                    }
+                  }}
+                  disabled={isSubmitting}
+                >
                   <CheckCircle2 className="w-4 h-4 mr-2" />
                   {isSubmitting ? 'Saving...' : (mode === 'create' ? 'Create Lead' : 'Save Changes')}
                 </Button>
+                {showRemarkConfirm && (
+                  <div className="absolute bottom-44 right-0  z-50 w-64 rounded-md border bg-white p-3 shadow-lg text-sm">
+                    <p className="mb-3 text-muted-foreground">
+                      Are you sure you want to save this remark?
+                    </p>
+
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setShowRemarkConfirm(false)}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        className="bg-indigo-600 text-white hover:bg-indigo-700"
+                        onClick={() => {
+                          setShowRemarkConfirm(false);
+                          handleSave();
+                        }}
+                      >
+                        Yes, Save
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
               </>
             )}
           </div>
