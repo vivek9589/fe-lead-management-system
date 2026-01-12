@@ -6,10 +6,10 @@ interface StatsCardProps {
   variant?: 'default' | 'success' | 'info' | 'teal';
 }
 
-export const StatsCard: React.FC<StatsCardProps> = ({ 
-  title, 
+export const StatsCard: React.FC<StatsCardProps> = ({
+  title,
   value,
-  variant = 'default' 
+  variant = 'default',
 }) => {
   const styles = {
     default: 'bg-gradient-to-br from-blue-500 to-blue-600',
@@ -19,9 +19,39 @@ export const StatsCard: React.FC<StatsCardProps> = ({
   };
 
   return (
-    <div className={`${styles[variant]} rounded-xl shadow-lg p-4`}>
-      <h3 className="text-sm font-medium text-white mb-1">{title}</h3>
-      <p className="text-3xl font-bold text-white">{value}</p>
+    <div
+      className={`
+        ${styles[variant]}
+        rounded-xl shadow-lg p-4
+        h-full
+        overflow-hidden
+      `}
+    >
+      {/* Title */}
+      <h3
+        className="
+          text-sm font-medium text-white mb-1
+          break-words
+          whitespace-normal
+          line-clamp-2
+        "
+        title={title}
+      >
+        {title}
+      </h3>
+
+      {/* Value */}
+      <p
+        className="
+          font-bold text-white
+          text-xl sm:text-2xl lg:text-3xl
+          truncate
+          break-all
+        "
+        title={String(value)}
+      >
+        {value}
+      </p>
     </div>
   );
 };
