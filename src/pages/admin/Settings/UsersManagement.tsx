@@ -119,7 +119,7 @@ export const UsersManagement: React.FC = () => {
       return;
     }
     if (lastName.length < 3) {
-      setError('First name must be at least 3 characters long');
+      setError('Last name must be at least 3 characters long');
       return;
     }
 
