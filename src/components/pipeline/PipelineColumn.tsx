@@ -77,7 +77,6 @@ export const PipelineColumn = ({
     <div
       data-status-column={status}
       className={cn(
-        // 🔒 Fixed width & height across devices
         "flex flex-col rounded-xl border transition-all duration-200",
         "min-w-[280px] w-[280px] sm:min-w-[300px] sm:w-[300px]",
         "max-h-[calc(100vh-220px)]",

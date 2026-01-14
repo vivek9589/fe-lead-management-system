@@ -32,9 +32,38 @@ export const LeadCard = ({
     }).format(value);
 
   const handleDragStart = (e: React.DragEvent) => {
+    if (!cardRef.current) return;
+
     e.dataTransfer.effectAllowed = 'move';
+
+    const dragImage = cardRef.current.cloneNode(true) as HTMLElement;
+
+    // Force FULL visibility
+    dragImage.style.opacity = '1';
+    dragImage.style.filter = 'none';
+    dragImage.style.transform = 'scale(1.05)';
+    dragImage.style.boxShadow = '0 0 0 rgba(0,0,0,0.35)';
+    dragImage.style.background = getComputedStyle(cardRef.current).backgroundColor;
+    dragImage.style.borderRadius = '12px';
+    dragImage.style.pointerEvents = 'none';
+
+    // Required so browser can render it
+    dragImage.style.position = 'absolute';
+    dragImage.style.top = '-1000px';
+    dragImage.style.left = '-1000px';
+
+    document.body.appendChild(dragImage);
+
+    // 🔥 THIS removes the faded ghost
+    e.dataTransfer.setDragImage(dragImage, 20, 20);
+
+    // Cleanup
+    setTimeout(() => document.body.removeChild(dragImage), 0);
+
     onDragStart?.(e, lead);
   };
+
+
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (cardRef.current && onTouchStart) {
@@ -67,7 +96,7 @@ export const LeadCard = ({
         'cursor-grab active:cursor-grabbing',
         'hover:shadow-lg hover:border-primary/30 hover:-translate-y-1',
         'transition-all duration-200 group touch-none',
-        'overflow-hidden' // 🔑 prevents any spill
+        'overflow-hidden',
       )}
     >
       {/* TOP SECTION */}

@@ -414,7 +414,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
       toast.success('Source added successfully');
       dispatch(fetchSources());
     } catch (err: any) {
-      console.error('ADD SOURCE ERROR:', err);
+      // console.error('ADD SOURCE ERROR:', err);
       toast.error(err || 'Failed to add source');
     }
   };
@@ -838,7 +838,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                       setIsEditing(false);
 
                       if (initialFormDataRef.current) {
-                        setFormData(initialFormDataRef.current); // ✅ restore old data
+                        setFormData(initialFormDataRef.current); //restore old data
                       }
 
                       setErrors({});
@@ -873,7 +873,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
                   <div className="absolute bottom-44 right-0  z-50 w-64 rounded-md border bg-white p-3 shadow-lg text-sm">
                     <p className="mb-3 text-muted-foreground">
                       Are you sure you want to save this remark?
-                    </p>
+                    </p> 
 
                     <div className="flex justify-end gap-2">
                       <Button

@@ -128,3 +128,14 @@
     font-family: 'Plus Jakarta Sans', sans-serif;
   }
 }
+
+
+/* Prevent opacity drop on drag */
+[draggable="true"] {
+  -webkit-user-drag: element;
+}
+
+[draggable="true"]:active {
+  opacity: 1 !important;
+  filter: none !important;
+}
