@@ -135,6 +135,35 @@ export const AdminDashboard: React.FC = () => {
     return "Lead Distribution & Conversion by Source";
   };
 
+
+  const formatValue = (val: string | number) => {
+    if (val === null || val === undefined) return '-';
+
+    const num =
+      typeof val === 'number'
+        ? val
+        : typeof val === 'string' && !isNaN(Number(val))
+          ? Number(val)
+          : null;
+
+    if (num === null || !isFinite(num)) return val.toString();
+
+    const abs = Math.abs(num);
+    const sign = num < 0 ? '-' : '';
+
+    const format = (value: number, suffix: string, decimals: number) => {
+      const formatted = value.toFixed(decimals).replace(/\.0+$|(\.\d*[1-9])0+$/, '$1');
+      return `${sign}${formatted}${suffix}`;
+    };
+
+    if (abs >= 1_000_000_000_000) return format(abs / 1e12, 'T', 2);
+    if (abs >= 1_000_000_000) return format(abs / 1e9, 'B', 2);
+    if (abs >= 1_000_000) return format(abs / 1e6, 'M', 2);
+    if (abs >= 1_000) return format(abs / 1e3, 'K', 1);
+
+    return `${num}`;
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
@@ -232,7 +261,7 @@ export const AdminDashboard: React.FC = () => {
           >
             <StatsCard
               title="Pipeline Value"
-              value={`$${dashboardData.leadStats.totalPipelineValue.toLocaleString()}`}
+              value={`$${formatValue(dashboardData.leadStats.totalPipelineValue)}`}
               variant="teal"
             />
           </div>
