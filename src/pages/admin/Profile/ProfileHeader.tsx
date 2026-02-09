@@ -20,15 +20,15 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ profile, onUploadP
   };
 
 
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return 'N/A';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
+  // const formatDate = (dateString?: string) => {
+  //   if (!dateString) return 'N/A';
+  //   const date = new Date(dateString);
+  //   return date.toLocaleDateString('en-US', {
+  //     year: 'numeric',
+  //     month: 'long',
+  //     day: 'numeric'
+  //   });
+  // };
 
 
   const formatPhoneNumber = (

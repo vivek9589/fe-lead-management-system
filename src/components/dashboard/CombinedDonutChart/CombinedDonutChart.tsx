@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { generateSourceColorMap } from '../../../utils/utils';
 import type { SourceConversionData } from '../../../types/dashboard';
 

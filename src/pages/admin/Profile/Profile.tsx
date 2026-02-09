@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect,  } from 'react';
 import { User as UserIcon, MapPin, Briefcase, Globe, Loader2 } from 'lucide-react';
 import { ProfileHeader } from './ProfileHeader';
 import { PersonalInfo } from './PersonalInfo';
