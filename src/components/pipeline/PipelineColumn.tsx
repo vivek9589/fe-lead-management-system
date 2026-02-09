@@ -52,7 +52,6 @@ export const PipelineColumn = ({
   status,
   leads,
   onLeadClick,
-  onAddLead,
   onDragStart,
   onDrop,
   onTouchStart,
@@ -61,17 +60,17 @@ export const PipelineColumn = ({
 }: PipelineColumnProps) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const config = statusConfig[status];
-  const totalValue = leads.reduce((sum, lead) => sum + lead.value, 0);
+  // const totalValue = leads.reduce((sum, lead) => sum + lead.value, 0);
 
 
-   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value);
-  };
+  //  const formatCurrency = (value: number) => {
+  //   return new Intl.NumberFormat('en-US', {
+  //     style: 'currency',
+  //     currency: 'USD',
+  //     minimumFractionDigits: 0,
+  //     maximumFractionDigits: 0,
+  //   }).format(value);
+  // };
 
   return (
     <div

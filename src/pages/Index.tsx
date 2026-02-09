@@ -1,18 +1,19 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContexts';
+import { useAppSelector } from '../app/hooks';
+import type { RootState } from '../app/store';
 
 const Index = () => {
-  const { isAuthenticated } = useAuth();
+  const { user } = useAppSelector((state: RootState) => state.auth);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (user) {
       navigate('/dashboard');
     } else {
       navigate('/auth');
     }
-  }, [isAuthenticated, navigate]);
+  }, [user, navigate]);
 
   return null;
 };

@@ -1,5 +1,4 @@
-import type { LeadBySource } from "../types/dashboard";
-import type { CreateLeadPayload, Lead, SearchLeadsParams, UpdateLeadPayload } from "../types/lead";
+import type { CreateLeadPayload, Lead, UpdateLeadPayload } from "../types/lead";
 import { api } from './api';
 
 export const leadService = {
@@ -255,12 +254,11 @@ async suggestLeadSources(query: string): Promise<any[]> {
       
       return Array.isArray(responseData) ? responseData : [];
     } catch (err: unknown) {
-      const error = err as {
-        response?: { data?: { message?: string } };
-        request?: unknown;
-        message?: string;
-      };
-      return [];
+      if (err instanceof Error) {
+      console.error('suggestLeadSources failed:', err.message);
+      throw err; 
+    }
+    throw new Error('Failed to fetch lead source suggestions');
     }
   },
 

@@ -33,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({ userName }) => {
         } else {
           setProfilePhotoUrl(null);
         }
-      } catch (error) {
+      } catch {
         setProfilePhotoUrl(null);
       } finally {
         setIsLoading(false);
