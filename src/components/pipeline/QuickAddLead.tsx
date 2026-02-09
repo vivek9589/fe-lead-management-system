@@ -193,8 +193,8 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
       toast.success(`Lead added to ${statusLabels[selectedStatus]}`);
       resetForm();
       setOpen(false);
-    } catch (error: any) {
-      const errorMessage = error?.message?.toLowerCase() || '';
+    } catch (error: unknown) {
+      const errorMessage = (error as Error)?.message?.toLowerCase() || 'An unknown error occurred';
 
       if (errorMessage.includes('already exists') ||
         errorMessage.includes('duplicate') ||
@@ -267,9 +267,9 @@ export const QuickAddLead = ({ defaultStatus = 'new' }: QuickAddLeadProps) => {
 
       dispatch(fetchSources());
 
-    } catch (err: any) {
-      console.error('ADD SOURCE ERROR:', err);
-      toast.error(err || 'Failed to add source');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to add source';
+      toast.error(errorMessage);
     }
   };
 

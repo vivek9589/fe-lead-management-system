@@ -45,7 +45,6 @@ const generateOwnerColors = (data: any[]) => {
 export const StackedBarChart: React.FC<StackedBarChartProps> = ({
   title,
   data,
-  ownerColors
 }) => {
   const colors = generateOwnerColors(data);
   const hasData = data.some(
