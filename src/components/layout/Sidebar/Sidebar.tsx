@@ -1,5 +1,5 @@
 import React from 'react';
-import { Menu, X, HelpCircle } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarMenuItem } from './SidebarMenuItem';
 import { ADMIN_MENU_ITEMS, SALES_MENU_ITEMS } from '../../../constants/menuItems';
@@ -52,7 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const activeMenu = getActiveMenu();
 
-  const handleMenuClick = (menuId: string, path: string) => {
+  const handleMenuClick = (_: any, path: string) => {
     navigate(path);
   };
 

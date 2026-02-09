@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Users as UsersIcon, Info, ArrowRight } from 'lucide-react';
+import { Users as Info, ArrowRight } from 'lucide-react';
 import type { User } from '../../../types';
 import { UsersList } from './UsersList';
 import { EditUserModal } from './EditUserModal'
@@ -21,7 +21,7 @@ export const UsersManagement: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetchingUsers, setIsFetchingUsers] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [_success, setSuccess] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');

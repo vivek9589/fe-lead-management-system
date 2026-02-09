@@ -9,7 +9,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from '../../components/ui/select';
 import { Search, Users, Loader2 } from 'lucide-react';
 import type { Lead, LeadStatus } from '../../types/lead';
@@ -36,7 +35,7 @@ export const Pipeline = () => {
   const [selectedTeam, setSelectedTeam] = useState('all');
   const [draggedLead, setDraggedLead] = useState<Lead | null>(null);
   const [ownerName, setOwnerName] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState<LeadStatus>('new');
+  const [_selectedStatus, setSelectedStatus] = useState<LeadStatus>('new');
   const [owners, setOwners] = useState<LeadOwner[]>([]);
   const [searchResults, setSearchResults] = useState<Lead[] | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -131,13 +130,13 @@ export const Pipeline = () => {
   const normalizeStatus = (value?: string) =>
     value?.trim().toLowerCase();
 
-  const getFilteredLeadsByStatus = (status: LeadStatus) => {
-    const normalizedStatus = normalizeStatus(status);
+  // const getFilteredLeadsByStatus = (status: LeadStatus) => {
+  //   const normalizedStatus = normalizeStatus(status);
 
-    return filteredLeads.filter((lead) => {
-      return normalizeStatus(lead.status) === normalizedStatus;
-    });
-  };
+  //   return filteredLeads.filter((lead) => {
+  //     return normalizeStatus(lead.status) === normalizedStatus;
+  //   });
+  // };
 
   const leadsByStatus = useMemo(() => {
     const map: Record<LeadStatus, Lead[]> = {

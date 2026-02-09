@@ -18,7 +18,7 @@ import { Building2, Mail, DollarSign, User, CheckCircle2, Trash2, Pencil, Plus }
 import { toast } from 'sonner';
 import type { Lead, LeadSource, LeadStatus } from '../../types/lead';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { createNewLead, updateLead, updateLeadStatus, deleteLead, fetchLeadsByOwner, fetchLeads } from '../../features/lead/leadSlice';
+import { createNewLead, updateLead, deleteLead, fetchLeadsByOwner, fetchLeads } from '../../features/lead/leadSlice';
 import { Label } from '../ui/label';
 import { cn } from '../../utils/utils';
 import { z } from 'zod';
@@ -59,13 +59,6 @@ const statusOptions: { value: LeadStatus; label: string }[] = [
 
 // Validation schema
 const emailSchema = z.string().email({ message: 'Invalid email address' }).or(z.literal(''));
-const phoneSchema = z
-  .string()
-  .refine((value) => value.length === 10, {
-    message: 'Mobile number must be exactly 10 digits',
-  });
-
-
 interface LeadFormData {
   company: string;
   contactName: string;
@@ -107,7 +100,7 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleteing, setIsDeleteing] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; phone?: string }>({});
-  const [sourceSearch, setSourceSearch] = useState('');
+  const [sourceSearch, _setSourceSearch] = useState('');
   const suggestions = useAppSelector(selectSourceSuggestions);
   const initialFormDataRef = useRef<typeof formData | null>(null);
   const [showRemarkConfirm, setShowRemarkConfirm] = useState(false);
@@ -162,20 +155,20 @@ export const LeadDialog = ({ lead, open, onOpenChange, mode }: LeadDialogProps) 
     setErrors({});
   }, [lead, mode, open]);
 
-  useEffect(() => {
-    if (sourceSearch.trim().length < 3) return;
+    useEffect(() => {
+      if (sourceSearch.trim().length < 3) return;
 
-    const match = sources.find(src =>
-      src?.sourceName?.toLowerCase().includes(sourceSearch.toLowerCase())
-    );
+      const match = sources.find(src =>
+        src?.sourceName?.toLowerCase().includes(sourceSearch.toLowerCase())
+      );
 
-    if (match) {
-      setFormData(prev => ({
-        ...prev,
-        source: match.sourceName,
-      }));
-    }
-  }, [sourceSearch, sources]);
+      if (match) {
+        setFormData(prev => ({
+          ...prev,
+          source: match.sourceName,
+        }));
+      }
+    }, [sourceSearch, sources]);
 
 
   useEffect(() => {
