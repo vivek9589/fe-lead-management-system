@@ -16,7 +16,11 @@ The app is branded **InventoTrack** and displays the **Brain Inventory** logo. I
 - [Running the Project](#-running-the-project)
 - [Available Scripts](#-available-scripts)
 - [Configuration](#-configuration)
+<<<<<<< HEAD
 - [Roles & Routes](#-roles--routes
+=======
+- [Roles & Routes](#-roles--routes)
+>>>>>>> 1400b44e4ad1cf15686cd104ccbb0504aa432857
 - [API Overview](#-api-overview)
 - [Troubleshooting](#-troubleshooting)
 - [License](#-license)
