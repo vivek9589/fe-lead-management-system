@@ -12,6 +12,16 @@ dist
 dist-ssr
 *.local
 
+# Environment variables
+# Ignore real/private env files, but keep committed mode profiles and templates.
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.localhost
+!.env.ip
+!.env.production
+
 # Editor directories and files
 !.vscode/extensions.json
 .idea
