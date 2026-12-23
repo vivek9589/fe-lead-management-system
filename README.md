@@ -16,11 +16,7 @@ The app is branded **InventoTrack** and displays the **Brain Inventory** logo. I
 - [Running the Project](#-running-the-project)
 - [Available Scripts](#-available-scripts)
 - [Configuration](#-configuration)
-<<<<<<< HEAD
-- [Roles & Routes](#-roles--routes
-=======
 - [Roles & Routes](#-roles--routes)
->>>>>>> 1400b44e4ad1cf15686cd104ccbb0504aa432857
 - [API Overview](#-api-overview)
 - [Troubleshooting](#-troubleshooting)
 - [License](#-license)
@@ -235,7 +231,9 @@ This serves the `dist/` folder locally so you can verify the production build.
 | Script | Command | Description |
 | --- | --- | --- |
 | `dev` | `vite` | Start the development server with HMR |
-| `build` | `tsc -b && vite build` | Type-check and build for production into `dist/` |
+| `dev:localhost` | `vite --mode localhost --host 127.0.0.1` | Dev server using `.env.localhost` |
+| `dev:ip` | `vite --mode ip --host 0.0.0.0` | Dev server using `.env.ip`, reachable on LAN |
+| `build` | `tsc -b && vite build` | Type-check and build for production into `dist/` (uses `.env.production`) |
 | `lint` | `eslint .` | Run ESLint across the project |
 | `preview` | `vite preview` | Preview the production build locally |
 
@@ -245,7 +243,7 @@ This serves the `dist/` folder locally so you can verify the production build.
 
 | Setting | Location | Current value |
 | --- | --- | --- |
-| API base URL | `src/services/api.ts` | `http://92.4.69.110:8080` |
+| API base URL | Env profile `VITE_API_BASE_URL` | local/IP profiles use `localhost`/LAN IP; production uses `/api` proxy to OCI backend (fallback in `src/services/api.ts`) |
 | Auth token storage key | `src/services/api.ts`, `src/features/auth/authSlice.ts` | `authToken` (localStorage) |
 | User storage key | `src/contexts/AuthContexts.tsx` | `user` (localStorage) |
 | Request timeout | `src/services/api.ts` | `30000 ms` |
@@ -253,7 +251,20 @@ This serves the `dist/` folder locally so you can verify the production build.
 | Tailwind theme | `tailwind.config.ts`, `src/index.css` | Custom CRM theme |
 | TS path alias | `tsconfig.json` | `@/*` → `./src/*` (declared in TS; configure `resolve.alias` in `vite.config.ts` before using it in imports) |
 
-> **Note:** The project does not currently read environment variables. To use a `.env` file, add `VITE_API_BASE_URL` to `.env` and change the base URL in `src/services/api.ts` to `import.meta.env.VITE_API_BASE_URL`. Remember to restart the dev server after changing env values.
+### Environment profiles
+
+Vite client variables must be prefixed with `VITE_`. The app reads `VITE_API_BASE_URL` at build time. Committed mode profiles:
+
+| File | Purpose | Command | API URL |
+| --- | --- | --- | --- |
+| `.env.localhost` | Local browser/backend on this machine | `npm run dev:localhost` | `http://localhost:8080` |
+| `.env.ip` | Access via LAN IP (phone/other device) | `npm run dev:ip` | `http://192.168.1.204:8080` |
+| `.env.production` | Production build / Netlify | `npm run build` | `/` (same origin; Netlify proxies `/api/*` to OCI backend) |
+| `.env.example` | Template only | — | `http://localhost:8080` |
+
+`.env.local`, `.env.*.local`, and `.env` are git-ignored for private overrides; the mode profiles above are committed. `netlify.toml` defines the build command (`npm run build`), publish directory (`dist`), Node version, the `/api/*` proxy to the OCI backend, and the SPA rewrite to `index.html` for `BrowserRouter`.
+
+> Do not set `VITE_API_BASE_URL` to `http://92.4.69.110:8080` on Netlify. Netlify serves HTTPS; a direct HTTP API URL causes browser mixed-content blocking. The committed `.env.production` uses `/` (same-origin) and `netlify.toml` proxies the backend route prefixes (`/api/auth/*`, `/lead/*`, `/sales-user/*`, `/analytics/*`) to the OCI backend. The backend already reflected CORS headers in a test, but with the same-origin proxy CORS is no longer a browser concern.
 
 **First login:** Use credentials provisioned by the backend. The app supports two roles — `ADMIN` and `SALES_USER`.
 
@@ -306,7 +317,7 @@ All requests go through the shared Axios instance in `src/services/api.ts`, whic
 | Profile | `src/services/profileService.ts` | `GET /sales-user/detailsBy/:id`, `PATCH /sales-user/updateBy/:id`, `POST /sales-user/profile/pic/:id` |
 | Dashboard | `src/services/dashboardService.ts` | `GET /analytics/admin/dashboard`, `GET /analytics/sales-user/dashboard/:id`, `GET /sales-user/active` |
 
-> The backend must allow requests from the frontend origin (CORS) — during development that is typically `http://localhost:5173`.
+> Local/IP profiles call the backend directly, so it must allow those frontend origins via CORS. The Netlify production profile uses a same-origin `/api` proxy, so browser CORS is not involved there.
 
 ---
 
@@ -315,7 +326,7 @@ All requests go through the shared Axios instance in `src/services/api.ts`, whic
 | Problem | Likely cause / fix |
 | --- | --- |
 | `Network Error` / requests fail | Backend is unreachable or the base URL in `src/services/api.ts` is wrong. Confirm the API is running and accessible. |
-| CORS error in the browser console | Backend must include the frontend origin (e.g. `http://localhost:5173`) in its allowed origins. |
+| CORS error in the browser console | For local/IP profiles, backend must include the frontend origin (e.g. `http://localhost:5173`) in allowed origins. On Netlify, verify `/api/*` proxy is active. |
 | Redirected to `/login` repeatedly | No valid `authToken` in `localStorage`, or the token expired (401 triggers auto-logout). Log in again. |
 | `npm install` / Vite fails to start | Check your Node version — Vite 7 needs Node `20.19+` / `22.12+`. Update Node and reinstall. |
 | Blank screen after build | Serve `dist/` with `npm run preview` or a static server; ensure the backend is reachable from where it is hosted. |
