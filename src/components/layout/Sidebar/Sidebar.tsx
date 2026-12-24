@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarMenuItem } from './SidebarMenuItem';
 import { ADMIN_MENU_ITEMS, SALES_MENU_ITEMS } from '../../../constants/menuItems';
 import { COLORS } from '../../../constants/color';
-import Bi_BlackLogo from '../../../../public/Invento-Track logo.png'
+const Bi_BlackLogo = '/Invento-Track logo.png';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../../app/store'
 import { LogOut } from 'lucide-react';

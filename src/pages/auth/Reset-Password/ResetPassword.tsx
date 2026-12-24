@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, Eye, EyeOff } from 'lucide-react';
-import RightSideScreen from '../../../../public/bgimage.jpg';
+const RightSideScreen = '/bgimage.jpg';
 import { authService } from '../../../services/authService';
 
 interface FormErrors {

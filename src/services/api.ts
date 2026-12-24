@@ -1,11 +1,38 @@
-
 import axios from 'axios';
 
-const DEFAULT_API_BASE_URL = 'http://92.4.69.110:8080';
+const API_TIMEOUT_MS = 30_000;
+const AUTH_TOKEN_STORAGE_KEY = 'authToken';
 
+/**
+ * Resolves the API base URL from the environment.
+ * No backend URL is hardcoded in source so deployments stay environment-driven.
+ */
 const resolveApiBaseUrl = (): string => {
-  // Fallback keeps existing local setups working when no .env.local is present.
-  return (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '');
+  const rawBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+
+  if (!rawBaseUrl) {
+    throw new Error(
+      'Missing VITE_API_BASE_URL. Set it in your environment file (see .env.example).'
+    );
+  }
+
+  const isSameOriginPath = rawBaseUrl.startsWith('/') && !rawBaseUrl.startsWith('//');
+
+  if (!isSameOriginPath) {
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(rawBaseUrl);
+    } catch {
+      throw new Error(`Invalid VITE_API_BASE_URL: "${rawBaseUrl}" is not a valid URL.`);
+    }
+
+    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+      throw new Error('VITE_API_BASE_URL must use the http or https protocol.');
+    }
+  }
+
+  // Normalize trailing slashes so request paths never produce double slashes.
+  return rawBaseUrl.replace(/\/+$/, '') || '/';
 };
 
 export const api = axios.create({
@@ -13,27 +40,18 @@ export const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 30000, 
+  timeout: API_TIMEOUT_MS,
 });
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
-
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 export default api;

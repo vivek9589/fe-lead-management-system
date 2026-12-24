@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import { Eye, EyeOff } from 'lucide-react';
 import { loginStart, loginSuccess, loginFailure } from '../../../features/auth';
 import { authService } from '../../../services/authService'
-import RightSideScreen from '../../../../public/bgimage.jpg';
+const RightSideScreen = '/bgimage.jpg';
 import { toast } from 'sonner';
 
 interface LoginFormData {
