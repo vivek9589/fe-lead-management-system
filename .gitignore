@@ -14,8 +14,6 @@ dist-ssr
 
 # Environment variables
 # Ignore real/private env files, but keep committed mode profiles and templates.
-.env
-.env.local
 .env.*.local
 !.env.example
 !.env.localhost

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Mail, CheckCircle } from 'lucide-react';
 import { authService } from '../../../services/authService';
 import { toast } from 'sonner';
-import RightSideScreen from '../../../../public/bgimage.jpg';
+const RightSideScreen = '/bgimage.jpg';
 
 interface ForgotPasswordFormData {
   email: string;

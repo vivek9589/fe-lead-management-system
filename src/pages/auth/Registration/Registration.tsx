@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import RightSideScreen from '../../../../public/bgimage.jpg';
+const RightSideScreen = '/bgimage.jpg';
 
 interface RegistrationFormData {
   name: string;
