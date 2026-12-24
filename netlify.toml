@@ -1,0 +1,35 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/api/auth/*"
+  to = "http://92.4.69.110:8080/api/auth/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lead/*"
+  to = "http://92.4.69.110:8080/lead/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/sales-user/*"
+  to = "http://92.4.69.110:8080/sales-user/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/analytics/*"
+  to = "http://92.4.69.110:8080/analytics/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

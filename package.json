@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node init && vite",
+    "dev": "node init && vite --mode localhost",
     "dev:localhost": "node init && vite --mode localhost --host 127.0.0.1",
     "dev:ip": "node init && vite --mode ip --host 0.0.0.0",
     "build": "node init && tsc -b && vite build",
